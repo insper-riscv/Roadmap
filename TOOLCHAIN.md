@@ -1,0 +1,204 @@
+# Ferramentas de software: C, C++, Rust e depuração
+
+## 1. Regra
+
+Uma extensão só está pronta quando as ferramentas sabem usá-la. Hardware que passa nos testes e que o compilador não alcança não fecha o portão, o critério que libera o passo ou a fase seguinte.
+
+| Prova | C e C++ | Rust |
+| :--- | :--- | :--- |
+| Compila um programa com a extensão ligada, e a instrução aparece no binário | `-march` e `-mabi` | alvo e `target-feature` |
+| Roda na referência (o simulador Spike) e no núcleo com o mesmo resultado | Spike e simulação | Spike e simulação |
+| A biblioteca padrão existe para a combinação | picolibc e libstdc++ | `core` e `alloc` |
+| Depura no código-fonte | GDB | `rust-gdb` |
+
+Onde o compilador não gera a instrução, a prova usa `asm` embutido nas três linguagens, e isso é registrado como limitação. Onde não existe alvo Rust estável, o Rust é dispensado e cobrado no portão indicado em [FASES-E-PORTOES.md](FASES-E-PORTOES.md).
+
+## 2. Versão das linguagens
+
+Todo o código do projeto usa os dialetos GNU.
+
+| Linguagem | Opção | Norma de base |
+| :--- | :--- | :--- |
+| C | `-std=gnu23` | ISO/IEC 9899:2024 |
+| C++ | `-std=gnu++23` | ISO/IEC 14882:2024 |
+| Rust | edição 2024 | sem norma ISO |
+
+No C++ a opção tem de ser escrita, porque o padrão do GCC 16 é o C++20.
+
+As regras de cada linguagem são as dos [guias de contribuição da organização](https://github.com/insper-riscv/.github/tree/main/contributing), e valem para os programas de fechamento. As que mais pesam neste plano:
+
+| Linguagem | Regra do guia |
+| :--- | :--- |
+| C e C++ | `-Wall -Wextra -Werror`, sem `-Wpedantic`, que reprovaria as extensões do `gnu23` |
+| C e C++ | `asm` e `__builtin_*` só onde a norma não tem equivalente, com comentário do motivo |
+| C++ | Em código embarcado, `-fno-exceptions` e `-fno-rtti` |
+| Rust | Canal `stable`, sem *nightly* |
+| Rust | `unsafe` proibido por padrão; o `asm!` fica num módulo próprio, com `// SAFETY:` |
+| Todas | Sem comentário que silencie ferramenta |
+
+### 2.1. Estado atual do que precisa mudar
+
+| Onde precisa mudar | Hoje |
+| :--- | :--- |
+| Compilador do `riscv-tools`, com os testes e docs | `-std=c23` e `-std=c++23`, com `-Wpedantic`, contra o guia |
+| Conferidor do *embench* no Insper-RISC-V | `-std=gnu17` |
+| DOOM | `gnu17` e `gnu99` em código de terceiros |
+| Construção do GTKWave na Infra | `gnu17`, ferramenta de terceiros |
+
+O DOOM e o GTKWave são código de outros autores, e só mudam se compilarem sem alteração no fonte.
+
+## 3. O que as imagens têm hoje
+
+| Ferramenta | Estado |
+| :--- | :--- |
+| GCC 16 com front ends C e C++ | RV32 e RV64, com variantes de biblioteca para base `I` e `E`, `M`, `Zmmul`, `F`, `D`, `A`, `C` e `B` |
+| picolibc e libstdc++ | As mesmas variantes |
+| Rust | Só alvos de 32 bits: `i`, `im`, `imc`, `imac` e `imafc` |
+| GDB | Com Python e Guile |
+| OpenOCD | Com alvo RISC-V |
+| Spike e Sail | Presentes |
+| Extensão do VS Code | Tem modelo de projeto em Rust |
+
+Não há variante para `V`, `Q`, `Zfinx`, `Zc*`, criptografia nem para as extensões de matriz, e **não há alvo Rust de 64 bits**.
+
+## 4. O que cada fase precisa
+
+| Onde | C e C++ | Rust | Depuração e referência |
+| :--- | :--- | :--- | :--- |
+| Fase 2, depuração | `-g` | `-g` | GDB, `rust-gdb` e OpenOCD na placa |
+| Fase 3, `M`, `C` e `A` | Já há variantes | `riscv32imac` já há | Desmontagem das formas curtas |
+| Fase 4, modos | CSRs e traps | *crate* `riscv` | GDB com traps e tradução |
+| Fase 5, Linux RV32 | Toolchain Linux (Buildroot) | Dispensado até o F9 | GDB com o kernel |
+| Fase 6, memória | `cbo.*` e `fence` por intrínsecos | `asm!` | Spike |
+| Fase 7, RV64 | Já há variantes | Alvo `riscv64imac` | GDB de 64 bits |
+| Fase 8, `F` e `D` | Já há variantes | `riscv32imafc` e `riscv64gc` | Registradores `f` no GDB |
+| Fase 9, Linux RV64 e perfis | Toolchain Linux de 64 bits; `Zbc` e `Zbk*` por `-march`; `Za*` por `-march` | `riscv64gc` para Linux; `target-feature`, conferindo quais são estáveis | GDB e Spike |
+| Fase 10, vários harts | Bibliotecas com `a` | alvos com `a` | GDB com vários harts |
+| Fase 11, CFI | Versão com suporte, a conferir | Sem opção estável | Spike |
+| Fase 12, vetores | Variantes `Zve*` e `V`, e intrínsecos RVV | `asm!` | Registradores `v` no GDB e no OpenOCD |
+| Fase 13, criptografia | `-march` com `Zk*` e `Zvk*` | A conferir | Spike |
+| Fase 14, TPU | `.insn`, por serem rascunhos | `asm!` | Modelo próprio |
+| Trilha da GPU | Intrínsecos próprios com `.insn` | `asm!` e uma *crate* própria | Depurar uma thread por vez |
+| Trilha da NPU | Biblioteca própria sobre registradores | *crate* própria | Modelo de referência em Python |
+| Metas opcionais | Variantes para `Q`, `Zfinx` e `Zcmp` | A conferir | Spike |
+
+## 5. Depuração no código
+
+| Camada | O que é preciso |
+| :--- | :--- |
+| Compilação | Informação de depuração (`-g`, DWARF) nas três linguagens |
+| Depurador | GDB para C e C++, `rust-gdb` para Rust, ambos já nas imagens |
+| Ligação com o alvo | OpenOCD pelo JTAG da placa (fase 2) |
+| Antes da placa | Spike com OpenOCD, e um JTAG simulado em cocotb |
+| Editor | Configuração de depuração na extensão do VS Code, para as três linguagens |
+| Comando | O Tools sobe o OpenOCD e o GDB com o `-march` e o mapa da plataforma |
+
+Os passos da depuração no hardware e no código são os 2.0 a 2.3.
+
+### 5.1. Semihosting<sup>[2](#nota-2)</sup>
+
+*Semihosting* é o programa no alvo pedindo console, arquivos e hora à máquina que o depura ou simula. Os serviços são os da norma de *semihosting* da Arm, e a RISC-V define só como chamá-los.
+
+| Item | Regra |
+| :--- | :--- |
+| Chamada | Três instruções de 32 bits seguidas, mesmo com a extensão `C` |
+| Operação e parâmetro | Número em `a0` e parâmetro em `a1`; o resultado volta em `a0`, tudo com `XLEN` bits |
+| Memória virtual | Com tradução ligada, a sequência e os dados precisam estar na memória, senão o efeito não é definido |
+
+```asm
+slli x0, x0, 0x1f
+ebreak
+srai x0, x0, 7
+```
+
+As instruções ao redor do `ebreak` não têm efeito e só o distinguem de um ponto de parada comum. No passo 2.3, o OpenOCD, o Spike ou o QEMU atendem a chamada, a picolibc liga a sua camada de *semihosting* nos programas em C e C++, e o Rust usa uma *crate* equivalente. Sem depurador, o `ebreak` gera uma exceção comum, e um programa que vai rodar sozinho é ligado sem essa camada.
+
+## 6. Bibliotecas em três níveis
+
+As imagens de hoje têm 384 variantes, cerca de 13 GB dos 24,7 GB da imagem de compilação. Multiplicar por cada extensão nova não cabe.
+
+| Nível | Regra |
+| :--- | :--- |
+| 1. Reaproveitar | Uma extensão que não muda a ABI usa a instrução no código do usuário e liga com a biblioteca base, que só não a usa por dentro |
+| 2. Conjunto base | As imagens trazem as combinações das plataformas e dos perfis que existem, e não todas |
+| 3. Sob demanda | A combinação que faltar é compilada uma vez e publicada, com chave formada por `march`, ABI e as versões do GCC e da picolibc |
+
+Uma variante nova só se justifica quando muda a ABI (`E`, `F`, `D`) ou quando a própria libc ganha com a extensão (`B`, `V`). O cache é por combinação completa, porque imagens separadas por extensão não se somam numa combinação.
+
+### 6.1. Conjunto base medido
+
+Levantados os pares de `-march` e `-mabi` das plataformas, da matriz do Core, dos programas e da certificação, em 2026-12-13, com o GCC 16.1.0.
+
+| Uso | Bibliotecas | Tamanho |
+| :--- | :--- | :--- |
+| Só as plataformas | `rv32i`/`ilp32` e `rv32im_zmmul`/`ilp32` | 55 MiB |
+| Todos os pedidos | As duas anteriores, `rv32i_zmmul`/`ilp32`, `rv32e`/`ilp32e`, `rv32e_zmmul`/`ilp32e` e `rv32em_zmmul`/`ilp32e` | 168 MiB |
+| As equivalentes em 64 bits, para a fase 7 | Seis variantes | 241 MiB a mais |
+
+As demais 378 variantes não são escolhidas por pedido nenhum. Com o conjunto de todos os pedidos, a toolchain cai de cerca de 13 GiB para 0,55 GiB. A redução só vale depois de construir a imagem e conferir todos os pares nela, porque um GCC com menos variantes pode escolher de outro jeito.
+
+## 7. Em qual biblioteca cada pedido cai
+
+Medido na imagem de compilação em 2026-12-13, com `-print-multi-directory`.
+
+| Pedido | Biblioteca escolhida | Observação |
+| :--- | :--- | :--- |
+| `rv32i`, `ilp32` | raiz (`rv32i`) | |
+| `rv32im_zbb`, `ilp32` | `rv32im` | A libc não usa `Zbb` |
+| `rv32im_zba_zbb_zbs` ou `rv32imb` | `rv32im` com `Zba`, `Zbb`, `Zbs` | |
+| `rv32im_zicond`, `_zbc_zbkb_zbkx`, `_zknh`, `_zacas_zabha` | `rv32im` | Nível 1 |
+| `rv32imac_zcb` | `rv32imac` | |
+| `rv32im_zfinx`, `ilp32` | `rv32im` | Float em software dentro da libc |
+| `rv32im_zve32x`, `ilp32` | `rv32im` | A libc não usa vetor |
+| `rv32imv`, `ilp32` | `rv32imfd` | O `V` traz o `D`, então a biblioteca tem instruções de float |
+| `rv64gcv`, `lp64d` | `rv64imafdc` | |
+| `rv32imafdq` | **erro do compilador** | Este GCC não aceita o `Q` |
+
+O passo de `Q` é o O.0 das [metas opcionais](METAS-OPCIONAIS.md). Ele depende de um compilador que o aceite, ou fica com `asm` embutido.
+
+## 8. Verificador da escolha
+
+Um comando recebe `-march` e `-mabi` e reprova quando a biblioteca escolhida não serve.
+
+| Falha | Quando |
+| :--- | :--- |
+| ABI diferente | A biblioteca foi feita para outro `-mabi` |
+| Instrução a mais | A biblioteca usa uma extensão que o pedido não tem |
+| Queda na raiz | Nada combinou, e o GCC usou a biblioteca padrão sem avisar |
+| Arquitetura errada | Largura de 32 e 64 bits trocada |
+
+Ele informa, sem reprovar, as extensões pedidas que a biblioteca não usa. A conferência lê a arquitetura gravada nos objetos da biblioteca, e não só o nome do diretório.
+
+## 9. ABI<sup>[1](#nota-1)</sup>
+
+A ABI é o contrato binário entre os módulos compilados, e vale para C, C++ e Rust. Misturar bibliotecas de ABIs diferentes não liga.
+
+| Assunto | O que a especificação fixa |
+| :--- | :--- |
+| Registradores e chamada | Quais são preservados e como argumentos e retornos passam |
+| ABIs nomeadas | `ILP32`, `ILP32F`, `ILP32D` e `ILP32E` em 32 bits; `LP64`, `LP64F`, `LP64D` e `LP64Q` em 64 bits |
+| Padrão recomendado | `ILP32D` em RV32G e `LP64D` em RV64G |
+| `ILP32E` | Ainda em rascunho |
+| Tipos | Tamanhos, alinhamentos e `va_list` de C e C++, com o apêndice próprio do Linux |
+| Modelos de código | `medlow`, `medany` e código independente de posição |
+| Binário ELF | Cabeçalho, relocações, atributos, ligação dinâmica e relaxamento do ligador |
+| Armazenamento por thread | Os modelos de `TLS`, usados por threads no Linux e num RTOS |
+
+A convenção das chamadas de sistema não é desta especificação, e sim do sistema operacional e da SBI. Os registradores de vetor não passam argumentos na convenção padrão.
+
+| Onde o plano usa | O que se confere |
+| :--- | :--- |
+| Toda fase | O `-mabi` do programa e o da biblioteca são o mesmo |
+| Fase 3 e FreeRTOS | `TLS` e o registrador de thread preservados na troca de contexto |
+| Fases 5 e 9 | Toolchain de Linux com as regras do apêndice de Linux, carga de ELF e ligação dinâmica |
+| Fase 8 | A passagem de `ILP32` e `LP64` para as ABIs com float em registrador |
+| Trace e depuração | DWARF e nomes dos registradores iguais aos da ABI |
+
+## 10. Notas
+
+1. <a id="nota-1"></a>[*RISC-V ABIs Specification* 1.0](https://docs.riscv.org/reference/abi/_attachments/riscv-abi.pdf).
+2. <a id="nota-2"></a>[*RISC-V Semihosting* 1.0](https://docs.riscv.org/reference/semihosting/_attachments/riscv-semihosting.pdf), capítulo 2.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).

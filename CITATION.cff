@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Se você usar este material, cite-o com os metadados abaixo. / If you use this material, please cite it using the metadata below."
+type: software
+title: "Roadmap: o futuro do SoC RISC-V do Insper"
+abstract: >-
+  Roteiro de futuro do projeto insper-riscv: um núcleo RISC-V configurável
+  como CPU, GPU ou TPU, as fases de implementação, os portões de cada uma e
+  as referências das especificações. Desenvolvido no Capstone do Insper,
+  financiado pelo CTI Renato Archer.
+authors:
+  - family-names: Hix
+    given-names: Lucas
+    alias: Peng1104
+repository-code: "https://github.com/insper-riscv/Roadmap"
+url: "https://github.com/insper-riscv/Roadmap"
+license: Apache-2.0
+keywords:
+  - RISC-V
+  - VHDL
+  - FPGA
+  - roadmap

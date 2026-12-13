@@ -1,0 +1,32 @@
+name: lint
+
+on:
+  # Push only to main: on another branch the pull_request already runs the same workflow.
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guides:
+    name: "Repository: Guides"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    container:
+      image: ghcr.io/insper-riscv/ci-vhdl:latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Without it git refuses the workspace of the container and `git ls-files` comes back empty.
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Markdown
+        run: riscv-tools --root . check-guides --lang markdown
