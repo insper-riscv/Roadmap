@@ -49,6 +49,7 @@ As trilhas correm em paralelo com as fases, e as metas opcionais ficam fora dos 
 | :--- | :--- | :--- |
 | GPU | [TRILHA-GPU.md](TRILHA-GPU.md) | SIMT, unidade escalar, renderização, SIMD e tensores |
 | NPU | [NPU.md](NPU.md) | Periférico `SOC_NPU` de redes neurais |
+| Periféricos | [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md) | *Watchdog*, CAN e LIN |
 | Tolerância a falhas | [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md) | Redundância, códigos de correção e registro de erros |
 | ASIC | [ASIC.md](ASIC.md) | Fluxo de layout, macros e netlist |
 | Metas opcionais | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md) | `Q`, `Zfinx`, `Ztso`, `Zcmp`, `Zcmt`, `Zilsd`, L3 e `Ssqosid` |

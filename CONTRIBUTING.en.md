@@ -9,7 +9,7 @@ This document defines the rules for any contribution to the `Roadmap` repository
 | File | Content |
 | :--- | :--- |
 | `NN-SUBJECT.md` | One phase; the file number is the phase number |
-| `TRILHA-GPU.md`, `NPU.md`, `ASIC.md`, `TOLERANCIA-A-FALHAS.md` | Parallel tracks, with no phase number |
+| `TRILHA-GPU.md`, `TRILHA-PERIFERICOS.md`, `NPU.md`, `ASIC.md`, `TOLERANCIA-A-FALHAS.md` | Parallel tracks, with no phase number |
 | `METAS-OPCIONAIS.md`, `SERVIDOR.md` | Goals outside the gates |
 | `FASES-E-PORTOES.md` | Order, gate rules, resources, risks and decisions |
 | `IMPLEMENTACAO.md` | Cards and rules for the orchestrator |

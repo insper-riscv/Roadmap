@@ -375,7 +375,7 @@ Detalhe em [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md). O critério de pron
 | H.1 | Memory, Common-Components, Tools | `SECDED` nas memórias, com varredura | PH.0 e P6.0 |
 | H.2 | Core, Common-Components, Tools | Proteção do banco de registradores e do estado | PH.0, P1.9 e P1.10 |
 | H.3 | Core, Common-Components, Tools | `TMR` e `DMR` nas ULAs, no multiplicador e no divisor | PH.0 e P3.0 |
-| H.4 | Memory, Peripherals, Platform | Barramento, periféricos, registro de erros e *watchdog* | PH.0 e P6.0 |
+| H.4 | Memory, Peripherals, Platform | Barramento, periféricos, registro de erros e *watchdog* | PH.0, P6.0 e PPER.0 |
 | H.5 | Core, Platform, Tools | Núcleos em passo travado ou em `TMR` | PH.2, PH.4 e P2.1 |
 | H.6 | GPU, TPU, NPU | Proteção da GPU, da TPU e da NPU | PH.3, FG, F14 e FNPU |
 | H.7 | Tools, Infra, Insper-RISC-V | Fluxo de ASIC que preserva a redundância | PH.3 e PS.4 |
@@ -419,6 +419,20 @@ Detalhe em [SERVIDOR.md](SERVIDOR.md). Estes cartões só começam a pedido do u
 | SRV.13 | Tools, Insper-RISC-V | Energia pelo `ACPI` (`FFH`) | PSRV.10, P11.15 e, para `CPPC`, PSRV.12 |
 | SRV.14 | Tools, Insper-RISC-V | Qualidade de serviço para o sistema (`RQSC`) | PSRV.4 e PSRV.10 |
 | FSRV | Tests, VSCode, Insper-RISC-V | Fechamento: serviço sobre uma distribuição em C, C++ e Rust | PSRV.9 e os demais cartões da meta |
+
+### 4.21. Trilha de periféricos
+
+Detalhe em [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md).
+
+| Cartão | Repositórios | Entrega | Depende |
+| :--- | :--- | :--- | :--- |
+| PER.0 | Peripherals, Platform, Common-Components, Tools | *Watchdog* | F1 |
+| PER.1 | Peripherals, Platform, Common-Components, Tools | Controlador CAN | PPER.0 |
+| PER.2 | Peripherals, Common-Components, Tools | CAN FD | PPER.1 |
+| PER.3 | Peripherals, Platform, Common-Components, Tools | Controlador LIN | PPER.0 |
+| PER.4 | Peripherals, Platform, FreeRTOS, Tests | Drivers em C, C++ e Rust | PPER.2 e PPER.3 |
+| PER.5 | Tools, Insper-RISC-V | Drivers de Linux | PPER.4 e F5 |
+| FPER | Tests, VSCode, Insper-RISC-V | Fechamento: periféricos no hardware e programas em C, C++ e Rust | PPER.4 |
 
 ## 5. Instrução para cada agente
 

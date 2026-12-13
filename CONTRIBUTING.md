@@ -9,7 +9,7 @@ Este documento define as regras para qualquer contribuição ao repositório `Ro
 | Arquivo | Conteúdo |
 | :--- | :--- |
 | `NN-ASSUNTO.md` | Uma fase; o número do arquivo é o número da fase |
-| `TRILHA-GPU.md`, `NPU.md`, `ASIC.md`, `TOLERANCIA-A-FALHAS.md` | Trilhas paralelas, sem número de fase |
+| `TRILHA-GPU.md`, `TRILHA-PERIFERICOS.md`, `NPU.md`, `ASIC.md`, `TOLERANCIA-A-FALHAS.md` | Trilhas paralelas, sem número de fase |
 | `METAS-OPCIONAIS.md`, `SERVIDOR.md` | Metas fora dos portões |
 | `FASES-E-PORTOES.md` | Ordem, regras dos portões, recursos, riscos e decisões |
 | `IMPLEMENTACAO.md` | Cartões e regras para o orquestrador |

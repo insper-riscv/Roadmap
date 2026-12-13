@@ -161,7 +161,7 @@ A tolerância a falhas é uma trilha própria, que corre em paralelo com as fase
 | H.1 | `SECDED` nas memórias, com varredura | PH.0 e P6.0 | Um bit invertido é corrigido e dois são detectados |
 | H.2 | Proteção do banco de registradores e do estado | PH.0, P1.9 e P1.10 | Com `SECDED` ou `TMR` nenhuma inversão isolada muda o resultado, e com `PARITY` toda inversão isolada do banco é detectada e sinalizada |
 | H.3 | `TMR` e `DMR` nas ULAs, no multiplicador e no divisor | PH.0 e P3.0 | Com `TMR` uma falha injetada numa cópia não altera a saída, e com `DMR` ela é detectada e sinalizada |
-| H.4 | Barramento, periféricos, registro de erros e *watchdog* | PH.0 e P6.0 | Todo erro injetado aparece no registro |
+| H.4 | Barramento, periféricos, registro de erros e *watchdog* | PH.0, P6.0 e PPER.0 | Todo erro injetado aparece no registro |
 | H.5 | Núcleos em passo travado ou em `TMR` | PH.2, PH.4 e P2.1 | Divergência é detectada e o sistema reage |
 | H.6 | Proteção da GPU, da TPU e da NPU | PH.3, FG, F14 e FNPU | O mesmo critério de H.3 |
 | H.7 | Fluxo de ASIC que preserva a redundância | PH.3 e PS.4 | A netlist tem as cópias, e a injeção na netlist passa |

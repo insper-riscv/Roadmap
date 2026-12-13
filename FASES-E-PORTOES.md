@@ -27,6 +27,7 @@ Cada fase fecha no portão `F` do seu número, descrito no fim do documento, que
 | :--- | :--- | :--- | :--- |
 | GPU | `G.N` | [TRILHA-GPU.md](TRILHA-GPU.md) | F6 |
 | NPU | `NPU.N` | [NPU.md](NPU.md) | F6 |
+| Periféricos | `PER.N` | [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md) | F1 |
 | Tolerância a falhas | `H.N` | [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md) | F1 |
 | ASIC | `S.N` | [ASIC.md](ASIC.md) | F1 |
 

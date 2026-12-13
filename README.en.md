@@ -49,6 +49,7 @@ The tracks run in parallel with the phases, and the optional goals stay outside 
 | :--- | :--- | :--- |
 | GPU | [TRILHA-GPU.md](TRILHA-GPU.md) | SIMT, scalar unit, rendering, SIMD and tensors |
 | NPU | [NPU.md](NPU.md) | `SOC_NPU` neural network peripheral |
+| Peripherals | [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md) | Watchdog, CAN and LIN |
 | Fault tolerance | [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md) | Redundancy, error-correcting codes and error records |
 | ASIC | [ASIC.md](ASIC.md) | Layout flow, macros and netlist |
 | Optional goals | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md) | `Q`, `Zfinx`, `Ztso`, `Zcmp`, `Zcmt`, `Zilsd`, L3 and `Ssqosid` |
