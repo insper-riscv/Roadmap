@@ -76,7 +76,8 @@ Detalhe em [01-RENOMEACAO.md](01-RENOMEACAO.md).
 | 1.3 | Common-Components | Common-Components declara os nomes novos | P1.2 |
 | 1.4 | Core, Memory, Peripherals | Core, Memory e Peripherals | P1.3 |
 | 1.5 | Insper-RISC-V, Platform, PlatformApp, Tests, Certification | Repositórios de cima | P1.4 |
-| 1.6 | todos | Remover os apelidos | P1.5 |
+| 1.15 | Tools, Common-Components, Core, Memory, Peripherals, Platform, PlatformApp, Insper-RISC-V, Tests, Certification | Memórias de instruções e de dados pela função | P1.5 |
+| 1.6 | todos | Remover os apelidos | P1.5 e P1.15 |
 | 1.7 | Platform, Insper-RISC-V | Dividir o SoC | P1.6 |
 | 1.8 | Core | Decodificador mestre | P1.7 |
 | 1.9 | Core | O que a instrução faz segue pelo pipeline | P1.8 |

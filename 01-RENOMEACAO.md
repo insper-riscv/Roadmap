@@ -186,7 +186,7 @@ Trocam os nomes e regeneram os arquivos gerados.
 Só os nomes novos, com verificador no CI que recusa os antigos.
 
 - **Parâmetros:** nenhum
-- **Depende de:** P1.5
+- **Depende de:** P1.5 e P1.15
 - **Repositórios:** todos
 - **Pronto quando (P1.6):** Nenhum nome antigo, e síntese da DE0-CV com os mesmos ALMs, blocos e Fmax
 
@@ -269,6 +269,24 @@ Atualiza a regra atual da largura do endereço físico para a da seção 14, com
 - **Depende de:** P1.11 e P1.12
 - **Repositórios:** Common-Components, Tools, Core, Memory, Peripherals, Platform, Tests, Certification
 - **Pronto quando (P1.14):** sem MMU a plataforma escolhe do que o mapa precisa até `XLEN`, inclusive abaixo de 16 bits com mapa compacto; um acesso acima de `ADDR_BITS` falha e não alcança o endereço cortado; nenhum módulo de RTL nem de software supõe 32 bits de endereço, o que o CI confere rodando a suíte numa largura diferente; simulação, ACT4 e provas formais passam em mais de uma largura; e com 32 o circuito é o de antes
+
+### 8.16. Passo 1.15: Memórias de instruções e de dados pela função
+
+As memórias passam a ter o nome do que guardam. `FLASH`, `ROM` e `RAM` são tecnologias, e ficam só onde se fala do chip ou do tipo de memória, como num controlador de FLASH, numa SDRAM ou em `type:` no `platform.yaml`. Entra antes do passo 1.6, para haver uma única rodada de apelidos.
+
+| Hoje | Passa a ser |
+| :--- | :--- |
+| `FLASH_BASE` e `RAM_BASE` | `INSTR_BASE` e `DATA_BASE` |
+| Constantes com `FLASH_` ou `RAM_` que descrevem a região | As mesmas com `INSTR_` ou `DATA_` |
+| Portas `i_flash_*`, `o_flash_*` e `o_ram_*` do núcleo | `i_imem_*`, `o_imem_*` e `o_dmem_*` |
+| `rom=` e `ram=` nas opções do Tools | `instr=` e `data=` |
+
+Os símbolos `__flash` e `__ram` do `picolibc.ld` são da biblioteca e não mudam. O PlatformApp decide os rótulos pelos nomes antigos e muda junto com o Tools.
+
+- **Parâmetros:** os nomes da tabela, com apelido para cada um
+- **Depende de:** P1.5
+- **Repositórios:** Tools, Common-Components, Core, Memory, Peripherals, Platform, PlatformApp, Insper-RISC-V, Tests, Certification
+- **Pronto quando (P1.15):** nenhum texto, mensagem ou identificador chama a região de instruções ou a de dados pela tecnologia, os testes e as provas dão o mesmo resultado e a síntese da DE0-CV usa os mesmos ALMs, blocos e Fmax
 
 ## 9. Divisão do SoC
 
