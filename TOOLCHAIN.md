@@ -65,7 +65,7 @@ Não há variante para `V`, `Q`, `Zfinx`, `Zc*`, criptografia nem para as extens
 
 | Onde | C e C++ | Rust | Depuração e referência |
 | :--- | :--- | :--- | :--- |
-| Fase 2, depuração | `-g` | `-g` | GDB, `rust-gdb` e OpenOCD na placa |
+| Fase 2, depuração | `-g` | `-g` | GDB, `rust-gdb` e OpenOCD na simulação; na placa, fase 3.V |
 | Fase 3, `M`, `C` e `A` | Já há variantes | `riscv32imac` já há | Desmontagem das formas curtas |
 | Fase 4, modos | CSRs e traps | *crate* `riscv` | GDB com traps e tradução |
 | Fase 5, Linux RV32 | Toolchain Linux (Buildroot) | Dispensado até o F9 | GDB com o kernel |
@@ -88,7 +88,7 @@ Não há variante para `V`, `Q`, `Zfinx`, `Zc*`, criptografia nem para as extens
 | :--- | :--- |
 | Compilação | Informação de depuração (`-g`, DWARF) nas três linguagens |
 | Depurador | GDB para C e C++, `rust-gdb` para Rust, ambos já nas imagens |
-| Ligação com o alvo | OpenOCD pelo JTAG da placa (fase 2) |
+| Ligação com o alvo | OpenOCD pelo JTAG, simulado na fase 2 e da placa na 3.V |
 | Antes da placa | Spike com OpenOCD, e um JTAG simulado em cocotb |
 | Editor | Configuração de depuração na extensão do VS Code, para as três linguagens |
 | Comando | O Tools sobe o OpenOCD e o GDB com o `-march` e o mapa da plataforma |

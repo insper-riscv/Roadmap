@@ -29,7 +29,7 @@ This document defines the rules for any contribution to the `Roadmap` repository
 | Renumbering | When a phase is moved or inserted, the file name, steps, gates and references change together |
 | Dependencies | A parameter that depends on another is described with its check |
 | Sources | A value taken from a standard cites the document and section in a note at the end of the file |
-| Decisions | A recommendation is not an approval; the approved decision is recorded before the step starts |
+| Decisions | A recommendation is not an approval; the approved decision is written into the plan and leaves the list before the step starts |
 
 ## 3. Checks
 

@@ -140,7 +140,7 @@ O portão `PG.N` é o critério de pronto do passo G.N. Uma decisão citada por 
 `CORE_KIND` no pacote e área de uma lane em cada placa.
 
 - **Parâmetros:** `CORE_KIND = CPU` ou `GPU`
-- **Depende de:** F6, decisões 5 e 7
+- **Depende de:** F6, decisão 2
 - **Repositórios:** Common-Components, Core, GPU
 - **Pronto quando (PG.0):** CPU igual a antes, e `NUM_LANES` de cada placa decidido
 
@@ -149,7 +149,7 @@ O portão `PG.N` é o critério de pronto do passo G.N. Uma decisão citada por 
 Máscara, `tmc` e CSRs de identificação.
 
 - **Parâmetros:** `NUM_LANES = 4`, `NUM_WARPS = 1`
-- **Depende de:** PG.0, decisão 6
+- **Depende de:** PG.0, decisão 1
 - **Repositórios:** GPU
 - **Pronto quando (PG.1):** Com 1 lane passa o ACT4 de `I` e `M`; com 4, soma de vetores correta
 

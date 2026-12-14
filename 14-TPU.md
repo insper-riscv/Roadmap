@@ -24,7 +24,7 @@ A ordem vai do menor estado novo para o maior. A grade de PEs é uma só e serve
 
 ## 3. Trabalhar sobre rascunhos
 
-Nenhuma das três está ratificada, e os opcodes podem mudar.
+Nenhuma das três está ratificada, e os opcodes podem mudar. O plano as implementa assim mesmo, com a versão fixada.
 
 1. Antes de implementar uma extensão, fixar a versão da especificação (etiqueta ou commit) e registrar em [REFERENCIAS.md](REFERENCIAS.md).
 2. Concentrar as codificações num pacote só no VHDL e num módulo só no Tools.
@@ -50,16 +50,16 @@ O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por 
 Lê as três especificações e fixa a versão de cada uma.
 
 - **Parâmetros:** `CORE_KIND = TPU`, `TPU_DIM = 4`, `8` ou `16`
-- **Depende de:** F13, decisões 7, 9 e 10
+- **Depende de:** F13, decisões 2 e 3
 - **Repositórios:** Common-Components, Core
-- **Pronto quando (P14.0):** Usuário aprova implementar sobre rascunho
+- **Pronto quando (P14.0):** As versões das especificações em rascunho estão fixadas
 
 ### 6.2. Passo 14.1: Grade de PEs
 
 Sem instruções. A grade é o módulo compartilhado com a NPU e com os tensores da GPU. Se a [trilha da NPU](NPU.md) já o construiu, o passo só o liga e testa aqui. Senão, este passo o constrói.
 
 - **Parâmetros:** `TPU_DIM`
-- **Depende de:** P14.0, decisões 6 e 14
+- **Depende de:** P14.0, decisões 1 e 5
 - **Repositórios:** Common-Components, TPU
 - **Pronto quando (P14.1):** Blocos aleatórios iguais à referência; prova do PE
 

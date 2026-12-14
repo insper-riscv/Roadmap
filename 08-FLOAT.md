@@ -77,7 +77,7 @@ O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por 
 Registradores, `fcsr` e operações de 32 bits.
 
 - **Parâmetros:** `ISA_F`, `FPU_IMPL`
-- **Depende de:** F7, decisão 8
+- **Depende de:** F7
 - **Repositórios:** Common-Components, Tools, Core
 - **Pronto quando (P8.0):** Testes de `F`, o GDB lê os registradores `f`, e sem `F` o núcleo é o de antes
 

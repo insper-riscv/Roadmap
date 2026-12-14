@@ -136,14 +136,14 @@ As imagens do CI usam sempre a versão mais nova das ferramentas. Por isso o Too
 
 Os passos 1.1 a 1.12 não mudam o circuito. Qualquer diferença em teste, prova ou síntese é defeito. A única diferença de valores aceita no pacote gerado é a das extensões ligadas da seção 3.
 
-### 8.1. Passo 1.1: Aprovar a tabela de nomes
+### 8.1. Passo 1.1: Tabela de nomes
 
 Revisar as seções 2 a 5. Os PRs do trace RVFI precisam entrar antes da troca no Core.
 
 - **Parâmetros:** nenhum
-- **Depende de:** decisão 1
+- **Depende de:** nenhum passo
 - **Repositórios:** nenhum
-- **Pronto quando (P1.1):** O usuário aprovou os nomes, e os PRs do trace entraram
+- **Pronto quando (P1.1):** Os PRs do trace entraram
 
 ### 8.2. Passo 1.2: Tools aceita os dois nomes
 
@@ -179,7 +179,7 @@ Trocam os nomes e regeneram os arquivos gerados.
 - **Parâmetros:** os das seções 2, 4 e 5
 - **Depende de:** P1.4
 - **Repositórios:** Insper-RISC-V, Platform, PlatformApp, Tests, Certification
-- **Pronto quando (P1.5):** ACT4 e testes de placa passam
+- **Pronto quando (P1.5):** ACT4 passa na simulação
 
 ### 8.6. Passo 1.6: Remover os apelidos
 
@@ -348,14 +348,14 @@ São os lugares em que hoje cada extensão nova pede a edição de um arquivo qu
 
 ## 12. Fechamento da fase (portão F1)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F1. Não há instrução nova. O Spike é o simulador de referência da RISC-V. A depuração na placa é da fase 2, então o GDB aqui roda sobre o Spike.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F1. Não há instrução nova. O Spike é o simulador de referência da RISC-V. A fase se prova em simulação, e a placa é cobrada na [fase 3.V](03V-PLACAS.md). O GDB aqui roda sobre o Spike.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Toda a suíte, provas formais e síntese iguais às de antes | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
-| C | Os programas de exemplo que já existem | Simulação e placa, depurado no GDB sobre o Spike |
-| C++ | O mesmo programa | Simulação e placa, depurado no GDB sobre o Spike |
-| Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` sobre o Spike |
+| Hardware | Toda a suíte, provas formais e síntese iguais às de antes | Testes por instrução, testes de arquitetura, comparação com o Spike e simulação |
+| C | Os programas de exemplo que já existem | Simulação, depurado no GDB sobre o Spike |
+| C++ | O mesmo programa | Simulação, depurado no GDB sobre o Spike |
+| Rust | O mesmo programa | Simulação, depurado no `rust-gdb` sobre o Spike |
 
 Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
 
@@ -387,7 +387,7 @@ O PMP limita o endereço físico aos bits que os seus registradores guardam, 34 
 
 No leiaute padrão o CLINT pede 16 bits e o PLIC 22 ou mais. Um microcontrolador com mapa compacto pode ficar abaixo disso, e o Tools gera as bases do mapa conforme o tamanho.
 
-O valor assumido quando o campo falta, 32, é só conveniência. Como proposta, o Tools o derivaria do mapa e do perfil, escolhendo a menor largura em que o mapa cabe (decisão 16).
+Quando o campo falta, `ADDR_BITS` é o `XLEN`: 32 em RV32 e 64 em RV64. Uma plataforma de 64 bits com PMP ou MMU declara `address_bits` dentro do limite acima.
 
 ### 14.3. Comportamento
 

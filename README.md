@@ -24,13 +24,14 @@ Uma *lane* é o hardware que executa uma thread, um *warp* é o grupo de threads
 | [IMPLEMENTACAO.md](IMPLEMENTACAO.md) | Cartões, regras e passos para o orquestrador |
 | [00-NUCLEO-CONFIGURAVEL.md](00-NUCLEO-CONFIGURAVEL.md) | Visão: os três tipos de núcleo e o que repartem |
 
-Nos documentos de fase, o número do arquivo é o número da fase.
+Nos documentos de fase, o número do arquivo é o número da fase, e o `03V` é a fase 3.V, feita no meio da fase 3.
 
 | Fase | Documento | O que entrega |
 | :--- | :--- | :--- |
 | 1 | [01-RENOMEACAO.md](01-RENOMEACAO.md) | Nomes novos, SoC dividido, extensões em tabela, conferência de perfil e endereço sem mínimo |
 | 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, gatilhos, GDB no código e trace `E-Trace` |
 | 3 | [03-ISA-RV32.md](03-ISA-RV32.md) | Multiplicador por parâmetro, comprimidas de inteiros e atômicas |
+| 3.V | [03V-PLACAS.md](03V-PLACAS.md) | Validação nas placas, logo depois do multiplicador da fase 3 |
 | 4 | [04-PRIVILEGIO.md](04-PRIVILEGIO.md) | PMP, supervisor e usuário, `Sv32`, temporizador e PLIC completo |
 | 5 | [05-LINUX-RV32.md](05-LINUX-RV32.md) | Firmware SBI, carregador e shell na placa |
 | 6 | [06-MEMORIA.md](06-MEMORIA.md) | AXI4, larguras, DMA, operações de cache e ordem de memória |

@@ -106,7 +106,7 @@ O portão `PS.N` é o critério de pronto do passo S.N. Uma decisão citada por 
 Ferramentas de layout e PDK na Infra.
 
 - **Parâmetros:** PDK escolhido
-- **Depende de:** F1, decisão 13
+- **Depende de:** F1, decisão 4
 - **Repositórios:** Infra
 - **Pronto quando (PS.0):** Um exemplo roda do início ao fim
 

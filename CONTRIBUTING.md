@@ -29,7 +29,7 @@ Este documento define as regras para qualquer contribuição ao repositório `Ro
 | Renumeração | Ao mover ou inserir uma fase, o nome do arquivo, os passos, os portões e as referências mudam juntos |
 | Dependências | Parâmetro que depende de outro é descrito junto da sua verificação |
 | Fontes | Valor de norma cita o documento e a seção em nota no fim do arquivo |
-| Decisões | Recomendação não é aprovação; a decisão aprovada é registrada antes de o passo começar |
+| Decisões | Recomendação não é aprovação; a decisão aprovada é escrita no próprio plano e sai da lista antes de o passo começar |
 
 ## 3. Verificação
 

@@ -24,13 +24,14 @@ A lane is the hardware that runs one thread, a warp is the group of threads that
 | [IMPLEMENTACAO.md](IMPLEMENTACAO.md) | Cards, rules and steps for the orchestrator |
 | [00-NUCLEO-CONFIGURAVEL.md](00-NUCLEO-CONFIGURAVEL.md) | Overview of the three kinds of core and what they share |
 
-In the phase documents, the file number is the phase number. These documents are written in Portuguese.
+In the phase documents, the file number is the phase number, and `03V` is phase 3.V, done in the middle of phase 3. These documents are written in Portuguese.
 
 | Phase | Document | What it delivers |
 | :--- | :--- | :--- |
 | 1 | [01-RENOMEACAO.md](01-RENOMEACAO.md) | New names, split SoC, extension table, profile check and no minimum address width |
 | 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, triggers, source-level GDB and `E-Trace` |
 | 3 | [03-ISA-RV32.md](03-ISA-RV32.md) | Multiplier by parameter, integer compressed instructions and atomics |
+| 3.V | [03V-PLACAS.md](03V-PLACAS.md) | Validation on the boards, right after the multiplier step of phase 3 |
 | 4 | [04-PRIVILEGIO.md](04-PRIVILEGIO.md) | PMP, supervisor and user modes, `Sv32`, timer and complete PLIC |
 | 5 | [05-LINUX-RV32.md](05-LINUX-RV32.md) | SBI firmware, loader and a shell on the board |
 | 6 | [06-MEMORIA.md](06-MEMORIA.md) | AXI4, widths, DMA, cache operations and memory ordering |

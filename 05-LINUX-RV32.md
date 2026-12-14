@@ -75,7 +75,7 @@ OpenSBI, árvore de dispositivos e carga da imagem, com as extensões da seção
 Kernel e sistema mínimo com Buildroot.
 
 - **Parâmetros:** `PRIV_MMU = SV32`
-- **Depende de:** P5.0, decisão 11
+- **Depende de:** P5.0
 - **Repositórios:** Insper-RISC-V, Tests
 - **Pronto quando (P5.1):** Na placa, um shell no console roda um programa
 

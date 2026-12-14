@@ -165,6 +165,8 @@ O opcode é `0101111`, e `funct3` diz a largura: 0 byte, 1 meia palavra, 2 palav
 
 ## 5. Passos e portões
 
+O passo 3.0 vem primeiro e se prova em simulação. Depois dele vem a [fase 3.V](03V-PLACAS.md), a validação nas placas, e só então os passos 3.1 a 3.6.
+
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
 ### 5.1. Passo 3.0: Parâmetro do multiplicador
@@ -172,7 +174,7 @@ O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por 
 Liga `MUL_IMPL` aos dois circuitos que já existem, em RV32.
 
 - **Parâmetros:** `MUL_IMPL = FPGA_DSP` ou `ASIC_ITER` com `MUL_RADIX = 2`
-- **Depende de:** F2, decisão 4
+- **Depende de:** F2
 - **Repositórios:** Common-Components, Tools, Core
 - **Pronto quando (P3.0):** ACT4 passa nas duas, e o padrão sintetiza igual
 
@@ -181,7 +183,7 @@ Liga `MUL_IMPL` aos dois circuitos que já existem, em RV32.
 Constantes, verificações e conversão de 16 para 32 bits.
 
 - **Parâmetros:** `ISA_C`, `ISA_ZCA`
-- **Depende de:** F2
+- **Depende de:** FV
 - **Repositórios:** Common-Components, Tools, Core
 - **Pronto quando (P3.1):** Cada instrução vira a de 32 bits certa, conferida com o Spike
 
@@ -217,7 +219,7 @@ ACT4 e `-march` com `c`.
 A extensão `A` sobre o barramento nativo, com um hart. A interface entre o núcleo e a memória já leva o pedido de acesso exclusivo e a sua resposta, que o passo 6.1 liga ao AXI4 e a fase 10 usa entre harts.
 
 - **Parâmetros:** `ISA_A`, `ISA_ZAAMO`, `ISA_ZALRSC`
-- **Depende de:** F2
+- **Depende de:** FV
 - **Repositórios:** Common-Components, Tools, Core, Memory, Platform
 - **Pronto quando (P3.5):** Testes passam, o trace de dados mostra as atômicas, e sem `A` o núcleo é o de antes
 

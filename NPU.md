@@ -76,8 +76,8 @@ O portão `PNPU.N` é o critério de pronto do passo NPU.N. Uma decisão citada 
 
 Fixa o mapa de registradores, o formato dos comandos, as operações e as regras de arredondamento do `int8`, e escreve em Python o modelo que diz o resultado certo de cada comando.
 
-- **Parâmetros:** `SOC_NPU`; formato de modelo da decisão 15
-- **Depende de:** F6, decisões 14 e 15
+- **Parâmetros:** `SOC_NPU`; formato de modelo da decisão 6
+- **Depende de:** F6, decisões 5 e 6
 - **Repositórios:** NPU, Tools
 - **Pronto quando (PNPU.0):** Contrato aprovado, e o modelo dá o mesmo resultado, bit a bit, que o interpretador de referência do formato nas redes de teste
 
@@ -121,7 +121,7 @@ Ativações, *pooling* e reescala de `int8` sobre a saída da grade.
 
 Uma ferramenta converte o modelo de rede em fila de comandos, fatia os dados no tamanho da memória local e recusa a operação que a NPU não tem.
 
-- **Parâmetros:** o formato da decisão 15 e os `NPU_` da plataforma
+- **Parâmetros:** o formato da decisão 6 e os `NPU_` da plataforma
 - **Depende de:** PNPU.4
 - **Repositórios:** Tools
 - **Pronto quando (PNPU.5):** Uma rede de teste convertida roda na simulação e na placa com a saída igual à do modelo
@@ -182,7 +182,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 | O que falta | Opções | Recomendação |
 | :--- | :--- | :--- |
 | Referência numérica | Modelo próprio em Python; interpretador do TensorFlow Lite; ONNX Runtime | Modelo próprio conferido contra o interpretador do formato escolhido |
-| Bibliotecas de conversão nas imagens | `onnx`; `tflite`; leitor próprio | A do formato da decisão 15 |
+| Bibliotecas de conversão nas imagens | `onnx`; `tflite`; leitor próprio | A do formato da decisão 6 |
 | Simulação do DMA em AXI4 | `cocotbext-axi` | `cocotbext-axi` |
 
 ## 10. Notas

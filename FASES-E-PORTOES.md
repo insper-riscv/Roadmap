@@ -6,7 +6,9 @@
 | :--- | :--- | :--- | :--- |
 | 1 | Nomes e modularidade | [01-RENOMEACAO.md](01-RENOMEACAO.md) | Os PRs do trace RVFI entraram |
 | 2 | Depuração no chip e trace | [02-DEPURACAO.md](02-DEPURACAO.md) | F1 |
-| 3 | `M`, `C` e `A` em RV32 | [03-ISA-RV32.md](03-ISA-RV32.md) | F2 |
+| 3, passo 3.0 | Multiplicador e divisor por parâmetro | [03-ISA-RV32.md](03-ISA-RV32.md) | F2 |
+| 3.V | Validação nas placas | [03V-PLACAS.md](03V-PLACAS.md) | P3.0 |
+| 3, passos 3.1 a 3.6 | `C` e `A` em RV32 | [03-ISA-RV32.md](03-ISA-RV32.md) | FV |
 | 4 | Privilégio e plataforma em RV32 | [04-PRIVILEGIO.md](04-PRIVILEGIO.md) | F3 |
 | 5 | Linux em RV32 | [05-LINUX-RV32.md](05-LINUX-RV32.md) | F4 |
 | 6 | Barramento e caches | [06-MEMORIA.md](06-MEMORIA.md) | F5 |
@@ -19,7 +21,7 @@
 | 13 | Criptografia | [13-CRIPTO.md](13-CRIPTO.md) | F12 |
 | 14 | TPU | [14-TPU.md](14-TPU.md) | F13 |
 
-Cada fase fecha no portão `F` do seu número, descrito no fim do documento, que exige o hardware e os programas em C, C++ e Rust, com as dispensas da seção 4. Cada passo N.M tem o portão `PN.M`, o seu critério de pronto. As fases são sequenciais. Dentro de uma fase, um passo só começa com os portões de que depende aprovados, e passos sem dependência entre si correm em paralelo.
+Cada fase fecha no portão `F` do seu número, e a 3.V no portão `FV`, descrito no fim do documento, que exige o hardware e os programas em C, C++ e Rust, com as dispensas da seção 4. Cada passo N.M tem o portão `PN.M`, o seu critério de pronto. As fases são sequenciais. Dentro de uma fase, um passo só começa com os portões de que depende aprovados, e passos sem dependência entre si correm em paralelo.
 
 ## 2. Trilhas paralelas e metas opcionais
 
@@ -41,8 +43,9 @@ As [metas opcionais](METAS-OPCIONAIS.md), passos `O.N`, e a [plataforma de servi
 - O que a fase não pretende mudar tem o mesmo resultado de antes: testes, provas e síntese.
 - A pasta `docs/` de cada repositório tocado descreve a mudança, em `docs/pt-br` e `docs/en`. Sem isso o portão não fecha, mesmo que o código passe.
 - A evidência (execução do CI, relatório de síntese ou registro da placa) fica anotada no PR.
-- Cada extensão nova é alcançada por C, C++ e Rust e, a partir da fase 2, depurável na placa, conforme [TOOLCHAIN.md](TOOLCHAIN.md).
+- Cada extensão nova é alcançada por C, C++ e Rust e, a partir da fase 2, depurável, na placa da fase 3.V em diante, conforme [TOOLCHAIN.md](TOOLCHAIN.md).
 - A largura do endereço é a que a plataforma escolhe. Nenhum módulo de RTL nem de software supõe 32 bits, e todos usam `addr_st` ou `ADDR_BITS` (passo 1.14).
+- Os portões F1, F2 e P3.0 se provam em simulação, sem placa. A síntese continua neles, e a placa é cobrada no FV.
 - O boot do Linux não cabe na simulação, então o portão que pede Linux se prova na placa.
 - Provas formais rodam nas estações de trabalho.
 - O usuário aprova o fim de cada fase.
@@ -61,7 +64,7 @@ O Rust é dispensado onde não existe alvo ou opção no canal `stable`.
 | F11 | A proteção de `Zicfilp` e `Zicfiss` | Não há opção estável no compilador | Nenhum portão marcado |
 | FNPU | Programa sobre o Linux de 32 bits | O mesmo do F5 | PNPU.9, no Linux de 64 bits |
 
-O GDB na placa só é pedido a partir da fase 2, que entrega a depuração. No portão F1 ele roda sobre o Spike, o simulador de referência da RISC-V.
+O GDB na placa só é pedido a partir da fase 3.V. No portão F1 ele roda sobre o Spike, o simulador de referência da RISC-V, e no F2 sobre o núcleo simulado.
 
 ## 5. FreeRTOS
 
@@ -118,33 +121,12 @@ O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS) foi feito para `
 
 | # | Decisão | Recomendação | Trava |
 | :--- | :--- | :--- | :--- |
-| 2 | Largura de dados do primeiro RV64 | `MEM_DATA_BITS` de 32 | P7.0 |
-| 4 | Nomes dos parâmetros do M | `MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`, `DIV_IMPL`, `DIV_RADIX` | P3.0 |
-| 5 | Tipo do núcleo escolhido na elaboração | Sim | PG.0 |
-| 6 | Onde moram GPU e TPU | Repositórios `insper-riscv/GPU` e `insper-riscv/TPU` | PG.1 e P14.1 |
-| 7 | Tamanhos da primeira versão | `VLEN` 128, grade 4 x 4 e 4 lanes | PG.0, P12.0 e P14.0 |
-| 8 | Unidade de ponto flutuante própria ou pronta | Própria, em VHDL, conferida contra o SoftFloat | P8.0 |
-| 9 | Implementar especificações em rascunho | Sim, com versão fixada | P14.0 |
-| 10 | Ordem das extensões de matriz | `Zvvm`, `Zvt*`, `Ztt` | P14.0 |
-| 13 | PDK para ASIC | `sky130`, o mais documentado | PS.0 |
-| 14 | Onde moram a NPU e a grade compartilhada | NPU em `insper-riscv/NPU` e a grade em Common-Components | PNPU.0 e P14.1 |
-| 15 | Formato de modelo de rede que a NPU lê primeiro | TensorFlow Lite em `int8` | PNPU.0 |
-| 16 | Valor de `ADDR_BITS` quando o `platform.yaml` não o declara | Derivar do mapa e do perfil; até a aprovação vale 32 | nenhum passo |
-
-## 10. Decisões aprovadas
-
-O usuário aprovou estas decisões em 2026-12-13.
-
-| # | Decisão |
-| :--- | :--- |
-| 1 | Os nomes novos são os da tabela do documento [01-RENOMEACAO.md](01-RENOMEACAO.md) |
-| 3 | O `M` de 64 bits entra na mesma fase do RV64I, depois dele |
-| 11 | O primeiro Linux é o de RV32 com `Sv32`, e o de RV64 com `Sv39` vem depois |
-| 12 | O Linux de 32 bits vem antes do ponto flutuante e do vetor |
-| 17 | A ordem é a da seção 1, com as trilhas da seção 2 em paralelo |
-| 18 | O Rust é dispensado onde não há alvo estável, com o portão que o cobra registrado |
-| 19 | A NPU é um periférico (`SOC_NPU`), e não um tipo de núcleo |
-| 20 | A plataforma escolhe a largura do endereço, sem mínimo fixo; o teto é `XLEN` sem MMU e o do modo de tradução com MMU |
+| 1 | Onde moram GPU e TPU | Repositórios `insper-riscv/GPU` e `insper-riscv/TPU` | PG.1 e P14.1 |
+| 2 | Tamanhos da primeira versão | `VLEN` 128, grade 4 x 4 e 4 lanes | PG.0, P12.0 e P14.0 |
+| 3 | Ordem das extensões de matriz | `Zvvm`, `Zvt*`, `Ztt` | P14.0 |
+| 4 | PDK para ASIC | `sky130`, o mais documentado | PS.0 |
+| 5 | Onde moram a NPU e a grade compartilhada | NPU em `insper-riscv/NPU` e a grade em Common-Components | PNPU.0 e P14.1 |
+| 6 | Formato de modelo de rede que a NPU lê primeiro | TensorFlow Lite em `int8` | PNPU.0 |
 
 ---
 

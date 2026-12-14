@@ -71,7 +71,7 @@ Detalhe em [01-RENOMEACAO.md](01-RENOMEACAO.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 1.1 | nenhum | Aprovar a tabela de nomes | decisão 1 |
+| 1.1 | nenhum | Tabela de nomes | nenhum |
 | 1.2 | Tools | Tools aceita os dois nomes | P1.1 |
 | 1.3 | Common-Components | Common-Components declara os nomes novos | P1.2 |
 | 1.4 | Core, Memory, Peripherals | Core, Memory e Peripherals | P1.3 |
@@ -105,7 +105,7 @@ Detalhe em [02-DEPURACAO.md](02-DEPURACAO.md).
 | 2.8 | Core, Common-Components | Trace de dados | P2.6 |
 | 2.9 | Peripherals, Platform | Funil, pinos e `ATB` | P2.6 |
 | 2.10 | Tools, Infra, VSCode, Insper-RISC-V | Software de trace | P2.7, P2.8, P2.9 e P2.3 |
-| 2.11 | Insper-RISC-V | Síntese e placa | P2.3 e P2.10 |
+| 2.11 | Insper-RISC-V | Síntese | P2.3 e P2.10 |
 | 2.12 | Core, Common-Components, Tools | Codificador `N-Trace` | P2.6 |
 | 2.13 | Core, Tools | Otimizações da `N-Trace` | P2.12 e P2.7 |
 | 2.14 | Tools, Infra, VSCode, Insper-RISC-V | Software da `N-Trace` | P2.10 e P2.13 |
@@ -118,14 +118,25 @@ Detalhe em [03-ISA-RV32.md](03-ISA-RV32.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 3.0 | Common-Components, Tools, Core | Parâmetro do multiplicador | F2, decisão 4 |
-| 3.1 | Common-Components, Tools, Core | Descompressor | F2 |
+| 3.0 | Common-Components, Tools, Core | Parâmetro do multiplicador | F2 |
+| 3.1 | Common-Components, Tools, Core | Descompressor | FV |
 | 3.2 | Core, Memory | Busca de 2 bytes | P3.1 |
 | 3.3 | Core | Desvios, traps e trace | P3.2 |
 | 3.4 | Tools, Certification, FreeRTOS | Conformidade e compilador | P3.3 |
-| 3.5 | Common-Components, Tools, Core, Memory, Platform | Zaamo e Zalrsc em RV32 | F2 |
+| 3.5 | Common-Components, Tools, Core, Memory, Platform | Zaamo e Zalrsc em RV32 | FV |
 | 3.6 | Insper-RISC-V | Síntese e placa | P3.0, P3.4 e P3.5 |
 | F3 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P3.6 e os demais cartões da fase |
+
+#### 4.3.1. Fase 3.V, validação nas placas
+
+Detalhe em [03V-PLACAS.md](03V-PLACAS.md). Os cartões 1.x, 2.x e 3.0 se fecham em simulação, e a fase 3.V vem entre o 3.0 e o 3.1.
+
+| Cartão | Repositórios | Entrega | Depende |
+| :--- | :--- | :--- | :--- |
+| V.1 | Tests, Insper-RISC-V | Núcleo e SoC na placa | F2 e P3.0 |
+| V.2 | Peripherals, Platform, Tools, VSCode, Insper-RISC-V | Depuração na placa | PV.1 |
+| V.3 | Platform, Tools, Insper-RISC-V | Trace na placa | PV.2 |
+| FV | Tests, VSCode, Insper-RISC-V | Fechamento: programas em C, C++ e Rust nas placas | PV.3 |
 
 ### 4.4. Fase 4, privilégio e plataforma em RV32
 
@@ -148,7 +159,7 @@ Detalhe em [05-LINUX-RV32.md](05-LINUX-RV32.md).
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
 | 5.0 | Tools, Insper-RISC-V | Firmware e carregador | F4 |
-| 5.1 | Insper-RISC-V, Tests | Linux RV32 | P5.0, decisão 11 |
+| 5.1 | Insper-RISC-V, Tests | Linux RV32 | P5.0 |
 | F5 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C e C++ | P5.1 e os demais cartões da fase |
 
 ### 4.6. Fase 6, barramento e caches
@@ -173,7 +184,7 @@ Detalhe em [07-RV64.md](07-RV64.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 7.0 | Core, Insper-RISC-V | Guardar a referência do RV32 | F6, decisões 2 e 3 |
+| 7.0 | Core, Insper-RISC-V | Guardar a referência do RV32 | F6 |
 | 7.1 | Core | Caminho de dados em 64 bits | P7.0 |
 | 7.2 | Core | Loads e stores alinhados | P7.1 |
 | 7.3 | Core | CSRs e traps | P7.2 |
@@ -196,7 +207,7 @@ Detalhe em [08-FLOAT.md](08-FLOAT.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 8.0 | Common-Components, Tools, Core | F | F7, decisão 8 |
+| 8.0 | Common-Components, Tools, Core | F | F7 |
 | 8.1 | Core | D | P8.0 |
 | 8.2 | Tools, Insper-RISC-V, FreeRTOS | Software | P8.1 |
 | 8.3 | Core | Zcf e Zcd | P8.1 |
@@ -274,7 +285,7 @@ Detalhe em [12-VETORIAL.md](12-VETORIAL.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 12.0 | Common-Components, Tools, Core | Estado vetorial | F11, decisão 7 |
+| 12.0 | Common-Components, Tools, Core | Estado vetorial | F11, decisão 2 |
 | 12.1 | Core | Acessos contíguos | P12.0 |
 | 12.2 | Core | Aritmética | P12.1 |
 | 12.3 | Core | Demais instruções | P12.2 |
@@ -305,8 +316,8 @@ Detalhe em [14-TPU.md](14-TPU.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 14.0 | Common-Components, Core | Fixar versões e medir o PE | F13, decisões 7, 9 e 10 |
-| 14.1 | Common-Components, TPU | Grade de PEs | P14.0, decisões 6 e 14 |
+| 14.0 | Common-Components, Core | Fixar versões e medir o PE | F13, decisões 2 e 3 |
+| 14.1 | Common-Components, TPU | Grade de PEs | P14.0, decisões 1 e 5 |
 | 14.2 | TPU, Core, Tools | Zvvm | P14.1 |
 | 14.3 | TPU, Core, Tools | Zvt | P14.2 |
 | 14.4 | TPU, Core, Tools | Ztt | P14.3 |
@@ -319,8 +330,8 @@ Detalhe em [TRILHA-GPU.md](TRILHA-GPU.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| G.0 | Common-Components, Core, GPU | Tipo de núcleo e medida da lane | F6, decisões 5 e 7 |
-| G.1 | GPU | Um warp com N lanes | PG.0, decisão 6 |
+| G.0 | Common-Components, Core, GPU | Tipo de núcleo e medida da lane | F6, decisão 2 |
+| G.1 | GPU | Um warp com N lanes | PG.0, decisão 1 |
 | G.2 | GPU | Divergência | PG.1 |
 | G.3 | GPU | Memória local | PG.2 |
 | G.4 | GPU | Warps e barreira | PG.3 |
@@ -340,7 +351,7 @@ Detalhe em [NPU.md](NPU.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| NPU.0 | NPU, Tools | Contrato e modelo de referência | F6, decisões 14 e 15 |
+| NPU.0 | NPU, Tools | Contrato e modelo de referência | F6, decisões 5 e 6 |
 | NPU.1 | Common-Components | Grade compartilhada | PNPU.0 e P3.0 |
 | NPU.2 | NPU, Platform, Tools, Insper-RISC-V | Periférico no SoC | PNPU.0 |
 | NPU.3 | NPU, Peripherals, Platform | DMA e produto de matrizes | PNPU.1 e PNPU.2 |
@@ -358,7 +369,7 @@ Detalhe em [ASIC.md](ASIC.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| S.0 | Infra | Imagem com o fluxo | F1, decisão 13 |
+| S.0 | Infra | Imagem com o fluxo | F1, decisão 4 |
 | S.1 | Tools | Síntese com células | PS.0 |
 | S.2 | Memory, Tools | Macros de memória | PS.1 e F6 |
 | S.3 | Tools, Insper-RISC-V | Layout | PS.2 |

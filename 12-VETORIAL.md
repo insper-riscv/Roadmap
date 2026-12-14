@@ -66,7 +66,7 @@ O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por 
 Constantes, CSRs e `vset*`.
 
 - **Parâmetros:** `ISA_ZVE32X`, `VLEN`
-- **Depende de:** F11, decisão 7
+- **Depende de:** F11, decisão 2
 - **Repositórios:** Common-Components, Tools, Core
 - **Pronto quando (P12.0):** `vset*` confere com o Spike
 

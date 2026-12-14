@@ -247,8 +247,8 @@ Para aviação e espaço, o trace dá evidência da execução sem alterar o pro
 2. Conferência dos pacotes e das mensagens com os exemplos das especificações.
 3. Decodificação com um segundo decodificador, independente do nosso.
 4. Teste de estouro, em que a perda é sinalizada e o trace ressincroniza.
-5. Programas em C, C++ e Rust reconstruídos até a linha do código-fonte, na simulação e na placa.
-6. Captura dos pinos na placa, com o padrão de calibração e depois com um programa.
+5. Programas em C, C++ e Rust reconstruídos até a linha do código-fonte, na simulação e, na fase 3.V, na placa.
+6. Na fase 3.V, captura dos pinos na placa, com o padrão de calibração e depois com um programa.
 
 Para a `E-Trace`, os candidatos a segundo decodificador são o modelo de referência em Python da própria especificação e o `riscv-etrace`, em Rust, do FZI. Para a `N-Trace`, é o código de referência em C que a especificação cita. A licença e a cobertura de cada um são conferidas antes de ele ser adotado.
 

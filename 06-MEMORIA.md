@@ -182,7 +182,7 @@ O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por 
 
 Levanta o AXI4 que já existe e escreve o contrato, com a largura de dados por parâmetro, os bits de proteção de erro (`ECC`), os sinais de proteção de acesso e o acesso exclusivo.
 
-- **Parâmetros:** `MEM_DATA_BITS` (nome proposto), com 32 como padrão; `ADDR_BITS`
+- **Parâmetros:** `MEM_DATA_BITS` (nome proposto), com o `XLEN` como padrão; `ADDR_BITS`
 - **Depende de:** F5
 - **Repositórios:** Memory, Platform
 - **Pronto quando (P6.0):** Contrato aprovado, com os valores de `MEM_DATA_BITS`, o `ECC`, os bits de proteção e o acesso exclusivo descritos

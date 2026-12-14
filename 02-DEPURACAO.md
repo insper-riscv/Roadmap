@@ -89,7 +89,7 @@ Acesso a registradores e memória a partir do computador. O Debug Module acessa 
 - **Parâmetros:** `DBG_MODULE`, `DBG_JTAG = PINS` ou `VIRTUAL`
 - **Depende de:** P2.0
 - **Repositórios:** Core, Peripherals, Platform, Tools
-- **Pronto quando (P2.1):** Com o GDB na placa, parar, inspecionar e continuar um programa
+- **Pronto quando (P2.1):** Na simulação, com o JTAG simulado, o GDB para, inspeciona e continua um programa
 
 ### 4.3. Passo 2.2: Pontos de parada
 
@@ -102,7 +102,7 @@ Acesso a registradores e memória a partir do computador. O Debug Module acessa 
 
 ### 4.4. Passo 2.3: Depuração no código
 
-Depurar no código-fonte um programa em C, em C++ e em Rust, na placa e na simulação, pelo terminal e pelo VS Code, com o console e os arquivos do hospedeiro por *semihosting*. Detalhe em [TOOLCHAIN.md](TOOLCHAIN.md).
+Depurar no código-fonte um programa em C, em C++ e em Rust, na simulação, pelo terminal e pelo VS Code, com o console e os arquivos do hospedeiro por *semihosting*. Detalhe em [TOOLCHAIN.md](TOOLCHAIN.md).
 
 - **Parâmetros:** `-g`, mapa e `-march` da plataforma
 - **Depende de:** P2.1 e P2.2
@@ -172,9 +172,9 @@ Configuração, coleta, decodificação e visualização no editor. Ver [TRACE.m
 - **Parâmetros:** `-g` e o `platform.yaml`
 - **Depende de:** P2.7, P2.8, P2.9 e P2.3
 - **Repositórios:** Tools, Infra, VSCode, Insper-RISC-V
-- **Pronto quando (P2.10):** Os programas em C, C++ e Rust são reconstruídos até a linha do código, na simulação e na placa
+- **Pronto quando (P2.10):** Os programas em C, C++ e Rust são reconstruídos até a linha do código, na simulação
 
-### 4.12. Passo 2.11: Síntese e placa
+### 4.12. Passo 2.11: Síntese
 
 Mede com e sem depuração e com e sem trace.
 
@@ -208,7 +208,7 @@ Configuração, coleta, decodificação e visualização no editor, pela mesma f
 - **Parâmetros:** `-g` e o `platform.yaml`
 - **Depende de:** P2.10 e P2.13
 - **Repositórios:** Tools, Infra, VSCode, Insper-RISC-V
-- **Pronto quando (P2.14):** Os programas em C, C++ e Rust são reconstruídos até a linha do código, na simulação e na placa
+- **Pronto quando (P2.14):** Os programas em C, C++ e Rust são reconstruídos até a linha do código, na simulação
 
 ### 4.16. Passo 2.15: Conectores de trace nas placas
 
@@ -217,20 +217,20 @@ Placa adaptadora dos cabeçalhos de expansão para o `MIPI20` na DE0-CV e na DE2
 - **Parâmetros:** `DBG_TRACE_CONNECTOR`, `DBG_TRACE_PIB_WIDTH`; 8 e 16 bits exigem `MICTOR38`, `nTRST` limita a 1 bit e UART ou gatilhos nos pinos 18 e 20 limitam a 2
 - **Depende de:** P2.9, P2.10 e P2.1
 - **Repositórios:** Platform, Tools, Insper-RISC-V
-- **Pronto quando (P2.15):** Uma sonda, ou uma segunda placa que capture os pinos, recebe o padrão de calibração e depois um trace que decodifica igual ao executado, e a frequência alcançada fica registrada
+- **Pronto quando (P2.15):** Uma sonda, ou uma segunda placa que capture os pinos, recebe o padrão de calibração e depois um trace que decodifica igual ao executado, e a frequência alcançada fica registrada. A prova é feita na [fase 3.V](03V-PLACAS.md)
 
 Os passos 2.12 a 2.15 não entram no portão F2 e nenhuma fase depende deles. O trace completo do plano exige os quatro.
 
 ## 5. Fechamento da fase (portão F2)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F2. Os programas são os de fechamento da fase 1.
+A fase só termina quando o hardware e o software passam. A seguinte é a [fase 3.V](03V-PLACAS.md), que começa depois do F2 e leva o resultado para as placas. Os programas são os de fechamento da fase 1.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Parada, passo a passo, gatilhos, Debug Module e trace `E-Trace` de instruções e de dados | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
-| C | Os programas da fase 1, depurados na placa e reconstruídos pelo trace | Simulação e placa, depurado no GDB |
-| C++ | O mesmo programa | Simulação e placa, depurado no GDB |
-| Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` |
+| Hardware | Parada, passo a passo, gatilhos, Debug Module e trace `E-Trace` de instruções e de dados | Testes por instrução, testes de arquitetura, comparação com o Spike e simulação |
+| C | Os programas da fase 1, depurados e reconstruídos pelo trace | Simulação, depurado no GDB |
+| C++ | O mesmo programa | Simulação, depurado no GDB |
+| Rust | O mesmo programa | Simulação, depurado no `rust-gdb` |
 
 Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
 
@@ -238,7 +238,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 | O que falta | Opções | Recomendação |
 | :--- | :--- | :--- |
-| Testes da depuração | `riscv-tests/debug`; OpenOCD e GDB (já nas imagens); modelo de JTAG em cocotb | `riscv-tests/debug` na simulação e GDB na placa |
+| Testes da depuração | `riscv-tests/debug`; OpenOCD e GDB (já nas imagens); modelo de JTAG em cocotb | `riscv-tests/debug` e GDB na simulação; a placa é da fase 3.V |
 
 ## 7. Notas
 
