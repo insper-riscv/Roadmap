@@ -114,12 +114,12 @@ Lê `cores` e continua aceitando `core`.
 
 ### 7.3. Passo 8.2: Software de vários harts
 
-Boot e biblioteca. Sob Linux, o hart de boot liga os outros pela extensão `HSM` da SBI, e as interrupções entre harts e as `FENCE` remotas usam as extensões `sPI` e `RFNC`, com a máscara de harts.
+Boot e biblioteca. Sob Linux, o hart de boot liga os outros pela extensão `HSM` da SBI, e as interrupções entre harts e as `FENCE` remotas usam as extensões `sPI` e `RFNC`, com a máscara de harts. No `FreeRTOS`, habilita o modo SMP (`configNUMBER_OF_CORES > 1`, exigindo `A`) para escalonar tarefas e threads POSIX em mais de um hart.
 
-- **Parâmetros:** hart 0 inicializa
+- **Parâmetros:** hart 0 inicializa; `configNUMBER_OF_CORES > 1` no `FreeRTOS`
 - **Depende de:** P8.1
-- **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (P8.2):** Trabalho repartido na placa, e o Linux com mais de um hart dá boot
+- **Repositórios:** Tools, Insper-RISC-V, FreeRTOS
+- **Pronto quando (P8.2):** Trabalho repartido na placa, o `FreeRTOS` SMP com threads POSIX executa em mais de um hart, e o Linux SMP dá boot com mais de um hart
 
 ### 7.4. Passo 8.3: L2
 
@@ -145,10 +145,10 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Coerência, testes *litmus*, L2, threads de hardware e o trace de dois harts separado pelo funil | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
-| C | Programa com threads em vários harts, no Linux e sem sistema operacional | Simulação e placa, depurado no GDB |
-| C++ | O mesmo programa | Simulação e placa, depurado no GDB |
-| Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` |
+| Hardware | Coerência, testes *litmus*, L2, threads de hardware, `FreeRTOS` SMP e Linux SMP, e o trace de dois harts separado pelo funil | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
+| C | Programa com threads POSIX em paralelo real em vários harts, no Linux SMP, no `FreeRTOS` SMP e sem sistema operacional | Simulação e placa, depurado no GDB |
+| C++ | O mesmo programa, com `std::thread` no Linux SMP e no `FreeRTOS` SMP | Simulação e placa, depurado no GDB |
+| Rust | O mesmo programa, com `std::thread` no Linux SMP e *wrapper* no `FreeRTOS` SMP | Simulação e placa, depurado no `rust-gdb` |
 
 Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
 

@@ -259,14 +259,14 @@ Mede o custo das extensões da fase e confere as metas `RVA20`, `RVA22` e `RVB23
 
 ## 8. Fechamento da fase (portão F7)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F7. Aqui o programa em Rust dispensado no portão F3 é cobrado, com o alvo `riscv64gc` para Linux.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F7. Aqui o programa em Rust dispensado no portão F3 é cobrado, com o alvo `riscv64gc` para Linux, fechando o multithreading POSIX completo com `std::thread` nativo nas três linguagens.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | Boot do Linux de 64 bits, falhas de página em `Sv39`, cada instrução das extensões da fase e os perfis | Placa, com testes por instrução e de arquitetura na simulação |
-| C | Um programa de usuário com arquivo, processo e thread, contagem de bits e os tipos atômicos | Placa, depurado no GDB |
-| C++ | O mesmo programa | Placa, depurado no GDB |
-| Rust | O mesmo programa | Placa, depurado no `rust-gdb` |
+| C | Um programa de usuário com arquivo, processo, threads POSIX (`pthread.h`), contagem de bits e tipos atômicos | Placa, depurado no GDB |
+| C++ | O mesmo programa, com `std::thread` e `std::atomic` sobre Linux | Placa, depurado no GDB |
+| Rust | O mesmo programa, com `std::thread` nativo do `std` sobre `riscv64gc` Linux | Placa, depurado no `rust-gdb` |
 
 Os três programas dão o mesmo resultado e ficam versionados no repositório de testes. O CI os compila, e a execução sobre o Linux é na placa. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
 

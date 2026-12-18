@@ -83,14 +83,14 @@ O passo 3.0 confere se o firmware escolhido exige proteção de memória física
 
 ## 6. Fechamento da fase (portão F3)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F3. Aqui o alvo é `linux-gnu`, não o *bare-metal*. O programa em Rust é dispensado, porque o alvo `linux-gnu` estável de Rust exige `F` e `D`, e é cobrado no portão F7.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F3. Aqui o alvo é `linux-gnu`, não o *bare-metal*, levando o multithreading POSIX da camada leve sobre `FreeRTOS` para `glibc` completa (com processos, arquivos e threads) em C e C++. O programa em Rust é dispensado, porque o alvo `linux-gnu` estável de Rust exige `F` e `D`, e é cobrado no portão F7.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | Boot do Linux, interrupções de temporizador e externas e cada extensão da SBI do passo 3.0 | Placa, com o Spike como referência |
 | Firmware | Cada extensão da SBI implementada, com as respostas de erro | Testes em modo supervisor, no Spike, na simulação e na placa |
-| C | Um programa de usuário com arquivo, processo e thread, rodando no Linux | Placa, depurado no GDB |
-| C++ | O mesmo programa | Placa, depurado no GDB |
+| C | Um programa de usuário com arquivo, processo e threads POSIX (`pthread.h`) sobre `glibc` no Linux | Placa, depurado no GDB |
+| C++ | O mesmo programa, com `std::thread` sobre `glibc` no Linux | Placa, depurado no GDB |
 
 Os dois programas dão o mesmo resultado e ficam versionados no repositório de testes. O CI os compila, e a execução é na placa. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
 

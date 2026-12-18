@@ -64,14 +64,14 @@ Faltam nas imagens `riscv-tests/debug` e os segundos decodificadores de referên
 
 | Onde | C e C++ | Rust | Depuração e referência |
 | :--- | :--- | :--- | :--- |
-| Fase 1, `MC200-32`, depuração e trace | `-g`, `-march` com `m`, `b`, `zce`; *semihosting* | `-g`, `target-feature`, *semihosting* | GDB, `rust-gdb`, OpenOCD, `riscv-tests/debug` e decodificadores na simulação; na placa, fase 1.V |
-| Fase 2, `A`, `S` e `Sv32` | Atômicas, CSRs e traps | `core::sync::atomic` e *crate* `riscv` | GDB com traps e tradução |
-| Fase 3, Linux RV32 | Toolchain Linux (`base-glibc` / Buildroot) | Dispensado até o F7 | GDB com o kernel |
+| Fase 1, `MC200-32`, depuração e trace | `-g`, `-march` com `m`, `b`, `zce`; `libs-build --threads posix` e `pthread` sobre `FreeRTOS` (sem `A`, `freertos_atomics.c`) para `std::thread`; *semihosting* | `-g`, `target-feature`, *wrapper* `no_std` sobre `FreeRTOS`/`pthread` (sem `A`), *semihosting* | GDB, `rust-gdb`, OpenOCD, `riscv-tests/debug` e decodificadores na simulação; na placa, fase 1.V |
+| Fase 2, `A`, `S` e `Sv32` | Atômicas, revisão do `FreeRTOS` POSIX para `A` nativas (sem `freertos_atomics.c`), CSRs e traps | `core::sync::atomic`, *wrapper* `no_std` com `A` e *crate* `riscv` | GDB com traps e tradução |
+| Fase 3, Linux RV32 | Toolchain Linux (`base-glibc` / Buildroot) com threads POSIX completos (`pthread.h` e `std::thread`) | Dispensado até o F7 | GDB com o kernel |
 | Fase 4, memória | `cbo.*` e `fence` por intrínsecos | `asm!` | Spike |
 | Fase 5, RV64 | Bibliotecas 64 bits sob demanda | Alvo `riscv64imac` | GDB de 64 bits |
 | Fase 6, `F` e `D` | Variantes com float sob demanda | `riscv32imafc` e `riscv64gc` | Registradores `f` no GDB |
-| Fase 7, Linux RV64 e perfis | Toolchain Linux 64 bits; `B`, `Zbc`, `Zbk*`, `Za*` | `riscv64gc` para Linux; `target-feature` estáveis | GDB e Spike |
-| Fase 8, vários harts | Bibliotecas com `a` | Alvos com `a` | GDB com vários harts |
+| Fase 7, Linux RV64 e perfis | Toolchain Linux 64 bits; `B`, `Zbc`, `Zbk*`, `Za*` | `riscv64gc` para Linux com `std::thread` nativo; `target-feature` estáveis | GDB e Spike |
+| Fase 8, vários harts | Bibliotecas com `a` para Linux SMP e `FreeRTOS` SMP | Alvos com `a` para Linux SMP e `FreeRTOS` SMP | GDB com vários harts |
 | Fase 9, CFI e virtualização | Versão com suporte, a conferir | Sem opção estável para CFI | Spike |
 | Fase 10, vetores | Variantes `Zve*` e `V`, e intrínsecos RVV | `asm!` | Registradores `v` no GDB e no OpenOCD |
 | Fase 11, criptografia | `-march` com `Zk*` e `Zvk*` | A conferir | Spike |
@@ -134,6 +134,18 @@ Levantados os pares de `-march` e `-mabi` das plataformas, da matriz do Core, do
 | As equivalentes em 64 bits, para a fase 7 | Seis variantes | 241 MiB a mais |
 
 As demais 378 variantes não são escolhidas por pedido nenhum. Com o conjunto de todos os pedidos, a toolchain cai de cerca de 13 GiB para 0,55 GiB. A redução só vale depois de construir a imagem e conferir todos os pares nela, porque um GCC com menos variantes pode escolher de outro jeito.
+
+### 6.2. Multithreading POSIX (`FreeRTOS`, Linux e SMP)
+
+O suporte a threads progride em etapas conforme o hardware ganha atômicas, MMU e vários harts, permitindo testar código concorrente leve em C, C++ e Rust já no fechamento da fase 1 (simulação) e da fase 1.V (placas).
+
+| Fase | Ambiente | C e C++ | Rust |
+| :--- | :--- | :--- | :--- |
+| 1 e 1.V | `FreeRTOS` sem `A` | Camada `pthread` sobre `FreeRTOS`, TLS da `picolibc` e `libstdc++` via `libs-build --threads posix` com `freertos_atomics.c` (seção crítica) para `pthread.h` e `std::thread` | *Wrapper* leve `no_std` sobre `FreeRTOS`/`pthread` |
+| 2 | `FreeRTOS` com `A` | Mesma camada POSIX e `libstdc++` revisadas para atômicas em hardware (`LR`/`SC`/`AMO`), sem `freertos_atomics.c` | *Wrapper* `no_std` com `core::sync::atomic` |
+| 3 | Linux RV32 (`glibc`) | Threads POSIX completos (`pthread.h` e `std::thread`) com processos e arquivos sobre `glibc` | Dispensado até a fase 7 (alvo `linux-gnu` estável exige `F` e `D`) |
+| 7 | Linux RV64 (`glibc`) | Threads POSIX completos em 64 bits | `std::thread` nativo do `std` em `riscv64gc-unknown-linux-gnu` |
+| 8 | Vários harts (SMP) | Paralelismo real no Linux SMP e no `FreeRTOS` SMP (`configNUMBER_OF_CORES > 1`, com `A`) | `std::thread` no Linux SMP e *wrapper* no `FreeRTOS` SMP |
 
 ## 7. Em qual biblioteca cada pedido cai
 

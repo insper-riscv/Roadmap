@@ -75,7 +75,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.2 | Common-Components, Tools, Core, Memory, Peripherals, Platform, FreeRTOS, Tests, Certification | Endereço físico `ADDR_BITS` sem mínimo fixo e trava de PMP | P1.1 |
 | 1.3 | todos | Alinhamento de submódulos, CI verde e programas base C, C++ e Rust com GDB no Spike | P1.1 |
 | 1.4 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Certification | Multiplicador e divisor parametrizáveis (`M` para FPGA e ASIC) | P1.3 |
-| 1.5 | Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` | P1.3 |
+| 1.5 | Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX (sem `A`) | P1.3 |
 | 1.6 | Common-Components, Tools, Core, Platform, Tests, Certification | Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32 | P1.3 |
 | 1.7 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Tests, Certification | Modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi` (com `RVFI` em modo U) | P1.3 |
 | 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação: `RVI20U32`, `MC100-32`, `MC200-32`, mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
@@ -95,7 +95,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.22 | Tools, Infra, VSCode, Insper-RISC-V | Software da `N-Trace` | P1.19 e P1.21 |
 | 1.23 | Platform, Tools, Insper-RISC-V | Conectores de trace nas placas (simulação e síntese) | P1.10, P1.18, P1.19 e P1.22 |
 | 1.24 | Insper-RISC-V | Síntese completa da Fase 1 | P1.8, P1.12, P1.19, P1.22 e P1.23 |
-| F1 | Tests, VSCode, Insper-RISC-V | Fechamento: hardware `MC200-32`, depuração, `E-Trace`/`N-Trace` e programas em C, C++ e Rust | P1.24 e os demais cartões da fase |
+| F1 | Tests, VSCode, Insper-RISC-V | Fechamento: hardware `MC200-32`, depuração, `E-Trace`/`N-Trace` e programas (inclusive multithread leve) em C, C++ e Rust | P1.24 e os demais cartões da fase |
 
 ### 4.2. Fase 1.V, validação nas placas
 
@@ -106,7 +106,7 @@ Detalhe em [01V-PLACAS.md](01V-PLACAS.md). Toda a fase 1 fecha em simulação e 
 | V.1 | Tests, Insper-RISC-V | Núcleo `MC200-32` e SoC na placa | F1 |
 | V.2 | Peripherals, Platform, Tools, VSCode, Insper-RISC-V | Depuração na placa | PV.1 |
 | V.3 | Platform, Tools, Insper-RISC-V | Trace e conectores na placa | PV.2 |
-| FV | Tests, VSCode, Insper-RISC-V | Fechamento: programas em C, C++ e Rust nas placas | PV.3 |
+| FV | Tests, VSCode, Insper-RISC-V | Fechamento: programas (inclusive multithread leve) em C, C++ e Rust nas placas | PV.3 |
 
 ### 4.3. Fase 2, atômicas e privilégio em RV32
 
@@ -114,7 +114,7 @@ Detalhe em [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 2.0 | Common-Components, Tools, Core, Memory, Platform | Atômicas `A` (`Zaamo` e `Zalrsc`) em RV32 | FV |
+| 2.0 | Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests | Atômicas `A` (`Zaamo` e `Zalrsc`) em RV32 e revisão do `FreeRTOS` POSIX para `A` | FV |
 | 2.1 | Core, Common-Components, Platform, Tools | Atributos PMA do mapa | FV |
 | 2.2 | Core, Common-Components, Tools | Modo supervisor | P2.1 |
 | 2.3 | Common-Components, Core, Memory, Platform, Tools | MMU de 32 bits (`Sv32`) | P2.2 |
@@ -220,7 +220,7 @@ Detalhe em [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md).
 | :--- | :--- | :--- | :--- |
 | 8.0 | Tools | Formato da plataforma | F7 |
 | 8.1 | Core, Insper-RISC-V, Peripherals, Platform | Hardware de vários harts | P8.0 |
-| 8.2 | Tools, Insper-RISC-V | Software de vários harts | P8.1 |
+| 8.2 | Tools, Insper-RISC-V, FreeRTOS | Software de vários harts (Linux SMP e `FreeRTOS` SMP) | P8.1 |
 | 8.3 | Memory, Platform, Tools | L2 | P8.2 |
 | 8.4 | Core, Peripherals, Platform, Tools | Threads de hardware | P8.2 |
 | F8 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P8.3, P8.4 e os demais cartões da fase |
