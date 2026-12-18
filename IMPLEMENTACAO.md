@@ -78,7 +78,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.5 | Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` | P1.3 |
 | 1.6 | Common-Components, Tools, Core, Platform, Tests, Certification | Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32 | P1.3 |
 | 1.7 | Core, Platform, Insper-RISC-V, Tests, Certification | Modo usuário `U`, `Smpmp` e `Smrnmi` (com `RVFI` em modo U) | P1.3 |
-| 1.8 | Tools, Common-Components, Core, Tests, Certification | Conferência e certificação de `RVI20U32`, `MC100-32` e `MC200-32` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
+| 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação: `RVI20U32`, `MC100-32`, `MC200-32`, mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
 | 1.9 | Common-Components, Core, Tools | Modo de depuração (`Sdext`) | P1.8 |
 | 1.10 | Core, Peripherals, Platform, Tools | Debug Module e JTAG | P1.9 |
 | 1.11 | Core, Tools, Certification | Pontos de parada (`Sdtrig`) | P1.9 |

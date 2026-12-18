@@ -62,7 +62,7 @@ A conferência nasce no passo 1.8.
 
 1. O Tools recebe o nome do perfil e confere que a configuração liga tudo o que ele obriga. Falta um item, é erro, com o nome do que falta.
 2. A mesma regra fica na elaboração, como nas demais dependências.
-3. Os testes de arquitetura de cada item passam na configuração do perfil.
+3. No `Certification` (ACT4), além dos perfis formais da RISC-V (`RVI20U32`, `MC100-32` e `MC200-32`), cada extensão implementada pelo núcleo com pasta no ACT4 roda em seu perfil mínimo (teste unitário da extensão, nas bases `I` e `E`), e todas as extensões implementadas rodam juntas no perfil completo de cada base (`rv32im_full`, `rv32em_full` e variantes com `Zifencei`, como teste de integração). Extensões sem pasta no ACT4 são validadas por testes dirigidos, Spike e provas formais.
 4. O software de referência do perfil roda: programas de usuário nas metas `U` e o Linux nas metas `S`.
 
 Um perfil só é declarado atendido com todos esses itens. As placas do laboratório podem não comportar um `RVA23` completo, e nesse caso a prova é em simulação.

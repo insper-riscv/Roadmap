@@ -118,6 +118,18 @@ Com `ISA_ZCA`, `IALIGN = 16`, desvios alinham a 2 bytes, a exceção de instruç
 - **`Smpmp` (`PRIV_PMP_ENTRIES = 0, 16 ou 64`):** `pmpcfg0..15`, `pmpaddr0..63`, modos `OFF`, `TOR`, `NA4` e `NAPOT`, granularidade de 4 bytes e bit de trava `L`. `Smepmp` entra na [fase 2](02-ATOMICAS-E-PRIVILEGIO.md).
 - **`Smrnmi` (`ISA_SMRNMI`):** interrupção não mascarável retomável (`mnscratch`, `mnepc`, `mncause`, `mnstatus`, `mnret`) ligada até o topo do SoC.
 
+### 3.4. Estratégia de certificação em três camadas no `Certification`
+
+As extensões extras implementadas no núcleo não ganham perfil artificial. A validação no repositório `Certification` (ACT4) e em `Tests` se organiza em três camadas complementares:
+
+| Camada | Papel | O que cobre |
+| :--- | :--- | :--- |
+| 1. Perfis da RISC-V | Conferência formal de perfil (`ISA_PROFILE`) no Tools, na elaboração e no ACT4 | `RVI20U32` (sem `A`, `F` e `D`), `MC100-32` e `MC200-32` |
+| 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx`, `PMP` (e `Sdtrig` no passo 1.11); na base `E`, `E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs` |
+| 3. Perfis completos `RV32I` e `RV32E` | Teste de integração com todas as extensões do núcleo ligadas ao mesmo tempo | `rv32im_full`, `rv32im_full_zifencei`, `rv32em_full` e `rv32em_full_zifencei` com todas as extensões RV32 implementadas ativas juntas |
+
+Extensões já presentes no núcleo que ainda não possuem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smrnmi`, modo `U` completo e `Sdext`) são validadas por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
+
 ## 4. Depuração no chip e trace<sup>[6](#nota-6)</sup>
 
 ### 4.1. Depuração externa
@@ -211,14 +223,14 @@ Corrige o registro de privilégio no `RVFI` (`trace_retire.vhd`) para reportar m
 - **Repositórios:** Core, Platform, Insper-RISC-V, Tests, Certification
 - **Pronto quando (P1.7):** `RVFI` concorda com o Spike em modos M e U, testes privilegiados de `U`, `PMP` e `Smrnmi` e ACT4 passam no SoC completo
 
-### 5.8. Passo 1.8: Certificação dos alvos `RVI20U32`, `MC100-32` e `MC200-32`
+### 5.8. Passo 1.8: Certificação em três camadas (`RVI20U32`, `MC100-32`, `MC200-32`, mínimos e completos `I`/`E`)
 
-Registra os alvos `RVI20U32` (com opcionais exceto `A`, `F` e `D`), `MC100-32` e `MC200-32` na tabela do Tools e na elaboração (`check_config`), recusa configurações incompletas indicando o que falta e executa a certificação completa de cada um no `Certification` e em `Tests`.
+Registra os três perfis da RISC-V (`RVI20U32` com opcionais exceto `A`, `F` e `D`, `MC100-32` e `MC200-32`) na tabela do Tools e na elaboração (`check_config`), recusa configurações incompletas indicando o que falta, amplia os perfis mínimos do `Certification` para cobrir toda extensão implementada que tenha pasta no ACT4 (bases `I` e `E`) e atualiza os perfis completos (`rv32im_full`, `rv32em_full` e variantes com `Zifencei`) com todas as extensões RV32 ligadas juntas.
 
-- **Parâmetros:** `ISA_PROFILE` (`RVI20U32`, `MC100-32`, `MC200-32`)
+- **Parâmetros:** `ISA_PROFILE` (`RVI20U32`, `MC100-32`, `MC200-32`); `minimal_profiles.yaml` completo para bases `I` e `E`
 - **Depende de:** P1.2, P1.4, P1.5, P1.6 e P1.7
 - **Repositórios:** Tools, Common-Components, Core, Tests, Certification
-- **Pronto quando (P1.8):** os três alvos são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), passam no ACT4 e rodam os programas em C, C++ e Rust na simulação
+- **Pronto quando (P1.8):** os três perfis da RISC-V são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), todos os perfis mínimos por extensão (teste unitário) e os perfis completos nas bases `RV32I` e `RV32E` com todas as extensões ligadas (teste de integração) passam no ACT4, as extensões sem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smrnmi`, modo `U`) passam contra o Spike e no formal, e os programas em C, C++ e Rust rodam na simulação
 
 ### 5.9. Passo 1.9: Modo de depuração (`Sdext`)
 
@@ -370,7 +382,7 @@ A fase fecha em simulação e síntese, sem placa. A seguinte é a [fase 1.V](01
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Base modular, multi-`ADDR_BITS`, `RVI20U32` (sem `A`/`F`/`D`), `MC100-32`, `MC200-32` (`M` parametrizável, `C`/`Zce`, `B`, `U`, `Smpmp`, `Zicntr`, `Zihpm`, `Zicclsm`, `Smrnmi`), `FreeRTOS` com `C`, depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4, `riscv-tests/debug`, comparação com o Spike, formal e simulação |
+| Hardware | Base modular, multi-`ADDR_BITS`, perfis `RVI20U32` (sem `A`/`F`/`D`), `MC100-32` e `MC200-32`, perfis mínimos de todas as extensões no ACT4, perfis completos `RV32I` e `RV32E` com todas as extensões ligadas, `FreeRTOS` com `C`, depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4, `riscv-tests/debug`, comparação com o Spike, formal e simulação |
 | C | Os programas de fechamento (incluindo produto de matrizes e modo com/sem compressão), depurados com *semihosting* e reconstruídos por `E-Trace` e `N-Trace` | Simulação, depurado no GDB |
 | C++ | O mesmo programa | Simulação, depurado no GDB |
 | Rust | O mesmo programa | Simulação, depurado no `rust-gdb` |
