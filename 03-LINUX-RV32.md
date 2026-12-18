@@ -89,7 +89,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 | :--- | :--- | :--- |
 | Hardware | Boot do Linux, interrupções de temporizador e externas e cada extensão da SBI do passo 3.0 | Placa, com o Spike como referência |
 | Firmware | Cada extensão da SBI implementada, com as respostas de erro | Testes em modo supervisor, no Spike, na simulação e na placa |
-| C | Um programa de usuário com arquivo, processo e threads POSIX (`pthread.h`) sobre `glibc` no Linux | Placa, depurado no GDB |
+| C | Um programa de usuário com arquivo, processo e threads (`pthread.h` e `threads.h`) sobre `glibc` no Linux | Placa, depurado no GDB |
 | C++ | O mesmo programa, com `std::thread` sobre `glibc` no Linux | Placa, depurado no GDB |
 
 Os dois programas dão o mesmo resultado e ficam versionados no repositório de testes. O CI os compila, e a execução é na placa. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).

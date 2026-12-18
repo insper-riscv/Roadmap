@@ -264,7 +264,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | Boot do Linux de 64 bits, falhas de página em `Sv39`, cada instrução das extensões da fase e os perfis | Placa, com testes por instrução e de arquitetura na simulação |
-| C | Um programa de usuário com arquivo, processo, threads POSIX (`pthread.h`), contagem de bits e tipos atômicos | Placa, depurado no GDB |
+| C | Um programa de usuário com arquivo, processo, threads (`pthread.h` e `threads.h`), contagem de bits e tipos atômicos | Placa, depurado no GDB |
 | C++ | O mesmo programa, com `std::thread` e `std::atomic` sobre Linux | Placa, depurado no GDB |
 | Rust | O mesmo programa, com `std::thread` nativo do `std` sobre `riscv64gc` Linux | Placa, depurado no `rust-gdb` |
 

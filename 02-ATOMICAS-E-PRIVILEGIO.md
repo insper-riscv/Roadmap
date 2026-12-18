@@ -86,12 +86,12 @@ O portão `PN.M` é o critério de pronto do passo N.M. O ACT4 é a suíte ofici
 
 ### 6.1. Passo 2.0: Atômicas `A` em RV32 e revisão do `FreeRTOS` POSIX
 
-Implementa `Zaamo` e `Zalrsc` sobre o barramento nativo com um hart, já expondo a interface de acesso exclusivo entre núcleo e memória, e revisa o `FreeRTOS`, a camada `pthread`, a `libstdc++` (`--threads posix`) e o *wrapper* Rust `no_std` para usar atômicas nativas (`LR`/`SC`/`AMO`) no lugar de `freertos_atomics.c` (seção crítica).
+Implementa `Zaamo` e `Zalrsc` sobre o barramento nativo com um hart, já expondo a interface de acesso exclusivo entre núcleo e memória, e revisa o `FreeRTOS`, a camada `pthread` (e o *wrapper* `threads.h` sobre ela), a `libstdc++` (`--threads posix`) e o *wrapper* Rust `no_std` para usar atômicas nativas (`LR`/`SC`/`AMO`) no lugar de `freertos_atomics.c` (seção crítica).
 
 - **Parâmetros:** `ISA_A`, `ISA_ZAAMO`, `ISA_ZALRSC`
 - **Depende de:** FV
 - **Repositórios:** Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests
-- **Pronto quando (P2.0):** ACT4 (Sail) e testes passam, o trace de dados registra as atômicas, os programas multithread sobre `FreeRTOS` com POSIX em C (`pthread.h`), C++ (`std::thread`) e Rust (*wrapper* `no_std` com `core::sync::atomic`) rodam usando atômicas em hardware sem `freertos_atomics.c`, e sem `A` o núcleo é idêntico ao anterior
+- **Pronto quando (P2.0):** ACT4 (Sail) e testes passam, o trace de dados registra as atômicas, os programas multithread sobre `FreeRTOS` com POSIX e C11/C23 em C (`pthread.h` e `threads.h`), C++ (`std::thread`) e Rust (*wrapper* `no_std` com `core::sync::atomic`) rodam usando atômicas em hardware sem `freertos_atomics.c`, e sem `A` o núcleo é idêntico ao anterior
 
 ### 6.2. Passo 2.1: Atributos PMA do mapa
 
@@ -154,7 +154,7 @@ A fase só termina quando o hardware e o software passam. A [fase 3](03-LINUX-RV
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | `LR`, `SC`, `AMO`, `FreeRTOS` com threads POSIX sobre atômicas nativas `A`, PMA, `sret`, `mret`, `sfence.vma`, `ecall` entre modos, falhas de página, temporizador `Sstc`, UART 16550 e PLIC | Testes por instrução, ACT4 (Sail), comparação de trace com o Spike, simulação e placa |
-| C | Contador com tipos atômicos (`stdatomic.h`), multithread POSIX (`pthread.h`) sobre `FreeRTOS` com `A` e um pequeno sistema que troca de modo com MMU, trata a exceção e volta | Simulação e placa, depurado no GDB |
+| C | Contador com tipos atômicos (`stdatomic.h`), multithread (`pthread.h` e `threads.h`) sobre `FreeRTOS` com `A` e um pequeno sistema que troca de modo com MMU, trata a exceção e volta | Simulação e placa, depurado no GDB |
 | C++ | Os mesmos programas (`std::atomic`, `std::thread` sobre `FreeRTOS` com `A` e troca de modo) | Simulação e placa, depurado no GDB |
 | Rust | Os mesmos programas (`core::sync::atomic`, *wrapper* multithread `no_std` sobre `FreeRTOS` com `A` e troca de modo) | Simulação e placa, depurado no `rust-gdb` |
 

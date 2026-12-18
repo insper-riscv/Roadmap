@@ -146,7 +146,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | Coerência, testes *litmus*, L2, threads de hardware, `FreeRTOS` SMP e Linux SMP, e o trace de dois harts separado pelo funil | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
-| C | Programa com threads POSIX em paralelo real em vários harts, no Linux SMP, no `FreeRTOS` SMP e sem sistema operacional | Simulação e placa, depurado no GDB |
+| C | Programa com threads (`pthread.h` e `threads.h`) em paralelo real em vários harts, no Linux SMP, no `FreeRTOS` SMP e sem sistema operacional | Simulação e placa, depurado no GDB |
 | C++ | O mesmo programa, com `std::thread` no Linux SMP e no `FreeRTOS` SMP | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa, com `std::thread` no Linux SMP e *wrapper* no `FreeRTOS` SMP | Simulação e placa, depurado no `rust-gdb` |
 

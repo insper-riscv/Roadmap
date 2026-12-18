@@ -198,14 +198,14 @@ Propaga ao topo e certifica no ACT4 todas as variantes de `MUL_IMPL`, `MUL_RADIX
 - **Repositórios:** Common-Components, Tools, Core, Platform, Insper-RISC-V, Certification
 - **Pronto quando (P1.4):** ACT4 passa em cada variante de `MUL_IMPL` e `DIV_RADIX`, e `FPGA_DSP` sintetiza igual ao padrão
 
-### 5.5. Passo 1.5: Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX
+### 5.5. Passo 1.5: Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX e C11/C23
 
-Declara `ISA_C` ligando `ISA_ZCA`, valida busca de 2 bytes com instrução de 32 bits partida entre palavras e cruzando linhas da `icache`, certifica `Zca`, `Zcb`, `Zcmop`, `Zcmp`, `Zcmt` e `Zce` em RV32 e coloca o `FreeRTOS` compilado com `C` e suporte POSIX de threads na suíte do CI. A camada POSIX entrega `pthread` sobre o escalonador do `FreeRTOS` (`pthread_create`, `pthread_join`, `pthread_mutex_*`, `pthread_cond_*`, `pthread_once` e TLS via `picolibc`), variante sob demanda da `libstdc++` com `--threads posix` (usando `freertos_atomics.c` por seção crítica, sem `A`) para `std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once` em C++, e um *wrapper* leve em Rust `no_std` sobre `FreeRTOS`/`pthread`.
+Declara `ISA_C` ligando `ISA_ZCA`, valida busca de 2 bytes com instrução de 32 bits partida entre palavras e cruzando linhas da `icache`, certifica `Zca`, `Zcb`, `Zcmop`, `Zcmp`, `Zcmt` e `Zce` em RV32 e coloca o `FreeRTOS` compilado com `C` e suporte de threads POSIX e ISO C (`threads.h`) na suíte do CI. A camada POSIX entrega `pthread` sobre o escalonador do `FreeRTOS` (`pthread_create`, `pthread_join`, `pthread_mutex_*`, `pthread_cond_*`, `pthread_once` e TLS via `picolibc`), um *wrapper* fino de `<threads.h>` do C11/C23 (`thrd_*`, `mtx_*`, `cnd_*`, `call_once`, `tss_*`) sobre essa camada `pthread`, variante sob demanda da `libstdc++` com `--threads posix` (usando `freertos_atomics.c` por seção crítica, sem `A`) para `std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once` em C++, e um *wrapper* leve em Rust `no_std` sobre `FreeRTOS`/`pthread`.
 
 - **Parâmetros:** `ISA_C`, `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMOP`, `ISA_ZCMP`, `ISA_ZCMT`, `ISA_ZCE`; `libs-build --threads posix` (sem `A`)
 - **Depende de:** P1.3
 - **Repositórios:** Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification
-- **Pronto quando (P1.5):** `icache` trata instrução partida entre linhas, ACT4 (Sail) e testes dirigidos (Sail e Spike) passam para todo o grupo `Zce`/`Zcmop`, o `FreeRTOS` compilado com `C` passa no CI, e programas multithread leves em C (`pthread.h`), C++ (`std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once`) e Rust (*wrapper* `no_std` sobre `FreeRTOS`/`pthread`) executam em simulação sem `A`
+- **Pronto quando (P1.5):** `icache` trata instrução partida entre linhas, ACT4 (Sail) e testes dirigidos (Sail e Spike) passam para todo o grupo `Zce`/`Zcmop`, o `FreeRTOS` compilado com `C` passa no CI, e programas multithread leves em C (`pthread.h` e `threads.h` do C11/C23), C++ (`std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once`) e Rust (*wrapper* `no_std` sobre `FreeRTOS`/`pthread`) executam em simulação sem `A`
 
 ### 5.6. Passo 1.6: Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32
 
@@ -385,7 +385,7 @@ A fase fecha em simulação e síntese, sem placa. A seguinte é a [fase 1.V](01
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | Base modular, multi-`ADDR_BITS`, perfis `RVI20U32` (sem `A`/`F`/`D`), `MC100-32` e `MC200-32`, perfis mínimos de todas as extensões no ACT4 (Sail), perfis completos `RV32I` e `RV32E` com todas as extensões ligadas, `FreeRTOS` com `C` e threads POSIX (sem `A`), depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4 (Sail), `riscv-tests/debug`, comparação de trace e regressão com Spike, formal e simulação |
-| C | Os programas de fechamento (produto de matrizes com e sem compressão e multithread leve em `pthread.h` sobre `FreeRTOS`, sem `A`), depurados com *semihosting* e reconstruídos por `E-Trace` e `N-Trace` | Simulação, depurado no GDB |
+| C | Os programas de fechamento (produto de matrizes com e sem compressão e multithread leve em `pthread.h` e `threads.h` sobre `FreeRTOS`, sem `A`), depurados com *semihosting* e reconstruídos por `E-Trace` e `N-Trace` | Simulação, depurado no GDB |
 | C++ | Os mesmos programas, incluindo multithread leve com `std::thread`, `std::mutex` e `std::condition_variable` sobre `FreeRTOS` (sem `A`) | Simulação, depurado no GDB |
 | Rust | Os mesmos programas, incluindo multithread leve com *wrapper* `no_std` sobre `FreeRTOS`/`pthread` (sem `A`) | Simulação, depurado no `rust-gdb` |
 

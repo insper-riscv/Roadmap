@@ -75,7 +75,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.2 | Common-Components, Tools, Core, Memory, Peripherals, Platform, FreeRTOS, Tests, Certification | Endereço físico `ADDR_BITS` sem mínimo fixo e trava de PMP | P1.1 |
 | 1.3 | todos | Alinhamento de submódulos, CI verde e programas base C, C++ e Rust com GDB no Spike | P1.1 |
 | 1.4 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Certification | Multiplicador e divisor parametrizáveis (`M` para FPGA e ASIC) | P1.3 |
-| 1.5 | Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX (sem `A`) | P1.3 |
+| 1.5 | Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX e C11/C23 (sem `A`) | P1.3 |
 | 1.6 | Common-Components, Tools, Core, Platform, Tests, Certification | Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32 | P1.3 |
 | 1.7 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Tests, Certification | Modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi` (com `RVFI` em modo U) | P1.3 |
 | 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação: `RVI20U32`, `MC100-32`, `MC200-32`, mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |

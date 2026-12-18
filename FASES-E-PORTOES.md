@@ -69,8 +69,8 @@ O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS) foi feito para `
 
 | Passo | O que muda no porte |
 | :--- | :--- |
-| 1.5 | Compilação com `C` e camada POSIX (`pthread`, `libstdc++ --threads posix` e *wrapper* Rust `no_std`) sem `A`, usando `freertos_atomics.c` |
-| 2.0 | Revisão da camada POSIX e das bibliotecas multithread para atômicas nativas `A` (`LR`/`SC`/`AMO`), substituindo `freertos_atomics.c` |
+| 1.5 | Compilação com `C`, camada POSIX (`pthread`, `libstdc++ --threads posix` e *wrapper* Rust `no_std`) e *wrapper* C11/C23 (`threads.h`) sobre `pthread`, sem `A` (usando `freertos_atomics.c`) |
+| 2.0 | Revisão da camada POSIX (e `threads.h` sobre ela) e das bibliotecas multithread para atômicas nativas `A` (`LR`/`SC`/`AMO`), substituindo `freertos_atomics.c` |
 | 5.6 | Registradores e endereços de 64 bits |
 | 6.2 | Registradores de ponto flutuante na troca de contexto |
 | 8.2 | Modo SMP (`configNUMBER_OF_CORES > 1`, com `A`) para escalonar tarefas e threads POSIX em vários harts |

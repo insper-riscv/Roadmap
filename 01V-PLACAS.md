@@ -17,7 +17,7 @@ O portão `PV.N` é o critério de pronto do passo V.N.
 
 ### 2.1. Passo V.1: Núcleo `MC200-32` e SoC na placa
 
-Os programas de fechamento em C, C++ e Rust (incluindo os testes multithread leves em `pthread.h`, `std::thread` e *wrapper* Rust `no_std`), a suíte de testes e o `FreeRTOS` compilado com `C` e threads POSIX (sem `A`) rodam nas duas placas, com o SoC dividido, a tabela de periféricos, as variantes do multiplicador e do divisor e o conjunto completo `RVI20U32`, `MC100-32` e `MC200-32`.
+Os programas de fechamento em C, C++ e Rust (incluindo os testes multithread leves em `pthread.h`, `threads.h`, `std::thread` e *wrapper* Rust `no_std`), a suíte de testes e o `FreeRTOS` compilado com `C` e threads POSIX e C11/C23 (sem `A`) rodam nas duas placas, com o SoC dividido, a tabela de periféricos, as variantes do multiplicador e do divisor e o conjunto completo `RVI20U32`, `MC100-32` e `MC200-32`.
 
 - **Depende de:** F1
 - **Repositórios:** Tests, Insper-RISC-V
@@ -46,7 +46,7 @@ A [fase 2](02-ATOMICAS-E-PRIVILEGIO.md) começa depois do FV.
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
 | Hardware | Suíte de testes, `RVI20U32`, `MC100-32`, `MC200-32`, `FreeRTOS` com `C` e threads POSIX (sem `A`), parada, passo a passo, gatilhos, Debug Module, trace `E-Trace`, `N-Trace` e conectores de trace | DE0-CV e DE2-115 |
-| C | Os programas da fase 1 (incluindo multithread leve em `pthread.h` sobre `FreeRTOS`), depurados e reconstruídos pelo trace | Placa, com GDB |
+| C | Os programas da fase 1 (incluindo multithread leve em `pthread.h` e `threads.h` sobre `FreeRTOS`), depurados e reconstruídos pelo trace | Placa, com GDB |
 | C++ | Os mesmos programas (incluindo `std::thread` sobre `FreeRTOS`), depurados e reconstruídos pelo trace | Placa, com GDB |
 | Rust | Os mesmos programas (incluindo *wrapper* `no_std` sobre `FreeRTOS`/`pthread`), depurados e reconstruídos pelo trace | Placa, com `rust-gdb` |
 
