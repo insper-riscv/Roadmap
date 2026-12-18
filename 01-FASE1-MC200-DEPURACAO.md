@@ -4,7 +4,7 @@
 
 Esta fase fecha o núcleo RV32 de microcontrolador completo em simulação e síntese, sem placa. Ela reúne três frentes que convergem antes da validação nas placas da [fase 1.V](01V-PLACAS.md):
 
-1. Base modular e limpa: nomenclatura unificada, memórias nomeadas pela função, SoC dividido, decodificador mestre, registro decodificado pelo pipeline, CSRs por extensão, tabelas únicas de extensões e periféricos, `ADDR_BITS` sem mínimo fixo, `FreeRTOS` com threads POSIX (sem `A`) na suíte e fechamento em C, C++ e Rust.
+1. Base modular e limpa: nomenclatura unificada, memórias nomeadas pela função, SoC dividido, decodificador mestre, registro decodificado pelo pipeline, CSRs por extensão, tabelas únicas de extensões e periféricos, `ADDR_BITS` sem mínimo fixo, reorganização das plataformas em `Insper-RISC-V/src/` por categoria, `FreeRTOS` com threads POSIX (sem `A`) na suíte e fechamento em C, C++ e Rust.
 2. Metas de compatibilidade RV32 sem `A`, `F` e `D`: `RVI20U32` (com todos os opcionais fora de `A`, `F` e `D`), `MC100-32` e `MC200-32`, cobrindo `M` parametrizável para FPGA e ASIC, `C`/`Zce`/`Zcmop`, `B` e manipulação de bits, modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi`.
 3. Depuração no chip e trace completo: `Sdext`, `Sdtrig`, Debug Module, JTAG simulado, depuração de código-fonte com *semihosting*, `RHTI`, `E-Trace` de instruções e dados, `N-Trace` completa e conectores de trace em simulação e síntese.
 
@@ -67,6 +67,39 @@ A plataforma escolhe `address_bits` no `platform.yaml`, levado ao pacote de conf
 | RV64 com `Sv39`, `Sv48` ou `Sv57` | 56 | Fase 7, passo 7.0 |
 
 O PC, os registradores e as contas de endereço seguem em `XLEN` bits. Um acesso acima de `ADDR_BITS` nunca sofre truncamento para um endereço existente: gera falha de acesso quando `PRIV_ACCESS_FAULTS` está ligado ou devolve zero em leitura e descarta escrita quando desligado.
+
+### 2.4. Reorganização de `Insper-RISC-V/src/` por categoria
+
+Em vez de separar as plataformas por família de FPGA (`cyclone-v`, `cyclone-iv-e`, `max-10`, `simulation` e `periph-examples`), o repositório `Insper-RISC-V` passa a organizar `src/` por categoria de uso (mantendo `src/calibration/` para calibração de placa).
+
+```text
+Insper-RISC-V/src/
+├── test/
+│   ├── MIN_I/          (RV32I e RV32I+Zicclsm, com Zifencei quando couber; 4 modos de memória)
+│   ├── MIN_E/          (RV32E e RV32E+Zicclsm, com Zifencei quando couber; 4 modos de memória)
+│   ├── PERIPHERALS/    (RV32I + Zifencei + Zicclsm, memória externa, todos os periféricos)
+│   ├── RV32E/          (RV32E + todas as extensões testáveis no ACT4, todos os periféricos; 4 modos)
+│   └── RV32I/          (RV32I + todas as extensões testáveis no ACT4, todos os periféricos; 4 modos)
+├── DOOM/
+│   ├── DE0-CV/
+│   └── DE2-115/
+├── FreeRTOS/
+│   ├── DE0-CV/
+│   └── DE2-115/
+└── example/
+    └── <placa>/        (todas as placas em Platform/boards; perfis internal e external)
+```
+
+| Categoria | Escopo | Conteúdo obrigatório |
+| :--- | :--- | :--- |
+| `src/test/MIN_I` | Só simulação | Dois perfis base (`RV32I` e `RV32I` + `Zicclsm`, acrescentando `Zifencei` quando fizer sentido), cada um nos quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`) |
+| `src/test/MIN_E` | Só simulação | Mesmo arranjo de `MIN_I` sobre a base `RV32E` (`RV32E` e `RV32E` + `Zicclsm`, com `Zifencei` quando fizer sentido), nos quatro modos de memória |
+| `src/test/PERIPHERALS` | Só simulação | `RV32I` + `Zifencei` + `Zicclsm`, no modo de memória `external`, com todos os periféricos conectados |
+| `src/test/RV32E` | Só simulação | Os quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), todos os periféricos e o perfil completo `RV32E` com todas as extensões implementadas que o ACT4 consegue testar para `RV32E` |
+| `src/test/RV32I` | Só simulação | Os quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), todos os periféricos e o perfil completo `RV32I` com todas as extensões implementadas que o ACT4 consegue testar para `RV32I` |
+| `src/DOOM/<placa>` | Placas `DE0-CV` e `DE2-115` | Plataformas dedicadas do DOOM (`VIDEO`, `KBD` e `SD`) para `DE0-CV` e `DE2-115` |
+| `src/FreeRTOS/<placa>` | Placas `DE0-CV` e `DE2-115` | Plataformas dedicadas de `FreeRTOS` (com `C`, `pthread.h`, `threads.h`, `std::thread` e *wrapper* Rust `no_std`, sem `A` na fase 1 e revisadas para `A` na fase 2) |
+| `src/example/<placa>` | Todas as placas de `Platform/boards` (`de0-cv`, `de0-nano`, `de0-nano-soc`, `de10-lite`, `de10-nano`, `de2-115` e `mkr-vidor-4000`) | Dois perfis por placa, um `internal` (memória interna) e um `external` (tudo externo com todos os periféricos conectados da placa, usando todas as memórias físicas disponíveis como SDRAM, Flash/NOR e SRAM) |
 
 ## 3. Alvos de compatibilidade: `RVI20U32`, `MC100-32` e `MC200-32`<sup>[3](#nota-3)</sup>
 
@@ -369,14 +402,23 @@ Declara os pinos de `MIPI20` (cabeçalhos de 40 pinos na DE0-CV e DE2-115) e `Mi
 - **Repositórios:** Platform, Tools, Insper-RISC-V
 - **Pronto quando (P1.23):** os pinos de `MIPI20` e `Mictor-38` estão declarados no `platform.yaml`, o Tools valida cada combinação, a síntese fecha com os pinos atribuídos, e a captura simulada recebe o padrão de calibração e decodifica `E-Trace` e `N-Trace` iguais ao executado
 
-### 5.24. Passo 1.24: Síntese completa da Fase 1
+### 5.24. Passo 1.24: Reorganização de `Insper-RISC-V/src/` por categoria, conformidade e Embench
 
-Registra ALMs, blocos de memória e Fmax na meta de 100 MHz para a base limpa, `MC200-32`, variantes de multiplicador e divisor, com e sem depuração, `E-Trace`, `N-Trace` e conectores.
+Reorganiza `Insper-RISC-V/src/` da divisão por família de FPGA para a estrutura por categoria da seção 2.4 (`src/test/MIN_I`, `src/test/MIN_E`, `src/test/PERIPHERALS`, `src/test/RV32E`, `src/test/RV32I`, `src/DOOM/<placa>`, `src/FreeRTOS/<placa>` e `src/example/<placa>` para todas as placas suportadas em `Platform/boards`), atualiza `paths.yaml`, testes e geradores (`tests/python/`, `Makefile`, CI e referência de `platform_doom` no `DOOM`), atualiza `docs/*/conformance/` (`pt-br` e `en`) com todas as extensões e perfis da fase e registra os resultados de `benchmarks/embench/` com `C`/`Zce` e `B`.
+
+- **Parâmetros:** árvore por categoria da seção 2.4 (`src/test`, `src/DOOM`, `src/FreeRTOS` e `src/example`)
+- **Depende de:** P1.8
+- **Repositórios:** Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS
+- **Pronto quando (P1.24):** todas as categorias em `Insper-RISC-V/src/` existem e passam em `make all` e no CI (incluindo os quatro modos de memória em `MIN_I`, `MIN_E`, `RV32E` e `RV32I`, todos os periféricos em `PERIPHERALS`, `RV32E`, `RV32I` e `example`, `DOOM` e `FreeRTOS` em `DE0-CV` e `DE2-115`, e os perfis `internal` e `external` usando SDRAM, Flash/NOR e SRAM disponíveis em todas as placas de `Platform/boards`), `docs/*/conformance/` reflete a fase 1 e `embench` passa com resultados registrados
+
+### 5.25. Passo 1.25: Síntese completa da Fase 1
+
+Registra ALMs, blocos de memória e Fmax na meta de 100 MHz para as plataformas reorganizadas (`src/example/`, `src/FreeRTOS/`, `src/DOOM/`), a base limpa, `MC200-32`, variantes de multiplicador e divisor, com e sem depuração, `E-Trace`, `N-Trace` e conectores.
 
 - **Parâmetros:** meta de 100 MHz
-- **Depende de:** P1.8, P1.12, P1.19, P1.22 e P1.23
+- **Depende de:** P1.8, P1.12, P1.19, P1.22, P1.23 e P1.24
 - **Repositórios:** Insper-RISC-V
-- **Pronto quando (P1.24):** tabela de ALMs, blocos e Fmax registrada para cada combinação
+- **Pronto quando (P1.25):** tabela de ALMs, blocos e Fmax registrada para cada combinação
 
 ## 6. Fechamento da fase (portão F1)
 
@@ -384,7 +426,7 @@ A fase fecha em simulação e síntese, sem placa. A seguinte é a [fase 1.V](01
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Base modular, multi-`ADDR_BITS`, perfis `RVI20U32` (sem `A`/`F`/`D`), `MC100-32` e `MC200-32`, perfis mínimos de todas as extensões no ACT4 (Sail), perfis completos `RV32I` e `RV32E` com todas as extensões ligadas, `FreeRTOS` com `C` e threads POSIX (sem `A`), depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4 (Sail), `riscv-tests/debug`, comparação de trace e regressão com Spike, formal e simulação |
+| Hardware | Base modular, multi-`ADDR_BITS`, plataformas reorganizadas em `Insper-RISC-V/src/` (`test`, `DOOM`, `FreeRTOS` e `example`), perfis `RVI20U32` (sem `A`/`F`/`D`), `MC100-32` e `MC200-32`, perfis mínimos de todas as extensões no ACT4 (Sail), perfis completos `RV32I` e `RV32E` com todas as extensões ligadas, `FreeRTOS` com `C` e threads POSIX (sem `A`), depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4 (Sail), `riscv-tests/debug`, comparação de trace e regressão com Spike, formal e simulação |
 | C | Os programas de fechamento (produto de matrizes com e sem compressão e multithread leve em `pthread.h` e `threads.h` sobre `FreeRTOS`, sem `A`), depurados com *semihosting* e reconstruídos por `E-Trace` e `N-Trace` | Simulação, depurado no GDB |
 | C++ | Os mesmos programas, incluindo multithread leve com `std::thread`, `std::mutex` e `std::condition_variable` sobre `FreeRTOS` (sem `A`) | Simulação, depurado no GDB |
 | Rust | Os mesmos programas, incluindo multithread leve com *wrapper* `no_std` sobre `FreeRTOS`/`pthread` (sem `A`) | Simulação, depurado no `rust-gdb` |

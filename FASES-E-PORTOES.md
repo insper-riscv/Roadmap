@@ -98,7 +98,7 @@ O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS) foi feito para `
 | :--- | :--- | :--- |
 | Submódulos desalinhados acumulam mudanças da base sem certificação no topo | Fase 1 | Alinhar a cascata no passo 1.3 antes de abrir novos cartões |
 | Módulo ou ferramenta que supõe 32 bits de endereço | Passo 1.2 | Suíte rodando em mais de uma largura |
-| Busca de 2 bytes ou `B` derruba o Fmax | Passos 1.5, 1.6 e 1.24 | Medir síntese por extensão e levar operação lenta a um ciclo a mais |
+| Busca de 2 bytes ou `B` derruba o Fmax | Passos 1.5, 1.6 e 1.25 | Medir síntese por extensão e levar operação lenta a um ciclo a mais |
 | Tradução de endereços derruba o Fmax | Fases 2 e 7 | TLB em estágio próprio e medição a cada passo |
 | Linux não cabe ou fica lento na DE0-CV | Fases 3 e 7 | Usar a DE2-115, com 128 MB |
 | Matriz de larguras de dados e de endereço faz o CI crescer demais | Fase 4 | Poucas combinações representativas por PR |

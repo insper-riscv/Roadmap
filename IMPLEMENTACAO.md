@@ -94,8 +94,9 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.21 | Core, Tools | Otimizações da `N-Trace` | P1.20 e P1.16 |
 | 1.22 | Tools, Infra, VSCode, Insper-RISC-V | Software da `N-Trace` | P1.19 e P1.21 |
 | 1.23 | Platform, Tools, Insper-RISC-V | Conectores de trace nas placas (simulação e síntese) | P1.10, P1.18, P1.19 e P1.22 |
-| 1.24 | Insper-RISC-V | Síntese completa da Fase 1 | P1.8, P1.12, P1.19, P1.22 e P1.23 |
-| F1 | Tests, VSCode, Insper-RISC-V | Fechamento: hardware `MC200-32`, depuração, `E-Trace`/`N-Trace` e programas (inclusive multithread leve) em C, C++ e Rust | P1.24 e os demais cartões da fase |
+| 1.24 | Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS | Reorganização de `Insper-RISC-V/src/` por categoria (`test`, `DOOM`, `FreeRTOS`, `example`), conformidade e Embench | P1.8 |
+| 1.25 | Insper-RISC-V | Síntese completa da Fase 1 | P1.8, P1.12, P1.19, P1.22, P1.23 e P1.24 |
+| F1 | Tests, VSCode, Insper-RISC-V | Fechamento: hardware `MC200-32`, plataformas reorganizadas, depuração, `E-Trace`/`N-Trace` e programas (inclusive multithread leve) em C, C++ e Rust | P1.25 e os demais cartões da fase |
 
 ### 4.2. Fase 1.V, validação nas placas
 

@@ -17,7 +17,7 @@ O portão `PV.N` é o critério de pronto do passo V.N.
 
 ### 2.1. Passo V.1: Núcleo `MC200-32` e SoC na placa
 
-Os programas de fechamento em C, C++ e Rust (incluindo os testes multithread leves em `pthread.h`, `threads.h`, `std::thread` e *wrapper* Rust `no_std`), a suíte de testes e o `FreeRTOS` compilado com `C` e threads POSIX e C11/C23 (sem `A`) rodam nas duas placas, com o SoC dividido, a tabela de periféricos, as variantes do multiplicador e do divisor e o conjunto completo `RVI20U32`, `MC100-32` e `MC200-32`.
+Os programas de fechamento em C, C++ e Rust (incluindo os testes multithread leves em `pthread.h`, `threads.h`, `std::thread` e *wrapper* Rust `no_std`), a suíte de testes e o `FreeRTOS` compilado com `C` e threads POSIX e C11/C23 (sem `A`) rodam nas duas placas a partir das plataformas reorganizadas em `Insper-RISC-V/src/` (`src/FreeRTOS/`, `src/DOOM/` e `src/example/` para `DE0-CV` e `DE2-115`), com o SoC dividido, a tabela de periféricos, as variantes do multiplicador e do divisor e o conjunto completo `RVI20U32`, `MC100-32` e `MC200-32`.
 
 - **Depende de:** F1
 - **Repositórios:** Tests, Insper-RISC-V
