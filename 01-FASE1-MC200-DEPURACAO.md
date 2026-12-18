@@ -57,7 +57,7 @@ O verificador `riscv-tools check-names` recusa os nomes antigos no CI de todos o
 
 ### 2.3. Largura do endereço físico (`ADDR_BITS`)<sup>[2](#nota-2)</sup>
 
-A plataforma escolhe `address_bits` no `platform.yaml`, levado ao pacote de configuração como `ADDR_BITS`, derivando `addr_st` e `map_addr_st`. Não há mínimo fixo de 16 bits: o piso é o que o mapa da plataforma precisa para caber em $2^{\text{ADDR\_BITS}}$ bytes.
+A plataforma escolhe `address_bits` no `platform.yaml`, levado ao pacote de configuração como `ADDR_BITS`, derivando `addr_st` e `map_addr_st`. Não há mínimo fixo de 16 bits: o piso é o que o mapa da plataforma precisa para caber em $2^n$ bytes, com $n$ igual a `ADDR_BITS`.
 
 | Caso | `ADDR_BITS` máximo | Fase que libera |
 | :--- | :--- | :--- |

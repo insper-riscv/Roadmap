@@ -35,7 +35,7 @@ Os nomes dos tamanhos e os seus valores são uma proposta.
 | Parâmetro | Valores | Significado |
 | :--- | :--- | :--- |
 | `SOC_NPU` | `FALSE`, `TRUE` | Liga a NPU. Desligada, o SoC não ganha área |
-| `NPU_DIM` | 4 ou 8 | Lado da grade, com $\text{NPU\_DIM}^2$ multiplicações de `int8` por ciclo, no máximo |
+| `NPU_DIM` | 4 ou 8 | Lado $n$ da grade, com até $n^2$ multiplicações de `int8` por ciclo |
 | `NPU_MEM_KB` | potência de 2 | Memória local |
 | `NPU_QUEUE_DEPTH` | potência de 2 | Comandos na fila |
 
