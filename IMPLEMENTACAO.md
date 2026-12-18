@@ -81,7 +81,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação: `RVI20U32`, `MC100-32`, `MC200-32`, mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
 | 1.9 | Common-Components, Core, Tools | Modo de depuração (`Sdext`) | P1.8 |
 | 1.10 | Core, Peripherals, Platform, Tools | Debug Module e JTAG | P1.9 |
-| 1.11 | Core, Tools, Certification | Pontos de parada (`Sdtrig`) | P1.9 |
+| 1.11 | Core, Tools, Tests | Pontos de parada (`Sdtrig`) | P1.9 |
 | 1.12 | Infra, Tools, VSCode, Insper-RISC-V, Tests | Depuração no código (C, C++, Rust e *semihosting*) | P1.10 e P1.11 |
 | 1.13 | Core, Common-Components | Interface de trace do hart (`RHTI`) | P1.11 |
 | 1.14 | Core | Codificador `E-Trace` de instruções | P1.13 |
@@ -94,7 +94,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.21 | Core, Tools | Otimizações da `N-Trace` | P1.20 e P1.16 |
 | 1.22 | Tools, Infra, VSCode, Insper-RISC-V | Software da `N-Trace` | P1.19 e P1.21 |
 | 1.23 | Platform, Tools, Insper-RISC-V | Conectores de trace nas placas (simulação e síntese) | P1.10, P1.18, P1.19 e P1.22 |
-| 1.24 | Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS | Reorganização de `Insper-RISC-V/src/` por categoria (`test`, `DOOM`, `FreeRTOS`, `example`), conformidade e Embench | P1.8 |
+| 1.24 | Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS | Reorganização de `Insper-RISC-V/src/` por categoria (`test` com `DEBUG`, `DOOM`, `FreeRTOS`, `example` e `calibration`), conformidade e Embench | P1.8 e P1.22 |
 | 1.25 | Insper-RISC-V | Síntese completa da Fase 1 | P1.8, P1.12, P1.19, P1.22, P1.23 e P1.24 |
 | F1 | Tests, VSCode, Insper-RISC-V | Fechamento: hardware `MC200-32`, plataformas reorganizadas, depuração, `E-Trace`/`N-Trace` e programas (inclusive multithread leve) em C, C++ e Rust | P1.25 e os demais cartões da fase |
 

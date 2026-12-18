@@ -70,36 +70,41 @@ O PC, os registradores e as contas de endereço seguem em `XLEN` bits. Um acesso
 
 ### 2.4. Reorganização de `Insper-RISC-V/src/` por categoria
 
-Em vez de separar as plataformas por família de FPGA (`cyclone-v`, `cyclone-iv-e`, `max-10`, `simulation` e `periph-examples`), o repositório `Insper-RISC-V` passa a organizar `src/` por categoria de uso (mantendo `src/calibration/` para calibração de placa).
+Em vez de separar as plataformas por família de FPGA (`cyclone-v`, `cyclone-iv-e`, `max-10`, `simulation` e `periph-examples`), o repositório `Insper-RISC-V` passa a organizar `src/` por categoria de uso, mantendo `src/calibration/` como categoria própria de calibração das sete placas.
 
 ```text
 Insper-RISC-V/src/
 ├── test/
-│   ├── MIN_I/          (RV32I e RV32I+Zicclsm, com Zifencei quando couber; 4 modos de memória)
-│   ├── MIN_E/          (RV32E e RV32E+Zicclsm, com Zifencei quando couber; 4 modos de memória)
-│   ├── PERIPHERALS/    (RV32I + Zifencei + Zicclsm, memória externa, todos os periféricos)
-│   ├── RV32E/          (RV32E + todas as extensões testáveis no ACT4, todos os periféricos; 4 modos)
-│   └── RV32I/          (RV32I + todas as extensões testáveis no ACT4, todos os periféricos; 4 modos)
+│   ├── MIN_I/          (RV32I e RV32I+Zicclsm, +Zifencei no external; 4 modos de memória)
+│   ├── MIN_E/          (RV32E e RV32E+Zicclsm, +Zifencei quando couber; 4 modos de memória)
+│   ├── PERIPHERALS/    (RV32I + Zicsr + CLINT/PLIC + Zifencei + Zicclsm, external, todos os periféricos)
+│   ├── DEBUG/          (RISC-V-Debug: Sdext, Sdtrig, Debug Module, JTAG, E-Trace/N-Trace)
+│   ├── RV32E/          (RV32E + extensões de tests/rv32e do ACT4, todos os periféricos; 4 modos)
+│   └── RV32I/          (RV32I + extensões de tests/rv32i e priv/PMP do ACT4, todos os periféricos; 4 modos)
 ├── DOOM/
 │   ├── DE0-CV/
 │   └── DE2-115/
 ├── FreeRTOS/
 │   ├── DE0-CV/
 │   └── DE2-115/
-└── example/
-    └── <placa>/        (todas as placas em Platform/boards; perfis internal e external)
+├── example/
+│   └── <placa>/        (7 placas de Platform/boards; internal e external com Zicsr)
+└── calibration/
+    └── <placa>/        (calibração das 7 placas)
 ```
 
 | Categoria | Escopo | Conteúdo obrigatório |
 | :--- | :--- | :--- |
-| `src/test/MIN_I` | Só simulação | Dois perfis base (`RV32I` e `RV32I` + `Zicclsm`, acrescentando `Zifencei` quando fizer sentido), cada um nos quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`) |
-| `src/test/MIN_E` | Só simulação | Mesmo arranjo de `MIN_I` sobre a base `RV32E` (`RV32E` e `RV32E` + `Zicclsm`, com `Zifencei` quando fizer sentido), nos quatro modos de memória |
-| `src/test/PERIPHERALS` | Só simulação | `RV32I` + `Zifencei` + `Zicclsm`, no modo de memória `external`, com todos os periféricos conectados |
-| `src/test/RV32E` | Só simulação | Os quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), todos os periféricos e o perfil completo `RV32E` com todas as extensões implementadas que o ACT4 consegue testar para `RV32E` |
-| `src/test/RV32I` | Só simulação | Os quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), todos os periféricos e o perfil completo `RV32I` com todas as extensões implementadas que o ACT4 consegue testar para `RV32I` |
+| `src/test/MIN_I` | Só simulação | Dois perfis base (`RV32I` e `RV32I` + `Zicclsm`), cada um nos quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), acrescentando `Zifencei` no modo `external` |
+| `src/test/MIN_E` | Só simulação | Mesmo arranjo de `MIN_I` sobre a base `RV32E` (`RV32E` e `RV32E` + `Zicclsm`), nos quatro modos de memória, acrescentando `Zifencei` quando fizer sentido |
+| `src/test/PERIPHERALS` | Só simulação | `RV32I` + `Zicsr` + interrupções (`CLINT`/`PLIC`) + `Zifencei` + `Zicclsm`, no modo de memória `external`, com todos os periféricos conectados |
+| `src/test/DEBUG` | Só simulação | Perfil dedicado para testar `RISC-V-Debug` (`RV32I` + `Zicsr` + `Sdext` + `Sdtrig` + `DBG_MODULE` + `DBG_JTAG` + `RHTI`/`E-Trace`/`N-Trace`), validando `riscv-tests/debug`, OpenOCD, GDB e *semihosting* |
+| `src/test/RV32E` | Só simulação | Os quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), todos os periféricos e o conjunto exato testável pelo ACT4 em `tests/rv32e/` (`E`, `M` implicando `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs`) |
+| `src/test/RV32I` | Só simulação | Os quatro modos de memória (`internal`, `external-data`, `external-instructions` e `external`), todos os periféricos e o conjunto exato testável pelo ACT4 em `tests/rv32i/` e `tests/priv/PMP` (`I`, `M`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `B`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx` e `Smpmp`), acrescentando `Zifencei` apenas no modo `external` |
 | `src/DOOM/<placa>` | Placas `DE0-CV` e `DE2-115` | Plataformas dedicadas do DOOM (`VIDEO`, `KBD` e `SD`) para `DE0-CV` e `DE2-115` |
 | `src/FreeRTOS/<placa>` | Placas `DE0-CV` e `DE2-115` | Plataformas dedicadas de `FreeRTOS` (com `C`, `pthread.h`, `threads.h`, `std::thread` e *wrapper* Rust `no_std`, sem `A` na fase 1 e revisadas para `A` na fase 2) |
-| `src/example/<placa>` | Todas as placas de `Platform/boards` (`de0-cv`, `de0-nano`, `de0-nano-soc`, `de10-lite`, `de10-nano`, `de2-115` e `mkr-vidor-4000`) | Dois perfis por placa, um `internal` (memória interna) e um `external` (tudo externo com todos os periféricos conectados da placa, usando todas as memórias físicas disponíveis como SDRAM, Flash/NOR e SRAM) |
+| `src/example/<placa>` | Todas as sete placas de `Platform/boards` (`de0-cv`, `de0-nano`, `de0-nano-soc`, `de10-lite`, `de10-nano`, `de2-115` e `mkr-vidor-4000`) | Dois perfis por placa com `Zicsr` ligado; `internal` usa memória interna e todos os periféricos da placa que não são de memória, e `external` não instancia memória de programa nem de dados em LUTs/BRAM (usa apenas caches L1 sobre todas as memórias externas físicas da placa, como SDRAM, Flash/NOR e SRAM) com todos os periféricos da placa conectados |
+| `src/calibration/<placa>` | Todas as sete placas de `Platform/boards` | Categoria própria de calibração das placas, preservada |
 
 ## 3. Alvos de compatibilidade: `RVI20U32`, `MC100-32` e `MC200-32`<sup>[3](#nota-3)</sup>
 
@@ -160,10 +165,10 @@ As extensões extras implementadas no núcleo não ganham perfil artificial. Tod
 | Camada | Papel | O que cobre |
 | :--- | :--- | :--- |
 | 1. Perfis da RISC-V | Conferência formal de perfil (`ISA_PROFILE`) no Tools, na elaboração e no ACT4 (Sail) | `RVI20U32` (sem `A`, `F` e `D`), `MC100-32` e `MC200-32` |
-| 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`, ACT4 com Sail) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx`, `PMP` (e `Sdtrig` no passo 1.11); na base `E`, `E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs` |
+| 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`, ACT4 com Sail) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx` e `PMP`; na base `E`, as oito pastas existentes em `tests/rv32e/` (`E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs`) |
 | 3. Perfis completos `RV32I` e `RV32E` | Teste de integração com todas as extensões do núcleo ligadas ao mesmo tempo (ACT4 com Sail) | `rv32im_full`, `rv32im_full_zifencei`, `rv32em_full` e `rv32em_full_zifencei` com todas as extensões RV32 implementadas ativas juntas |
 
-Extensões já presentes no núcleo que ainda não possuem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo e `Sdext`) são validadas contra o Sail (onde suportado), por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
+Extensões já presentes no núcleo que ainda não possuem pasta na branch `act4` do `riscv-arch-test` (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo, `Sdext` e `Sdtrig`) são validadas contra o Sail (onde suportado), por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
 
 ## 4. Depuração no chip e trace<sup>[6](#nota-6)</sup>
 
@@ -291,8 +296,8 @@ Implementa `Sdtrig` para instruções e dados, com meta de ao menos 4 gatilhos d
 
 - **Parâmetros:** `ISA_SDTRIG`, `DBG_TRIGGERS`
 - **Depende de:** P1.9
-- **Repositórios:** Core, Tools, Certification
-- **Pronto quando (P1.11):** o GDB para num ponto de parada de hardware (em 16 e 32 bits) e numa escrita em variável, e a suíte `Sdtrig` do ACT4 passa
+- **Repositórios:** Core, Tools, Tests
+- **Pronto quando (P1.11):** o GDB para num ponto de parada de hardware (em 16 e 32 bits) e numa escrita em variável, e os testes de gatilhos passam em `riscv-tests/debug` e contra Sail e Spike (e no ACT4 assim que a pasta `Sdtrig` existir no upstream)
 
 ### 5.12. Passo 1.12: Depuração no código (C, C++, Rust e semihosting)
 
@@ -404,12 +409,12 @@ Declara os pinos de `MIPI20` (cabeçalhos de 40 pinos na DE0-CV e DE2-115) e `Mi
 
 ### 5.24. Passo 1.24: Reorganização de `Insper-RISC-V/src/` por categoria, conformidade e Embench
 
-Reorganiza `Insper-RISC-V/src/` da divisão por família de FPGA para a estrutura por categoria da seção 2.4 (`src/test/MIN_I`, `src/test/MIN_E`, `src/test/PERIPHERALS`, `src/test/RV32E`, `src/test/RV32I`, `src/DOOM/<placa>`, `src/FreeRTOS/<placa>` e `src/example/<placa>` para todas as placas suportadas em `Platform/boards`), atualiza `paths.yaml`, testes e geradores (`tests/python/`, `Makefile`, CI e referência de `platform_doom` no `DOOM`), atualiza `docs/*/conformance/` (`pt-br` e `en`) com todas as extensões e perfis da fase e registra os resultados de `benchmarks/embench/` com `C`/`Zce` e `B`.
+Reorganiza `Insper-RISC-V/src/` da divisão por família de FPGA para a estrutura por categoria da seção 2.4 (`src/test/MIN_I`, `src/test/MIN_E`, `src/test/PERIPHERALS`, `src/test/DEBUG`, `src/test/RV32E`, `src/test/RV32I`, `src/DOOM/<placa>`, `src/FreeRTOS/<placa>`, `src/example/<placa>` e `src/calibration/<placa>` para todas as placas suportadas em `Platform/boards`), atualiza `paths.yaml`, testes e geradores (`tests/python/`, `Makefile`, CI e referência de `platform_doom` no `DOOM`), atualiza `docs/*/conformance/` (`pt-br` e `en`) com todas as extensões e perfis da fase e registra os resultados de `benchmarks/embench/` com `C`/`Zce` e `B`.
 
-- **Parâmetros:** árvore por categoria da seção 2.4 (`src/test`, `src/DOOM`, `src/FreeRTOS` e `src/example`)
-- **Depende de:** P1.8
+- **Parâmetros:** árvore por categoria da seção 2.4 (`src/test`, `src/DOOM`, `src/FreeRTOS`, `src/example` e `src/calibration`)
+- **Depende de:** P1.8 e P1.22
 - **Repositórios:** Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS
-- **Pronto quando (P1.24):** todas as categorias em `Insper-RISC-V/src/` existem e passam em `make all` e no CI (incluindo os quatro modos de memória em `MIN_I`, `MIN_E`, `RV32E` e `RV32I`, todos os periféricos em `PERIPHERALS`, `RV32E`, `RV32I` e `example`, `DOOM` e `FreeRTOS` em `DE0-CV` e `DE2-115`, e os perfis `internal` e `external` usando SDRAM, Flash/NOR e SRAM disponíveis em todas as placas de `Platform/boards`), `docs/*/conformance/` reflete a fase 1 e `embench` passa com resultados registrados
+- **Pronto quando (P1.24):** todas as categorias em `Insper-RISC-V/src/` existem e passam em `make all` e no CI (incluindo os quatro modos de memória em `MIN_I`, `MIN_E`, `RV32E` e `RV32I` com os conjuntos exatos do ACT4 e `Zifencei` só no `external`, `PERIPHERALS` com `Zicsr` e todos os periféricos, `DEBUG` validando `RISC-V-Debug`, `DOOM` e `FreeRTOS` em `DE0-CV` e `DE2-115`, `example` com `Zicsr`, periféricos não-memória no `internal` e só caches sobre SDRAM/Flash/NOR/SRAM + todos os periféricos no `external`, e `calibration` preservada), `docs/*/conformance/` reflete a fase 1 e `embench` passa com resultados registrados
 
 ### 5.25. Passo 1.25: Síntese completa da Fase 1
 
