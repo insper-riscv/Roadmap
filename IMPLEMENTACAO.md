@@ -53,13 +53,13 @@ As regras que valem para qualquer linguagem: identificadores em inglês, coment�
 3. Common-Components
 4. Core, Memory, Peripherals, GPU, TPU, NPU
 5. Insper-RISC-V, Platform, PlatformApp
-6. Tests, Certification, FreeRTOS
+6. Tests, Certification, FreeRTOS, Benchmarks
 
 O PR de um nível de cima nasce como rascunho. O orquestrador o marca como pronto depois que os de baixo entraram.
 
 ## 4. Cartões
 
-Os repositórios `GPU`, `TPU` e `NPU` não existem. Criar um repositório é ação do usuário.
+Os repositórios `Benchmarks`, `GPU`, `TPU` e `NPU` não existem. Criar um repositório é ação do usuário.
 
 Antes do primeiro cartão de cada fase ou trilha, o orquestrador lê a seção **Infra** do documento, leva ao usuário as opções que mudam o projeto e abre o PR na Infra. A fase só começa com as imagens `:latest` atualizadas. A Infra ganha, para cada extensão da fase, um teste que compila em C, C++ e Rust e confere que a instrução foi gerada, conforme [TOOLCHAIN.md](TOOLCHAIN.md).
 
@@ -94,7 +94,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.21 | Core, Tools | Otimizações da `N-Trace` | P1.20 e P1.16 |
 | 1.22 | Tools, Infra, VSCode, Insper-RISC-V | Software da `N-Trace` | P1.19 e P1.21 |
 | 1.23 | Platform, Tools, Insper-RISC-V | Conectores de trace nas placas (simulação e síntese) | P1.10, P1.18, P1.19 e P1.22 |
-| 1.24 | Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS | Reorganização de `Insper-RISC-V/src/` por categoria (`test` com `DEBUG`, `DOOM`, `FreeRTOS`, `example` e `calibration`), conformidade e Embench | P1.8 e P1.22 |
+| 1.24 | Insper-RISC-V, Platform, Core, Tools, DOOM, FreeRTOS, Benchmarks | Reorganização de `Insper-RISC-V/src/` por categoria (`test` com `DEBUG`, `DOOM`, `FreeRTOS`, `example` e `calibration`), extração de `Benchmarks` (Embench) e conformidade | P1.8 e P1.22 |
 | 1.25 | Insper-RISC-V | Síntese completa da Fase 1 | P1.8, P1.12, P1.19, P1.22, P1.23 e P1.24 |
 | F1 | Tests, VSCode, Insper-RISC-V | Fechamento: hardware `MC200-32`, plataformas reorganizadas, depuração, `E-Trace`/`N-Trace` e programas (inclusive multithread leve) em C, C++ e Rust | P1.25 e os demais cartões da fase |
 

@@ -4,7 +4,7 @@
 
 Esta fase fecha o núcleo RV32 de microcontrolador completo em simulação e síntese, sem placa. Ela reúne três frentes que convergem antes da validação nas placas da [fase 1.V](01V-PLACAS.md):
 
-1. Base modular e limpa: nomenclatura unificada, memórias nomeadas pela função, SoC dividido, decodificador mestre, registro decodificado pelo pipeline, CSRs por extensão, tabelas únicas de extensões e periféricos, `ADDR_BITS` sem mínimo fixo, reorganização das plataformas em `Insper-RISC-V/src/` por categoria, `FreeRTOS` com threads POSIX (sem `A`) na suíte e fechamento em C, C++ e Rust.
+1. Base modular e limpa: nomenclatura unificada, memórias nomeadas pela função, SoC dividido, decodificador mestre, registro decodificado pelo pipeline, CSRs por extensão, tabelas únicas de extensões e periféricos, `ADDR_BITS` sem mínimo fixo, reorganização das plataformas em `Insper-RISC-V/src/` por categoria, extração do Embench para `insper-riscv/Benchmarks`, `FreeRTOS` com threads POSIX (sem `A`) na suíte e fechamento em C, C++ e Rust.
 2. Metas de compatibilidade RV32 sem `A`, `F` e `D`: `RVI20U32` (com todos os opcionais fora de `A`, `F` e `D`), `MC100-32` e `MC200-32`, cobrindo `M` parametrizável para FPGA e ASIC, `C`/`Zce`/`Zcmop`, `B` e manipulação de bits, modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi`.
 3. Depuração no chip e trace completo: `Sdext`, `Sdtrig`, Debug Module, JTAG simulado, depuração de código-fonte com *semihosting*, `RHTI`, `E-Trace` de instruções e dados, `N-Trace` completa e conectores de trace em simulação e síntese.
 
@@ -105,6 +105,8 @@ Insper-RISC-V/src/
 | `src/FreeRTOS/<placa>` | Placas `DE0-CV` e `DE2-115` | Plataformas dedicadas de `FreeRTOS` (com `C`, `pthread.h`, `threads.h`, `std::thread` e *wrapper* Rust `no_std`, sem `A` na fase 1 e revisadas para `A` na fase 2) |
 | `src/example/<placa>` | Todas as sete placas de `Platform/boards` (`de0-cv`, `de0-nano`, `de0-nano-soc`, `de10-lite`, `de10-nano`, `de2-115` e `mkr-vidor-4000`) | Dois perfis por placa com `Zicsr` ligado; `internal` usa memória interna e todos os periféricos da placa que não são de memória, e `external` não instancia memória de programa nem de dados em LUTs/BRAM (usa apenas caches L1 sobre todas as memórias externas físicas da placa, como SDRAM, Flash/NOR e SRAM) com todos os periféricos da placa conectados |
 | `src/calibration/<placa>` | Todas as sete placas de `Platform/boards` | Categoria própria de calibração das placas, preservada |
+
+Os benchmarks hoje em `Insper-RISC-V/benchmarks/embench/` (incluindo `evidence/` e os três workflows de Embench) são extraídos para o repositório dedicado `insper-riscv/Benchmarks` (consumindo `Insper-RISC-V` ou `Platform` como submódulo), mantendo o `Insper-RISC-V` focado nas plataformas de exemplo, síntese e documentação de conformidade e abrindo espaço para futuras suítes (CoreMark, ponto flutuante, RV64, SMP, vetores, criptografia, NPU e TPU). A criação do repositório `Benchmarks` e a configuração dos workflows em `.github/` são ações do usuário.
 
 ## 3. Alvos de compatibilidade: `RVI20U32`, `MC100-32` e `MC200-32`<sup>[3](#nota-3)</sup>
 
@@ -407,14 +409,14 @@ Declara os pinos de `MIPI20` (cabeçalhos de 40 pinos na DE0-CV e DE2-115) e `Mi
 - **Repositórios:** Platform, Tools, Insper-RISC-V
 - **Pronto quando (P1.23):** os pinos de `MIPI20` e `Mictor-38` estão declarados no `platform.yaml`, o Tools valida cada combinação, a síntese fecha com os pinos atribuídos, e a captura simulada recebe o padrão de calibração e decodifica `E-Trace` e `N-Trace` iguais ao executado
 
-### 5.24. Passo 1.24: Reorganização de `Insper-RISC-V/src/` por categoria, conformidade e Embench
+### 5.24. Passo 1.24: Reorganização de `Insper-RISC-V/src/`, extração de `Benchmarks` e conformidade
 
-Reorganiza `Insper-RISC-V/src/` da divisão por família de FPGA para a estrutura por categoria da seção 2.4 (`src/test/MIN_I`, `src/test/MIN_E`, `src/test/PERIPHERALS`, `src/test/DEBUG`, `src/test/RV32E`, `src/test/RV32I`, `src/DOOM/<placa>`, `src/FreeRTOS/<placa>`, `src/example/<placa>` e `src/calibration/<placa>` para todas as placas suportadas em `Platform/boards`), atualiza `paths.yaml`, testes e geradores (`tests/python/`, `Makefile`, CI e referência de `platform_doom` no `DOOM`), atualiza `docs/*/conformance/` (`pt-br` e `en`) com todas as extensões e perfis da fase e registra os resultados de `benchmarks/embench/` com `C`/`Zce` e `B`.
+Reorganiza `Insper-RISC-V/src/` da divisão por família de FPGA para a estrutura por categoria da seção 2.4 (`src/test/MIN_I`, `src/test/MIN_E`, `src/test/PERIPHERALS`, `src/test/DEBUG`, `src/test/RV32E`, `src/test/RV32I`, `src/DOOM/<placa>`, `src/FreeRTOS/<placa>`, `src/example/<placa>` e `src/calibration/<placa>` para todas as placas suportadas em `Platform/boards`), extrai `benchmarks/embench/` (com `evidence/` e seus três workflows) para o repositório dedicado `insper-riscv/Benchmarks` (criado pelo usuário, com `suite.yaml` apontando para `src/test/` e perfis explícitos de `C`/`Zce`, `B`, `MC100-32`, `MC200-32` e `RV32E` em `Core/profiles/`), atualiza `paths.yaml`, testes e geradores (`tests/python/`, `Makefile`, CI e referência de `platform_doom` no `DOOM`), e atualiza `docs/*/conformance/` (`pt-br` e `en`) com todas as extensões e perfis da fase.
 
-- **Parâmetros:** árvore por categoria da seção 2.4 (`src/test`, `src/DOOM`, `src/FreeRTOS`, `src/example` e `src/calibration`)
-- **Depende de:** P1.8 e P1.22
-- **Repositórios:** Insper-RISC-V, Platform, Tools, DOOM, FreeRTOS
-- **Pronto quando (P1.24):** todas as categorias em `Insper-RISC-V/src/` existem e passam em `make all` e no CI (incluindo os quatro modos de memória em `MIN_I`, `MIN_E`, `RV32E` e `RV32I` com os conjuntos exatos do ACT4 e `Zifencei` só no `external`, `PERIPHERALS` com `Zicsr` e todos os periféricos, `DEBUG` validando `RISC-V-Debug`, `DOOM` e `FreeRTOS` em `DE0-CV` e `DE2-115`, `example` com `Zicsr`, periféricos não-memória no `internal` e só caches sobre SDRAM/Flash/NOR/SRAM + todos os periféricos no `external`, e `calibration` preservada), `docs/*/conformance/` reflete a fase 1 e `embench` passa com resultados registrados
+- **Parâmetros:** árvore por categoria da seção 2.4 (`src/test`, `src/DOOM`, `src/FreeRTOS`, `src/example` e `src/calibration`); repositório `insper-riscv/Benchmarks`
+- **Depende de:** P1.8 e P1.22 (e criação de `insper-riscv/Benchmarks` pelo usuário)
+- **Repositórios:** Insper-RISC-V, Platform, Core, Tools, DOOM, FreeRTOS, Benchmarks
+- **Pronto quando (P1.24):** todas as categorias em `Insper-RISC-V/src/` existem e passam em `make all` e no CI (incluindo os quatro modos de memória em `MIN_I`, `MIN_E`, `RV32E` e `RV32I` com os conjuntos exatos do ACT4 e `Zifencei` só no `external`, `PERIPHERALS` com `Zicsr` e todos os periféricos, `DEBUG` validando `RISC-V-Debug`, `DOOM` e `FreeRTOS` em `DE0-CV` e `DE2-115`, `example` com `Zicsr`, periféricos não-memória no `internal` e só caches sobre SDRAM/Flash/NOR/SRAM + todos os periféricos no `external`, e `calibration` preservada), `docs/*/conformance/` reflete a fase 1, `Insper-RISC-V` não carrega mais `benchmarks/embench/` nem os workflows de Embench, e `insper-riscv/Benchmarks` roda o Embench verde medindo inclusive `C`/`Zce` e `B`
 
 ### 5.25. Passo 1.25: Síntese completa da Fase 1
 

@@ -83,7 +83,7 @@ O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS) foi feito para `
 3. Common-Components
 4. Core, Memory, Peripherals, GPU, TPU e NPU
 5. Insper-RISC-V, Platform e PlatformApp
-6. Tests, Certification e FreeRTOS
+6. Tests, Certification, FreeRTOS e Benchmarks
 
 ## 7. Recursos
 
