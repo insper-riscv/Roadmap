@@ -30,7 +30,7 @@ In the phase documents, the file number is the phase number, and `01V` is phase 
 | :--- | :--- | :--- |
 | 1 | [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md) | Modular base, `RVI20U32` (without `A`/`F`/`D`), `MC100-32`, `MC200-32`, debug and full trace (`E-Trace`, `N-Trace` and connectors) |
 | 1.V | [01V-PLACAS.md](01V-PLACAS.md) | Validation on the DE0-CV and DE2-115 boards (`MC200-32` core, debug, trace and connectors) |
-| 2 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | Atomics (`A`), `Smepmp`, supervisor, `Sv32`, `Sstc` timer, 16550 UART and complete PLIC |
+| 2 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | Atomics (`A`), PMA, supervisor, `Sv32`, `Sstc` timer, 16550 UART and complete PLIC |
 | 3 | [03-LINUX-RV32.md](03-LINUX-RV32.md) | SBI firmware, loader and a shell on the board |
 | 4 | [04-MEMORIA.md](04-MEMORIA.md) | AXI4, widths, DMA, `SMEM` trace sink, cache operations and memory ordering |
 | 5 | [05-RV64.md](05-RV64.md) | RV64 with `M`, `A` and `C`, 64-bit multiplier and divider variants and `RVI20U64` profile |

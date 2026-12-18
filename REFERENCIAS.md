@@ -118,7 +118,7 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 | :--- | :--- | :--- |
 | 2 e 3 | CSRs, modo máquina, modo usuário, traps, reset | já no núcleo; 64 bits na fase 5 |
 | 3.6 e 3.7 | Atributos de memória (PMA) e proteção (PMP) | `Smpmp` na fase 1; PMA na fase 2 |
-| 4 a 6 | `Smstateen`, `Smcsrind`, `Smepmp` | `Smepmp` na fase 2; os demais na fase 9 |
+| 4 a 6 | `Smstateen`, `Smcsrind`, `Smepmp` | `Smepmp` na fase 1; os demais na fase 9 |
 | 7 e 9 | `Smcntrpmf`, `Smcdeleg` | fase 9 |
 | 8 e 10 | `Smrnmi`, `Smdbltrp` | `Smrnmi` na fase 1; `Smdbltrp` na fase 9 |
 | 11 | `Smctr` | fase 9 |

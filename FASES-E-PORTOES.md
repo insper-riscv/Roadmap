@@ -6,7 +6,7 @@
 | :--- | :--- | :--- | :--- |
 | 1 | Base, `RVI20U32`, `MC100-32`, `MC200-32`, depuração e trace | [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md) | Em andamento |
 | 1.V | Validação nas placas (DE0-CV e DE2-115) | [01V-PLACAS.md](01V-PLACAS.md) | F1 |
-| 2 | Atômicas (`A`) e privilégio (`Smepmp`, `S`, `Sv32`, PLIC) em RV32 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | FV |
+| 2 | Atômicas (`A`) e privilégio (PMA, `S`, `Sv32`, PLIC) em RV32 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | FV |
 | 3 | Linux em RV32 | [03-LINUX-RV32.md](03-LINUX-RV32.md) | F2 |
 | 4 | Barramento e caches | [04-MEMORIA.md](04-MEMORIA.md) | F3 |
 | 5 | RV64 IMAC | [05-RV64.md](05-RV64.md) | F4 |

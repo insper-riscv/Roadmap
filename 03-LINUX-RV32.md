@@ -65,7 +65,7 @@ O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por 
 
 OpenSBI, árvore de dispositivos e carga da imagem, com as extensões da seção 4 marcadas com 5.0. Antes de passar ao supervisor, o firmware configura a PMP, e um hart ligado pela `HSM` começa com `satp` zero, interrupções desligadas, o seu número em `a0` e o valor de quem o ligou em `a1`. A `DBTR` recebe os gatilhos numa memória compartilhada, instala, atualiza, liga e desliga, e nunca deixa o supervisor marcar o gatilho para o modo máquina ou de depuração externa.
 
-- **Parâmetros:** PMP da fase 1 e `Smepmp` do passo 2.1; SBI 3.0 ou mais nova, com a extensão `DBTR`, para o kernel usar os pontos de parada do passo 1.11. O Tools recusa a `DBTR` sem `ISA_SDTRIG`
+- **Parâmetros:** PMP e `Smepmp` da fase 1; SBI 3.0 ou mais nova, com a extensão `DBTR`, para o kernel usar os pontos de parada do passo 1.11. O Tools recusa a `DBTR` sem `ISA_SDTRIG`
 - **Depende de:** F2
 - **Repositórios:** Tools, Insper-RISC-V
 - **Pronto quando (P3.0):** O firmware imprime e passa ao modo supervisor, e um teste em modo supervisor chama cada função das extensões deste passo e recebe a resposta prevista na norma, inclusive os erros

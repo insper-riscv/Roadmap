@@ -77,7 +77,7 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.4 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Certification | Multiplicador e divisor parametrizáveis (`M` para FPGA e ASIC) | P1.3 |
 | 1.5 | Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` | P1.3 |
 | 1.6 | Common-Components, Tools, Core, Platform, Tests, Certification | Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32 | P1.3 |
-| 1.7 | Core, Platform, Insper-RISC-V, Tests, Certification | Modo usuário `U`, `Smpmp` e `Smrnmi` (com `RVFI` em modo U) | P1.3 |
+| 1.7 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Tests, Certification | Modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi` (com `RVFI` em modo U) | P1.3 |
 | 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação: `RVI20U32`, `MC100-32`, `MC200-32`, mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
 | 1.9 | Common-Components, Core, Tools | Modo de depuração (`Sdext`) | P1.8 |
 | 1.10 | Core, Peripherals, Platform, Tools | Debug Module e JTAG | P1.9 |
@@ -115,7 +115,7 @@ Detalhe em [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md).
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
 | 2.0 | Common-Components, Tools, Core, Memory, Platform | Atômicas `A` (`Zaamo` e `Zalrsc`) em RV32 | FV |
-| 2.1 | Core, Common-Components, Tools | `Smepmp` e atributos PMA | FV |
+| 2.1 | Core, Common-Components, Platform, Tools | Atributos PMA do mapa | FV |
 | 2.2 | Core, Common-Components, Tools | Modo supervisor | P2.1 |
 | 2.3 | Common-Components, Core, Memory, Platform, Tools | MMU de 32 bits (`Sv32`) | P2.2 |
 | 2.4 | Core, Peripherals, Platform | Interrupções e temporizador do supervisor e UART 16550 | P2.2 |

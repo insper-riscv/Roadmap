@@ -5,7 +5,7 @@
 Esta fase fecha o núcleo RV32 de microcontrolador completo em simulação e síntese, sem placa. Ela reúne três frentes que convergem antes da validação nas placas da [fase 1.V](01V-PLACAS.md):
 
 1. Base modular e limpa: nomenclatura unificada, memórias nomeadas pela função, SoC dividido, decodificador mestre, registro decodificado pelo pipeline, CSRs por extensão, tabelas únicas de extensões e periféricos, `ADDR_BITS` sem mínimo fixo, `FreeRTOS` na suíte e fechamento em C, C++ e Rust.
-2. Metas de compatibilidade RV32 sem `A`, `F` e `D`: `RVI20U32` (com todos os opcionais fora de `A`, `F` e `D`), `MC100-32` e `MC200-32`, cobrindo `M` parametrizável para FPGA e ASIC, `C`/`Zce`/`Zcmop`, `B` e manipulação de bits, modo usuário `U`, `Smpmp` e `Smrnmi`.
+2. Metas de compatibilidade RV32 sem `A`, `F` e `D`: `RVI20U32` (com todos os opcionais fora de `A`, `F` e `D`), `MC100-32` e `MC200-32`, cobrindo `M` parametrizável para FPGA e ASIC, `C`/`Zce`/`Zcmop`, `B` e manipulação de bits, modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi`.
 3. Depuração no chip e trace completo: `Sdext`, `Sdtrig`, Debug Module, JTAG simulado, depuração de código-fonte com *semihosting*, `RHTI`, `E-Trace` de instruções e dados, `N-Trace` completa e conectores de trace em simulação e síntese.
 
 Os documentos anteriores das fases 1 a 3.V estão preservados em `old/`. Um *hart* é uma thread de hardware da RISC-V, com PC e registradores próprios.
@@ -44,6 +44,7 @@ O verificador `riscv-tools check-names` recusa os nomes antigos no CI de todos o
 | :--- | :--- |
 | `PRIV_ACCESS_FAULTS`, `PRIV_M_INTERRUPTS`, `ISA_U`, `ISA_SMRNMI`, `ISA_SDEXT`, `ISA_SDTRIG` | `ISA_ZICSR` |
 | `PRIV_PMP_ENTRIES` maior que zero | `ISA_ZICSR` |
+| `ISA_SMEPMP` | `PRIV_PMP_ENTRIES` maior que zero |
 | `ISA_SSCOFPMF` | `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` |
 | `DBG_MODULE` | `ISA_SDEXT` |
 | `DBG_JTAG` | `DBG_MODULE` |
@@ -75,7 +76,7 @@ O PC, os registradores e as contas de endereço seguem em `XLEN` bits. Um acesso
 | `MC100-32` | `I`, `C` (`Zca`), `Zicsr`, `Sm` (v1.11+), `M`, `Zicntr`, `Zifencei`, `Zicclsm`, `Zihpm`, `Smpmp` (16 entradas) | Pré-requisito de microcontrolador do `MC200-32` |
 | `MC200-32` | Tudo do `MC100-32` mais `B` (`Zba`, `Zbb`, `Zbs`), `Zce` (`Zca`, `Zcb`, `Zcmp`, `Zcmt`), `U` e `Smpmp` (16 ou 64 entradas) | `CLIC` fica fora enquanto não for ratificado; o SoC usa `CLINT` e `PLIC` |
 
-Além dos três alvos, o núcleo RV32 desta fase inclui `Zbc`, `Zbkb`, `Zbkc`, `Zbkx`, `Zcmop`, `Sscofpmf`, `Zicond`, `Zimop`, `Zihintntl`, `Zihintpause`, `Smrnmi` e suporte opcional a `RV32E`.
+Além dos três alvos, o núcleo RV32 desta fase inclui `Zbc`, `Zbkb`, `Zbkc`, `Zbkx`, `Zcmop`, `Sscofpmf`, `Zicond`, `Zimop`, `Zihintntl`, `Zihintpause`, `Smepmp`, `Smrnmi` e suporte opcional a `RV32E`.
 
 ### 3.1. `M` parametrizável para FPGA e ASIC<sup>[4](#nota-4)</sup>
 
@@ -111,11 +112,12 @@ O contrato comum recebe a largura por generic (32 bits na CPU e 8 bits nos PEs d
 
 Com `ISA_ZCA`, `IALIGN = 16`, desvios alinham a 2 bytes, a exceção de instrução desalinhada (causa 0) deixa de ocorrer, e instruções de 32 bits partidas entre palavras ou entre duas linhas da `icache` funcionam transparentemente. Depuração e trace distinguem instruções de 16 e 32 bits.
 
-### 3.3. Manipulação de bits (`B`) e privilégio de microcontrolador (`U`, `Smpmp`, `Smrnmi`)
+### 3.3. Manipulação de bits (`B`) e privilégio de microcontrolador (`U`, `Smpmp`, `Smepmp`, `Smrnmi`)
 
 - **`B` e apoio a cripto:** `Zba`, `Zbb`, `Zbs` (grupo `B`), `Zbc`, `Zbkb`, `Zbkc` e `Zbkx` em RV32; as variantes de 64 bits e `Zkt` entram na [fase 7](07-LINUX-RV64.md).
 - **Modo usuário `U` (`ISA_U`):** nível 0, `mstatus.MPP`, `MPRV`, `TW` (bloqueando `WFI` em modo U), `mcounteren`, `menvcfg`/`menvcfgh`, `ecall` de modo U (causa 8) e negação de CSRs privilegiados.
-- **`Smpmp` (`PRIV_PMP_ENTRIES = 0, 16 ou 64`):** `pmpcfg0..15`, `pmpaddr0..63`, modos `OFF`, `TOR`, `NA4` e `NAPOT`, granularidade de 4 bytes e bit de trava `L`. `Smepmp` entra na [fase 2](02-ATOMICAS-E-PRIVILEGIO.md).
+- **`Smpmp` (`PRIV_PMP_ENTRIES = 0, 16 ou 64`):** `pmpcfg0..15`, `pmpaddr0..63`, modos `OFF`, `TOR`, `NA4` e `NAPOT`, granularidade de 4 bytes e bit de trava `L`.
+- **`Smepmp` (`ISA_SMEPMP`):** endurece o PMP para o modo máquina com o CSR `mseccfg` (`0x747`) e `mseccfgh` (`0x757`), implementando os bits `MML` (*Machine Mode Lockdown*, diferenciando permissões de `M` vs. `U` via `R = 0, W = 1` e impondo W^X em `M`), `MMWP` (*default-deny* em modo `M`) e `RLB` (controle de trava no boot). Exige `PRIV_PMP_ENTRIES` maior que zero.
 - **`Smrnmi` (`ISA_SMRNMI`):** interrupção não mascarável retomável (`mnscratch`, `mnepc`, `mncause`, `mnstatus`, `mnret`) ligada até o topo do SoC.
 
 ### 3.4. Estratégia de certificação em três camadas no `Certification`
@@ -128,7 +130,7 @@ As extensões extras implementadas no núcleo não ganham perfil artificial. A v
 | 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx`, `PMP` (e `Sdtrig` no passo 1.11); na base `E`, `E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs` |
 | 3. Perfis completos `RV32I` e `RV32E` | Teste de integração com todas as extensões do núcleo ligadas ao mesmo tempo | `rv32im_full`, `rv32im_full_zifencei`, `rv32em_full` e `rv32em_full_zifencei` com todas as extensões RV32 implementadas ativas juntas |
 
-Extensões já presentes no núcleo que ainda não possuem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smrnmi`, modo `U` completo e `Sdext`) são validadas por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
+Extensões já presentes no núcleo que ainda não possuem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo e `Sdext`) são validadas por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
 
 ## 4. Depuração no chip e trace<sup>[6](#nota-6)</sup>
 
@@ -214,14 +216,14 @@ Propaga ao topo e certifica em RV32 as extensões `B` (`Zba`, `Zbb`, `Zbs`), `Zb
 - **Repositórios:** Common-Components, Tools, Core, Platform, Tests, Certification
 - **Pronto quando (P1.6):** ACT4 e testes em C, C++ e Rust com `-march` de `B` passam na simulação
 
-### 5.7. Passo 1.7: Modo usuário `U`, `Smpmp` e `Smrnmi`
+### 5.7. Passo 1.7: Modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi`
 
-Corrige o registro de privilégio no `RVFI` (`trace_retire.vhd`) para reportar modo `U`, conclui a fiação de `Smrnmi` no SoC (`Platform` e `Insper-RISC-V`) e certifica `ISA_U`, `PRIV_PMP_ENTRIES` (16 e 64) e `ISA_SMRNMI` no topo.
+Corrige o registro de privilégio no `RVFI` (`trace_retire.vhd`) para reportar modo `U`, implementa `Smepmp` (`mseccfg`/`mseccfgh`, `MML`, `MMWP` e `RLB`), conclui a fiação de `Smrnmi` no SoC (`Platform` e `Insper-RISC-V`) e valida `ISA_U`, `PRIV_PMP_ENTRIES` (16 e 64), `ISA_SMEPMP` e `ISA_SMRNMI` no topo.
 
-- **Parâmetros:** `ISA_U`, `PRIV_PMP_ENTRIES`, `ISA_SMRNMI`
+- **Parâmetros:** `ISA_U`, `PRIV_PMP_ENTRIES`, `ISA_SMEPMP`, `ISA_SMRNMI`
 - **Depende de:** P1.3
-- **Repositórios:** Core, Platform, Insper-RISC-V, Tests, Certification
-- **Pronto quando (P1.7):** `RVFI` concorda com o Spike em modos M e U, testes privilegiados de `U`, `PMP` e `Smrnmi` e ACT4 passam no SoC completo
+- **Repositórios:** Common-Components, Tools, Core, Platform, Insper-RISC-V, Tests, Certification
+- **Pronto quando (P1.7):** `RVFI` concorda com o Spike em modos M e U, `Smepmp` passa nos testes de permissão em cada modo (`MML`, `MMWP`, `RLB`) contra o Spike e no formal, e os testes privilegiados e ACT4 (`PMP`) passam no SoC completo
 
 ### 5.8. Passo 1.8: Certificação em três camadas (`RVI20U32`, `MC100-32`, `MC200-32`, mínimos e completos `I`/`E`)
 
@@ -230,7 +232,7 @@ Registra os três perfis da RISC-V (`RVI20U32` com opcionais exceto `A`, `F` e `
 - **Parâmetros:** `ISA_PROFILE` (`RVI20U32`, `MC100-32`, `MC200-32`); `minimal_profiles.yaml` completo para bases `I` e `E`
 - **Depende de:** P1.2, P1.4, P1.5, P1.6 e P1.7
 - **Repositórios:** Tools, Common-Components, Core, Tests, Certification
-- **Pronto quando (P1.8):** os três perfis da RISC-V são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), todos os perfis mínimos por extensão (teste unitário) e os perfis completos nas bases `RV32I` e `RV32E` com todas as extensões ligadas (teste de integração) passam no ACT4, as extensões sem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smrnmi`, modo `U`) passam contra o Spike e no formal, e os programas em C, C++ e Rust rodam na simulação
+- **Pronto quando (P1.8):** os três perfis da RISC-V são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), todos os perfis mínimos por extensão (teste unitário) e os perfis completos nas bases `RV32I` e `RV32E` com todas as extensões ligadas (teste de integração) passam no ACT4, as extensões sem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U`) passam contra o Spike e no formal, e os programas em C, C++ e Rust rodam na simulação
 
 ### 5.9. Passo 1.9: Modo de depuração (`Sdext`)
 
@@ -398,7 +400,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 8. Notas
 
-1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 6 (`Zicsr`), 7 (`Zicntr`, `Zihpm`), 12 (`M`, `Zmmul`) e 37 (nomes); [volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), capítulos 3 (`Sm`, PMP) e 14 (`Sscofpmf`).
+1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 6 (`Zicsr`), 7 (`Zicntr`, `Zihpm`), 12 (`M`, `Zmmul`) e 37 (nomes); [volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), capítulos 3 (`Sm`, PMP), 6 (`Smepmp`), 8 (`Smrnmi`) e 14 (`Sscofpmf`).
 2. <a id="nota-2"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), seção 1.4 (memória); [volume II](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), seção 3.7 (PMP, 34 bits em RV32 e 56 em RV64).
 3. <a id="nota-3"></a>[*RISC-V Profiles* 1.0](https://docs.riscv.org/reference/rva20-rvi20-rva22/_attachments/RISC-V_Profiles.pdf) (`RVI20U32` e `Zicclsm`) e modelos de microcontrolador `MC100-32` e `MC200-32` do programa de certificação RISC-V (`riscv-unified-db` e `riscv-arch-test`).
 4. <a id="nota-4"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), capítulo 12 (`M` e `Zmmul`).

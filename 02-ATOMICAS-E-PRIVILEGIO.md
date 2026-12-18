@@ -2,7 +2,7 @@
 
 ## 1. O que entra
 
-A [fase 1](01-FASE1-MC200-DEPURACAO.md) já entrega o modo usuário `U` e o PMP de modo máquina (`Smpmp`), e a [fase 1.V](01V-PLACAS.md) valida o núcleo nas placas. Esta fase acrescenta o que falta para sustentar um kernel Linux em RV32 sobre o barramento e as caches atuais: as atômicas `A` (`Zaamo` e `Zalrsc`), a proteção estendida do modo máquina (`Smepmp` e PMA), o modo supervisor `S`, a MMU `Sv32`, o temporizador do supervisor (`Sstc`), uma UART compatível com a 16550 e o PLIC completo.
+A [fase 1](01-FASE1-MC200-DEPURACAO.md) já entrega o modo usuário `U` e a proteção de modo máquina (`Smpmp` e `Smepmp`), e a [fase 1.V](01V-PLACAS.md) valida o núcleo nas placas. Esta fase acrescenta o que falta para sustentar um kernel Linux em RV32 sobre o barramento e as caches atuais: as atômicas `A` (`Zaamo` e `Zalrsc`), os atributos físicos de memória (PMA), o modo supervisor `S`, a MMU `Sv32`, o temporizador do supervisor (`Sstc`), uma UART compatível com a 16550 e o PLIC completo.
 
 ## 2. Atômicas (`A`)<sup>[1](#nota-1)</sup>
 
@@ -46,11 +46,10 @@ O passo 2.3 leva o endereço físico de RV32 com `Sv32` a até 34 bits. Uma tabe
 
 Os bits de acessado (`A`) e sujo (`D`) geram falha quando precisam ser ligados, e o kernel os liga. Com vias da L1 de até 4 KiB, o índice da cache cabe no deslocamento dentro da página, permitindo ler TLB e cache em paralelo.
 
-## 4. Proteção estendida e parâmetros<sup>[3](#nota-3)</sup>
+## 4. Atributos PMA e parâmetros<sup>[3](#nota-3)</sup>
 
 | Item | Constante | O que faz | Exige |
 | :--- | :--- | :--- | :--- |
-| `Smepmp` | `ISA_SMEPMP` | Restringe também o próprio modo máquina (`MML`) | `PRIV_PMP_ENTRIES` maior que zero |
 | PMA | Nenhuma | Atributos fixos de cada região (cache, atomicidade, ordem e efeito colateral) vindos do mapa | Nenhuma |
 | Modo supervisor | `PRIV_S_MODE` | Liga modo `S`, delegação de traps e `sret` (implica `ISA_U`) | `ISA_ZICSR` e `PRIV_M_INTERRUPTS` |
 | MMU | `PRIV_MMU` | Maior modo de tradução (`NONE`, `SV32`, `SV39`, `SV48`, `SV57`) | `PRIV_S_MODE`, se diferente de `NONE` |
@@ -94,14 +93,14 @@ Implementa `Zaamo` e `Zalrsc` sobre o barramento nativo com um hart, já expondo
 - **Repositórios:** Common-Components, Tools, Core, Memory, Platform
 - **Pronto quando (P2.0):** ACT4 e testes passam, o trace de dados registra as atômicas, e sem `A` o núcleo é idêntico ao anterior
 
-### 6.2. Passo 2.1: `Smepmp` e atributos PMA
+### 6.2. Passo 2.1: Atributos PMA do mapa
 
-Acrescenta `Smepmp` sobre o PMP da fase 1 e os atributos PMA derivados do mapa de memória.
+Gera e aplica os atributos físicos de memória (PMA) derivados do mapa da plataforma (cacheabilidade, atomicidade, ordenação e efeito colateral), integrados ao PMP e ao `Smepmp` da fase 1.
 
-- **Parâmetros:** `ISA_SMEPMP`
+- **Parâmetros:** atributos por região no `platform.yaml`
 - **Depende de:** FV
-- **Repositórios:** Core, Common-Components, Tools
-- **Pronto quando (P2.1):** testes de permissão em modo máquina e usuário passam em todos os modos de `Smepmp`
+- **Repositórios:** Core, Common-Components, Platform, Tools
+- **Pronto quando (P2.1):** acessos a regiões de periférico e memória obedecem aos atributos PMA gerados do mapa, recusando operações não permitidas pela região
 
 ### 6.3. Passo 2.2: Modo supervisor
 
@@ -141,7 +140,7 @@ Implementa todas as regras de [PLIC.md](PLIC.md), com *gateway* de borda e regis
 
 ### 6.7. Passo 2.6: Síntese e placa
 
-Mede área e frequência com `A`, `Smepmp`, modo supervisor e MMU `Sv32` nas placas.
+Mede área e frequência com `A`, PMA, modo supervisor e MMU `Sv32` nas placas.
 
 - **Parâmetros:** meta de 100 MHz
 - **Depende de:** P2.0, P2.3 e P2.5
@@ -154,7 +153,7 @@ A fase só termina quando o hardware e o software passam. A [fase 3](03-LINUX-RV
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | `LR`, `SC`, `AMO`, `Smepmp`, `sret`, `mret`, `sfence.vma`, `ecall` entre modos, falhas de página, temporizador `Sstc`, UART 16550 e PLIC | Testes por instrução, ACT4, comparação com o Spike, simulação e placa |
+| Hardware | `LR`, `SC`, `AMO`, PMA, `sret`, `mret`, `sfence.vma`, `ecall` entre modos, falhas de página, temporizador `Sstc`, UART 16550 e PLIC | Testes por instrução, ACT4, comparação com o Spike, simulação e placa |
 | C | Contador com tipos atômicos (`stdatomic.h`) e um pequeno sistema que troca de modo com MMU, trata a exceção e volta | Simulação e placa, depurado no GDB |
 | C++ | O mesmo programa (`std::atomic` e troca de modo) | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa (`core::sync::atomic` e troca de modo) | Simulação e placa, depurado no `rust-gdb` |

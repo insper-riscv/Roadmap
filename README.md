@@ -30,7 +30,7 @@ Nos documentos de fase, o número do arquivo é o número da fase, e o `01V` é 
 | :--- | :--- | :--- |
 | 1 | [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md) | Base modular, `RVI20U32` (sem `A`/`F`/`D`), `MC100-32`, `MC200-32`, depuração e trace completo (`E-Trace`, `N-Trace` e conectores) |
 | 1.V | [01V-PLACAS.md](01V-PLACAS.md) | Validação nas placas DE0-CV e DE2-115 (núcleo `MC200-32`, depuração, trace e conectores) |
-| 2 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | Atômicas (`A`), `Smepmp`, supervisor, `Sv32`, temporizador `Sstc`, UART 16550 e PLIC completo |
+| 2 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | Atômicas (`A`), PMA, supervisor, `Sv32`, temporizador `Sstc`, UART 16550 e PLIC completo |
 | 3 | [03-LINUX-RV32.md](03-LINUX-RV32.md) | Firmware SBI, carregador e shell na placa |
 | 4 | [04-MEMORIA.md](04-MEMORIA.md) | AXI4, larguras, DMA, destino de trace `SMEM`, operações de cache e ordem de memória |
 | 5 | [05-RV64.md](05-RV64.md) | RV64 com `M`, `A` e `C`, variantes de 64 bits do multiplicador e do divisor e perfil `RVI20U64` |
