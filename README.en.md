@@ -29,7 +29,7 @@ In the phase documents, the file number is the phase number, and `03V` is phase 
 | Phase | Document | What it delivers |
 | :--- | :--- | :--- |
 | 1 | [01-RENOMEACAO.md](01-RENOMEACAO.md) | New names, split SoC, extension table, profile check and no minimum address width |
-| 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, triggers, source-level GDB and `E-Trace` |
+| 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, triggers, source-level GDB, `E-Trace` and `N-Trace` and trace connectors |
 | 3 | [03-ISA-RV32.md](03-ISA-RV32.md) | Multiplier by parameter, integer compressed instructions and atomics |
 | 3.V | [03V-PLACAS.md](03V-PLACAS.md) | Validation on the boards, right after the multiplier step of phase 3 |
 | 4 | [04-PRIVILEGIO.md](04-PRIVILEGIO.md) | PMP, supervisor and user modes, `Sv32`, timer and complete PLIC |

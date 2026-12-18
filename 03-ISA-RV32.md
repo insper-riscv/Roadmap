@@ -198,7 +198,7 @@ PC de 2 em 2 e instrução partida entre palavras.
 
 ### 5.4. Passo 3.3: Desvios, traps e trace
 
-Alvos de 2 bytes, contadores, RVFI e trace `E-Trace`.
+Alvos de 2 bytes, contadores, RVFI e traces `E-Trace` e `N-Trace`.
 
 - **Parâmetros:** sem causa 0 de desalinhamento
 - **Depende de:** P3.2

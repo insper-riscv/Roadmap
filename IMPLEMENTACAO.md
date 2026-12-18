@@ -105,12 +105,12 @@ Detalhe em [02-DEPURACAO.md](02-DEPURACAO.md).
 | 2.8 | Core, Common-Components | Trace de dados | P2.6 |
 | 2.9 | Peripherals, Platform | Funil, pinos e `ATB` | P2.6 |
 | 2.10 | Tools, Infra, VSCode, Insper-RISC-V | Software de trace | P2.7, P2.8, P2.9 e P2.3 |
-| 2.11 | Insper-RISC-V | Síntese | P2.3 e P2.10 |
+| 2.11 | Insper-RISC-V | Síntese | P2.3, P2.10, P2.14 e P2.15 |
 | 2.12 | Core, Common-Components, Tools | Codificador `N-Trace` | P2.6 |
 | 2.13 | Core, Tools | Otimizações da `N-Trace` | P2.12 e P2.7 |
 | 2.14 | Tools, Infra, VSCode, Insper-RISC-V | Software da `N-Trace` | P2.10 e P2.13 |
-| 2.15 | Platform, Tools, Insper-RISC-V | Conectores de trace nas placas | P2.9, P2.10 e P2.1 |
-| F2 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P2.11 e os demais cartões da fase, menos 2.12 a 2.15 |
+| 2.15 | Platform, Tools, Insper-RISC-V | Conectores de trace nas placas | P2.1, P2.9, P2.10 e P2.14 |
+| F2 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P2.11 e os demais cartões da fase |
 
 ### 4.3. Fase 3, `M`, `C` e `A` em RV32
 

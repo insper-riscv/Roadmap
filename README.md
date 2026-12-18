@@ -29,7 +29,7 @@ Nos documentos de fase, o número do arquivo é o número da fase, e o `03V` é 
 | Fase | Documento | O que entrega |
 | :--- | :--- | :--- |
 | 1 | [01-RENOMEACAO.md](01-RENOMEACAO.md) | Nomes novos, SoC dividido, extensões em tabela, conferência de perfil e endereço sem mínimo |
-| 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, gatilhos, GDB no código e trace `E-Trace` |
+| 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, gatilhos, GDB no código, trace `E-Trace` e `N-Trace` e conectores de trace |
 | 3 | [03-ISA-RV32.md](03-ISA-RV32.md) | Multiplicador por parâmetro, comprimidas de inteiros e atômicas |
 | 3.V | [03V-PLACAS.md](03V-PLACAS.md) | Validação nas placas, logo depois do multiplicador da fase 3 |
 | 4 | [04-PRIVILEGIO.md](04-PRIVILEGIO.md) | PMP, supervisor e usuário, `Sv32`, temporizador e PLIC completo |

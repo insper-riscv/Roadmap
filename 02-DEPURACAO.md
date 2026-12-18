@@ -176,10 +176,10 @@ Configuração, coleta, decodificação e visualização no editor. Ver [TRACE.m
 
 ### 4.12. Passo 2.11: Síntese
 
-Mede com e sem depuração e com e sem trace.
+Mede com e sem depuração, com `E-Trace` e `N-Trace`, e com os pinos dos conectores de trace.
 
 - **Parâmetros:** meta de 100 MHz
-- **Depende de:** P2.3 e P2.10
+- **Depende de:** P2.3, P2.10, P2.14 e P2.15
 - **Repositórios:** Insper-RISC-V
 - **Pronto quando (P2.11):** ALMs, blocos e Fmax registrados
 
@@ -215,11 +215,9 @@ Configuração, coleta, decodificação e visualização no editor, pela mesma f
 Placa adaptadora dos cabeçalhos de expansão para o `MIPI20` na DE0-CV e na DE2-115, e do conector `HSMC` para o `Mictor-38` na DE2-115, com os pinos declarados no `platform.yaml`<sup>[4](#nota-4)</sup>. A placa adaptadora é hardware que o usuário compra ou manda fazer. Ver [TRACE.md](TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_CONNECTOR`, `DBG_TRACE_PIB_WIDTH`; 8 e 16 bits exigem `MICTOR38`, `nTRST` limita a 1 bit e UART ou gatilhos nos pinos 18 e 20 limitam a 2
-- **Depende de:** P2.9, P2.10 e P2.1
+- **Depende de:** P2.1, P2.9, P2.10 e P2.14
 - **Repositórios:** Platform, Tools, Insper-RISC-V
-- **Pronto quando (P2.15):** Uma sonda, ou uma segunda placa que capture os pinos, recebe o padrão de calibração e depois um trace que decodifica igual ao executado, e a frequência alcançada fica registrada. A prova é feita na [fase 3.V](03V-PLACAS.md)
-
-Os passos 2.12 a 2.15 não entram no portão F2 e nenhuma fase depende deles. O trace completo do plano exige os quatro.
+- **Pronto quando (P2.15):** Os pinos de `MIPI20` e `Mictor-38` estão declarados no `platform.yaml`, o Tools valida as combinações de `DBG_TRACE_CONNECTOR` e `DBG_TRACE_PIB_WIDTH`, a síntese fecha com os pinos atribuídos, e a captura simulada recebe o padrão de calibração e decodifica um trace igual ao executado. A prova física com sonda ou segunda placa é feita na [fase 3.V](03V-PLACAS.md)
 
 ## 5. Fechamento da fase (portão F2)
 
@@ -227,8 +225,8 @@ A fase só termina quando o hardware e o software passam. A seguinte é a [fase 
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Parada, passo a passo, gatilhos, Debug Module e trace `E-Trace` de instruções e de dados | Testes por instrução, testes de arquitetura, comparação com o Spike e simulação |
-| C | Os programas da fase 1, depurados e reconstruídos pelo trace | Simulação, depurado no GDB |
+| Hardware | Parada, passo a passo, gatilhos, Debug Module, trace `E-Trace` de instruções e de dados, `N-Trace` e pinos dos conectores de trace | Testes por instrução, testes de arquitetura, comparação com o Spike e simulação |
+| C | Os programas da fase 1, depurados e reconstruídos por `E-Trace` e `N-Trace` | Simulação, depurado no GDB |
 | C++ | O mesmo programa | Simulação, depurado no GDB |
 | Rust | O mesmo programa | Simulação, depurado no `rust-gdb` |
 

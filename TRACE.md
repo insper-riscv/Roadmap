@@ -4,7 +4,7 @@
 
 Registrar o caminho que o programa executou sem parar o processador. O codificador guarda só o que o binário não permite deduzir, e um programa no computador, com o binário em mãos, reconstrói a execução.
 
-O trace é obrigatório no plano. O núcleo oferece dois protocolos, a `E-Trace` e a `N-Trace`, e cada plataforma escolhe um. O portão F2 exige a `E-Trace` completa, com trace de instruções, trace de dados e todos os modos. A `N-Trace` completa e os conectores das placas não entram em portão de fase.
+O trace é obrigatório no plano. O núcleo oferece dois protocolos, a `E-Trace` e a `N-Trace`, e cada plataforma escolhe um. O portão F2 exige a `E-Trace` completa (instruções, dados e todos os modos), a `N-Trace` completa e os conectores de trace em simulação e síntese; a captura física pelos conectores entra no portão FV da [fase 3.V](03V-PLACAS.md).
 
 ## 2. As especificações
 
