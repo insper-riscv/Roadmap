@@ -59,7 +59,7 @@ O PR de um nível de cima nasce como rascunho. O orquestrador o marca como pront
 
 ## 4. Cartões
 
-Os repositórios `Benchmarks`, `GPU`, `TPU` e `NPU` não existem. Criar um repositório é ação do usuário.
+Os repositórios `GPU`, `TPU` e `NPU` não existem. Criar um repositório é ação do usuário.
 
 Antes do primeiro cartão de cada fase ou trilha, o orquestrador lê a seção **Infra** do documento, leva ao usuário as opções que mudam o projeto e abre o PR na Infra. A fase só começa com as imagens `:latest` atualizadas. A Infra ganha, para cada extensão da fase, um teste que compila em C, C++ e Rust e confere que a instrução foi gerada, conforme [TOOLCHAIN.md](TOOLCHAIN.md).
 
