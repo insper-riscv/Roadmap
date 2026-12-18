@@ -82,7 +82,7 @@ O modo `SV32` entra nesta fase, e os modos de 64 bits entram no passo 7.0. Cada 
 
 ## 6. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification`, e o Spike atua na regressão rápida de programas e na comparação de trace.
 
 ### 6.1. Passo 2.0: Atômicas `A` em RV32
 
@@ -109,7 +109,7 @@ Implementa os CSRs de supervisor, `sret` e delegação de traps (`medeleg` e `mi
 - **Parâmetros:** `PRIV_S_MODE`
 - **Depende de:** P2.1
 - **Repositórios:** Core, Common-Components, Tools
-- **Pronto quando (P2.2):** testes privilegiados em modos M, S e U passam contra o Spike e no ACT4
+- **Pronto quando (P2.2):** testes privilegiados em modos M, S e U passam no ACT4 (Sail) e contra o Spike
 
 ### 6.4. Passo 2.3: MMU de 32 bits (`Sv32`)
 
@@ -153,7 +153,7 @@ A fase só termina quando o hardware e o software passam. A [fase 3](03-LINUX-RV
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | `LR`, `SC`, `AMO`, PMA, `sret`, `mret`, `sfence.vma`, `ecall` entre modos, falhas de página, temporizador `Sstc`, UART 16550 e PLIC | Testes por instrução, ACT4, comparação com o Spike, simulação e placa |
+| Hardware | `LR`, `SC`, `AMO`, PMA, `sret`, `mret`, `sfence.vma`, `ecall` entre modos, falhas de página, temporizador `Sstc`, UART 16550 e PLIC | Testes por instrução, ACT4 (Sail), comparação de trace com o Spike, simulação e placa |
 | C | Contador com tipos atômicos (`stdatomic.h`) e um pequeno sistema que troca de modo com MMU, trata a exceção e volta | Simulação e placa, depurado no GDB |
 | C++ | O mesmo programa (`std::atomic` e troca de modo) | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa (`core::sync::atomic` e troca de modo) | Simulação e placa, depurado no `rust-gdb` |

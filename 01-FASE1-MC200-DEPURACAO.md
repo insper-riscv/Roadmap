@@ -122,15 +122,15 @@ Com `ISA_ZCA`, `IALIGN = 16`, desvios alinham a 2 bytes, a exceção de instruç
 
 ### 3.4. Estratégia de certificação em três camadas no `Certification`
 
-As extensões extras implementadas no núcleo não ganham perfil artificial. A validação no repositório `Certification` (ACT4) e em `Tests` se organiza em três camadas complementares:
+As extensões extras implementadas no núcleo não ganham perfil artificial. Toda a certificação no repositório `Certification` (ACT4) valida contra o **Sail** (`sail_riscv_sim`), o modelo formal de referência da RISC-V International, organizada em três camadas complementares:
 
 | Camada | Papel | O que cobre |
 | :--- | :--- | :--- |
-| 1. Perfis da RISC-V | Conferência formal de perfil (`ISA_PROFILE`) no Tools, na elaboração e no ACT4 | `RVI20U32` (sem `A`, `F` e `D`), `MC100-32` e `MC200-32` |
-| 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx`, `PMP` (e `Sdtrig` no passo 1.11); na base `E`, `E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs` |
-| 3. Perfis completos `RV32I` e `RV32E` | Teste de integração com todas as extensões do núcleo ligadas ao mesmo tempo | `rv32im_full`, `rv32im_full_zifencei`, `rv32em_full` e `rv32em_full_zifencei` com todas as extensões RV32 implementadas ativas juntas |
+| 1. Perfis da RISC-V | Conferência formal de perfil (`ISA_PROFILE`) no Tools, na elaboração e no ACT4 (Sail) | `RVI20U32` (sem `A`, `F` e `D`), `MC100-32` e `MC200-32` |
+| 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`, ACT4 com Sail) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx`, `PMP` (e `Sdtrig` no passo 1.11); na base `E`, `E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs` |
+| 3. Perfis completos `RV32I` e `RV32E` | Teste de integração com todas as extensões do núcleo ligadas ao mesmo tempo (ACT4 com Sail) | `rv32im_full`, `rv32im_full_zifencei`, `rv32em_full` e `rv32em_full_zifencei` com todas as extensões RV32 implementadas ativas juntas |
 
-Extensões já presentes no núcleo que ainda não possuem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo e `Sdext`) são validadas por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
+Extensões já presentes no núcleo que ainda não possuem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo e `Sdext`) são validadas contra o Sail (onde suportado), por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
 
 ## 4. Depuração no chip e trace<sup>[6](#nota-6)</sup>
 
@@ -160,7 +160,7 @@ O trace de instruções e dados (`E-Trace` 2.1), o trace Nexus (`N-Trace` 1.0), 
 
 ## 5. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. O ACT4 é a suíte oficial de testes de arquitetura, validada no `Certification` contra o Sail (`sail_riscv_sim`), o modelo formal de referência da RISC-V International; o Spike atua na regressão rápida de programas, na comparação de trace e na depuração inicial.
 
 ### 5.1. Passo 1.1: Limpeza final de nomes, modularidade e `check-names` no CI
 
@@ -205,7 +205,7 @@ Declara `ISA_C` ligando `ISA_ZCA`, valida busca de 2 bytes com instrução de 32
 - **Parâmetros:** `ISA_C`, `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMOP`, `ISA_ZCMP`, `ISA_ZCMT`, `ISA_ZCE`
 - **Depende de:** P1.3
 - **Repositórios:** Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests, Certification
-- **Pronto quando (P1.5):** `icache` trata instrução partida entre linhas, ACT4 e testes contra o Spike passam para todo o grupo `Zce`/`Zcmop`, e o `FreeRTOS` compilado com `C` passa no CI
+- **Pronto quando (P1.5):** `icache` trata instrução partida entre linhas, ACT4 (Sail) e testes dirigidos (Sail e Spike) passam para todo o grupo `Zce`/`Zcmop`, e o `FreeRTOS` compilado com `C` passa no CI
 
 ### 5.6. Passo 1.6: Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32
 
@@ -223,7 +223,7 @@ Corrige o registro de privilégio no `RVFI` (`trace_retire.vhd`) para reportar m
 - **Parâmetros:** `ISA_U`, `PRIV_PMP_ENTRIES`, `ISA_SMEPMP`, `ISA_SMRNMI`
 - **Depende de:** P1.3
 - **Repositórios:** Common-Components, Tools, Core, Platform, Insper-RISC-V, Tests, Certification
-- **Pronto quando (P1.7):** `RVFI` concorda com o Spike em modos M e U, `Smepmp` passa nos testes de permissão em cada modo (`MML`, `MMWP`, `RLB`) contra o Spike e no formal, e os testes privilegiados e ACT4 (`PMP`) passam no SoC completo
+- **Pronto quando (P1.7):** `RVFI` concorda com o Spike em modos M e U, `Smepmp` passa nos testes de permissão em cada modo (`MML`, `MMWP`, `RLB`) contra o Sail, o Spike e no formal, e os testes privilegiados e ACT4 (Sail, pasta `PMP`) passam no SoC completo
 
 ### 5.8. Passo 1.8: Certificação em três camadas (`RVI20U32`, `MC100-32`, `MC200-32`, mínimos e completos `I`/`E`)
 
@@ -232,7 +232,7 @@ Registra os três perfis da RISC-V (`RVI20U32` com opcionais exceto `A`, `F` e `
 - **Parâmetros:** `ISA_PROFILE` (`RVI20U32`, `MC100-32`, `MC200-32`); `minimal_profiles.yaml` completo para bases `I` e `E`
 - **Depende de:** P1.2, P1.4, P1.5, P1.6 e P1.7
 - **Repositórios:** Tools, Common-Components, Core, Tests, Certification
-- **Pronto quando (P1.8):** os três perfis da RISC-V são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), todos os perfis mínimos por extensão (teste unitário) e os perfis completos nas bases `RV32I` e `RV32E` com todas as extensões ligadas (teste de integração) passam no ACT4, as extensões sem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U`) passam contra o Spike e no formal, e os programas em C, C++ e Rust rodam na simulação
+- **Pronto quando (P1.8):** os três perfis da RISC-V são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), todos os perfis mínimos por extensão (teste unitário) e os perfis completos nas bases `RV32I` e `RV32E` com todas as extensões ligadas (teste de integração) passam no ACT4 contra o Sail, as extensões sem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U`) passam contra o Sail (onde suportado), o Spike e no formal, e os programas em C, C++ e Rust rodam na simulação
 
 ### 5.9. Passo 1.9: Modo de depuração (`Sdext`)
 
@@ -384,7 +384,7 @@ A fase fecha em simulação e síntese, sem placa. A seguinte é a [fase 1.V](01
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Base modular, multi-`ADDR_BITS`, perfis `RVI20U32` (sem `A`/`F`/`D`), `MC100-32` e `MC200-32`, perfis mínimos de todas as extensões no ACT4, perfis completos `RV32I` e `RV32E` com todas as extensões ligadas, `FreeRTOS` com `C`, depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4, `riscv-tests/debug`, comparação com o Spike, formal e simulação |
+| Hardware | Base modular, multi-`ADDR_BITS`, perfis `RVI20U32` (sem `A`/`F`/`D`), `MC100-32` e `MC200-32`, perfis mínimos de todas as extensões no ACT4 (Sail), perfis completos `RV32I` e `RV32E` com todas as extensões ligadas, `FreeRTOS` com `C`, depuração (`Sdext`, `Sdtrig`, Debug Module), `E-Trace` (instruções e dados), `N-Trace` e conectores simulados | Testes por instrução, ACT4 (Sail), `riscv-tests/debug`, comparação de trace e regressão com Spike, formal e simulação |
 | C | Os programas de fechamento (incluindo produto de matrizes e modo com/sem compressão), depurados com *semihosting* e reconstruídos por `E-Trace` e `N-Trace` | Simulação, depurado no GDB |
 | C++ | O mesmo programa | Simulação, depurado no GDB |
 | Rust | O mesmo programa | Simulação, depurado no `rust-gdb` |
