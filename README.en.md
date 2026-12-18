@@ -24,25 +24,23 @@ A lane is the hardware that runs one thread, a warp is the group of threads that
 | [IMPLEMENTACAO.md](IMPLEMENTACAO.md) | Cards, rules and steps for the orchestrator |
 | [00-NUCLEO-CONFIGURAVEL.md](00-NUCLEO-CONFIGURAVEL.md) | Overview of the three kinds of core and what they share |
 
-In the phase documents, the file number is the phase number, and `03V` is phase 3.V, done in the middle of phase 3. These documents are written in Portuguese.
+In the phase documents, the file number is the phase number, and `01V` is phase 1.V, right after phase 1. Earlier drafts of phases 1 to 3.V are archived in `old/`. These documents are written in Portuguese.
 
 | Phase | Document | What it delivers |
 | :--- | :--- | :--- |
-| 1 | [01-RENOMEACAO.md](01-RENOMEACAO.md) | New names, split SoC, extension table, profile check and no minimum address width |
-| 2 | [02-DEPURACAO.md](02-DEPURACAO.md) | Debug Module, triggers, source-level GDB, `E-Trace` and `N-Trace` and trace connectors |
-| 3 | [03-ISA-RV32.md](03-ISA-RV32.md) | Multiplier by parameter, integer compressed instructions and atomics |
-| 3.V | [03V-PLACAS.md](03V-PLACAS.md) | Validation on the boards, right after the multiplier step of phase 3 |
-| 4 | [04-PRIVILEGIO.md](04-PRIVILEGIO.md) | PMP, supervisor and user modes, `Sv32`, timer and complete PLIC |
-| 5 | [05-LINUX-RV32.md](05-LINUX-RV32.md) | SBI firmware, loader and a shell on the board |
-| 6 | [06-MEMORIA.md](06-MEMORIA.md) | AXI4, widths, DMA, cache operations and memory ordering |
-| 7 | [07-RV64.md](07-RV64.md) | RV64 with `M`, `A` and `C`, and multiplier and divider variants |
-| 8 | [08-FLOAT.md](08-FLOAT.md) | Single and double precision floating point |
-| 9 | [09-LINUX-RV64.md](09-LINUX-RV64.md) | 64-bit Linux, `B`, further extensions and the `RVA20`, `RVA22` and `RVB23` profiles |
-| 10 | [10-VARIOS-HARTS.md](10-VARIOS-HARTS.md) | Several harts, L2, coherence and ordering tests |
-| 11 | [11-SEGURANCA-E-VIRTUALIZACAO.md](11-SEGURANCA-E-VIRTUALIZACAO.md) | Control-flow integrity, machine extensions, IOMMU, hypervisor and `AIA` |
-| 12 | [12-VETORIAL.md](12-VETORIAL.md) | Complete vector extension |
-| 13 | [13-CRIPTO.md](13-CRIPTO.md) | Scalar and vector cryptography, and the `RVA23` profile |
-| 14 | [14-TPU.md](14-TPU.md) | Matrix extensions `Zvvm`, `Zvt*` and `Ztt` |
+| 1 | [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md) | Modular base, `RVI20U32` (without `A`/`F`/`D`), `MC100-32`, `MC200-32`, debug and full trace (`E-Trace`, `N-Trace` and connectors) |
+| 1.V | [01V-PLACAS.md](01V-PLACAS.md) | Validation on the DE0-CV and DE2-115 boards (`MC200-32` core, debug, trace and connectors) |
+| 2 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | Atomics (`A`), `Smepmp`, supervisor, `Sv32`, `Sstc` timer, 16550 UART and complete PLIC |
+| 3 | [03-LINUX-RV32.md](03-LINUX-RV32.md) | SBI firmware, loader and a shell on the board |
+| 4 | [04-MEMORIA.md](04-MEMORIA.md) | AXI4, widths, DMA, `SMEM` trace sink, cache operations and memory ordering |
+| 5 | [05-RV64.md](05-RV64.md) | RV64 with `M`, `A` and `C`, 64-bit multiplier and divider variants and `RVI20U64` profile |
+| 6 | [06-FLOAT.md](06-FLOAT.md) | Single and double precision floating point |
+| 7 | [07-LINUX-RV64.md](07-LINUX-RV64.md) | 64-bit Linux, `B` on RV64, further extensions and the `RVA20`, `RVA22` and `RVB23` profiles |
+| 8 | [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md) | Several harts, L2, coherence and ordering tests |
+| 9 | [09-SEGURANCA-E-VIRTUALIZACAO.md](09-SEGURANCA-E-VIRTUALIZACAO.md) | Control-flow integrity, machine extensions, IOMMU, hypervisor and `AIA` |
+| 10 | [10-VETORIAL.md](10-VETORIAL.md) | Complete vector extension |
+| 11 | [11-CRIPTO.md](11-CRIPTO.md) | Scalar and vector cryptography, and the `RVA23` profile |
+| 12 | [12-TPU.md](12-TPU.md) | Matrix extensions `Zvvm`, `Zvt*` and `Ztt` |
 
 The tracks run in parallel with the phases, and the optional goals stay outside the gates.
 
@@ -53,7 +51,7 @@ The tracks run in parallel with the phases, and the optional goals stay outside 
 | Peripherals | [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md) | Watchdog, CAN and LIN |
 | Fault tolerance | [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md) | Redundancy, error-correcting codes and error records |
 | ASIC | [ASIC.md](ASIC.md) | Layout flow, macros and netlist |
-| Optional goals | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md) | `Q`, `Zfinx`, `Ztso`, `Zcmp`, `Zcmt`, `Zilsd`, L3 and `Ssqosid` |
+| Optional goals | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md) | `Q`, `Zfinx`, `Ztso`, `Zilsd`, `Zclsd`, L3 and `Ssqosid` |
 | Optional goal | [SERVIDOR.md](SERVIDOR.md) | Server platform |
 
 For reference, see [REFERENCIAS.md](REFERENCIAS.md), with Vortex, Gemmini and the matrix extensions (NEORV32 is in document 00), and [ESTADO.md](ESTADO.md), with the progress.

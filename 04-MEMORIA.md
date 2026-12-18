@@ -1,4 +1,4 @@
-# Fase 6: barramento e caches
+# Fase 4: barramento e caches
 
 ## 1. O caminho de um acesso
 
@@ -8,7 +8,7 @@ endereço  --->  traduz e confere --> L1I / L1D ---> interconector --> SDRAM, FL
 virtual         permissão            (físico)
 ```
 
-Esta fase cuida do que fica depois do endereço físico: caches, barramento e ordem dos acessos. A MMU, que fica antes, é da [fase 4](04-PRIVILEGIO.md). Sem MMU, o endereço do programa já é o físico. A IOMMU, que faz a tradução para os dispositivos que acessam a memória sozinhos (DMA), é da fase 11, porque usa as mesmas tabelas de página.
+Esta fase cuida do que fica depois do endereço físico: caches, barramento e ordem dos acessos. A MMU, que fica antes, é da [fase 2](02-ATOMICAS-E-PRIVILEGIO.md). Sem MMU, o endereço do programa já é o físico. A IOMMU, que faz a tradução para os dispositivos que acessam a memória sozinhos (DMA), é da fase 9, porque usa as mesmas tabelas de página.
 
 ## 2. AXI4<sup>[1](#nota-1)</sup>
 
@@ -42,20 +42,20 @@ Cada canal transfere quando `valid` e `ready` estão altos no mesmo ciclo. Um en
 | Roteador (Platform) | Um mestre para dois escravos | Sem IDs |
 | Escravo de periféricos (Platform) | Põe a janela de periféricos atrás do AXI4 | Um beat de 4 bytes |
 
-O SoC usa hoje o barramento próprio do interconector, e o caminho AXI4 não foi encontrado instanciado nele. O cabeçalho do interconector AXI e o da cache de dados citam AXI4-Lite, enquanto as pontes tratam rajadas. O passo 6.0 confere o que cada módulo implementa.
+O SoC usa hoje o barramento próprio do interconector, e o caminho AXI4 não foi encontrado instanciado nele. O cabeçalho do interconector AXI e o da cache de dados citam AXI4-Lite, enquanto as pontes tratam rajadas. O passo 4.0 confere o que cada módulo implementa.
 
 ### 2.4. O que falta
 
 - Caminho de busca de instruções em AXI4.
-- Interconector com vários mestres: busca, dados, percorredor da tabela, DMA e, na fase 10, vários harts (threads de hardware, cada uma com o seu PC e os seus registradores).
+- Interconector com vários mestres: busca, dados, percorredor da tabela, DMA e, na fase 8, vários harts (threads de hardware, cada uma com o seu PC e os seus registradores).
 - IDs, para mais de uma transação em andamento.
 - Acesso exclusivo (`AxLOCK`) com monitor no lado do escravo, para `LR` e `SC`.
 
 ## 3. O que as atômicas pedem do barramento<sup>[2](#nota-2)</sup>
 
-A `A` existe desde o passo 3.5, no barramento nativo. O AXI4 não tem operações atômicas, então `LR` e `SC` passam ao acesso exclusivo. As instruções `AMO` são feitas na L1D, que segura a linha enquanto lê, calcula e escreve. Endereços sem cache precisam de um tratamento no interconector.
+A `A` existe desde o passo 2.0, no barramento nativo. O AXI4 não tem operações atômicas, então `LR` e `SC` passam ao acesso exclusivo. As instruções `AMO` são feitas na L1D, que segura a linha enquanto lê, calcula e escreve. Endereços sem cache precisam de um tratamento no interconector.
 
-O AXI4 também não mantém coerência entre caches. Isso fica com a fase 10.
+O AXI4 também não mantém coerência entre caches. Isso fica com a fase 8.
 
 ## 4. Ordem dos acessos (RVWMO)<sup>[3](#nota-3)</sup>
 
@@ -82,7 +82,7 @@ O núcleo aceita o `fence` como instrução legal e não executa nada com ele. C
 | AXI4 com várias transações em andamento (6.1) | Respostas voltam fora de ordem | Esperar as transações pendentes |
 | Buffer de escrita ou cache com escrita atrasada | O store fica visível depois | Esvaziar o buffer |
 | Periféricos com efeito colateral | A ordem importa para o dispositivo | Respeitar os bits de entrada e saída |
-| Vários harts (fase 10) | Cada um observa os outros | Junto com a coerência das caches |
+| Vários harts (fase 8) | Cada um observa os outros | Junto com a coerência das caches |
 
 Com vários harts, o critério são os testes *litmus* do RISC-V: programas pequenos em que nenhum resultado proibido pelo modelo pode aparecer.
 
@@ -124,7 +124,7 @@ Uma linha maior aumenta a penalidade de cada falta e aproveita melhor acessos em
 
 ### 5.2. Espaço para a L2
 
-A fase não cria L2, que é da fase 10, nem L3, que é uma [meta opcional](METAS-OPCIONAIS.md). Ela deixa o caminho pronto para uma cache entrar entre a L1 e o interconector sem mudar o núcleo.
+A fase não cria L2, que é da fase 8, nem L3, que é uma [meta opcional](METAS-OPCIONAIS.md). Ela deixa o caminho pronto para uma cache entrar entre a L1 e o interconector sem mudar o núcleo.
 
 | Preparação | Motivo |
 | :--- | :--- |
@@ -135,7 +135,7 @@ A fase não cria L2, que é da fase 10, nem L3, que é uma [meta opcional](METAS
 
 ## 6. Largura dos dados
 
-`MEM_DATA_BITS` é a largura de dados do barramento, separada da largura do endereço (`ADDR_BITS`) e do `XLEN`. O nome é uma proposta, e o contrato do passo 6.0 o fecha antes do RV64, da GPU, da NPU e do vetor.
+`MEM_DATA_BITS` é a largura de dados do barramento, separada da largura do endereço (`ADDR_BITS`) e do `XLEN`. O nome é uma proposta, e o contrato do passo 4.0 o fecha antes do RV64, da GPU, da NPU e do vetor.
 
 | Valor | Efeito | Situação |
 | :--- | :--- | :--- |
@@ -149,7 +149,7 @@ A fase não cria L2, que é da fase 10, nem L3, que é uma [meta opcional](METAS
 | `MEM_DATA_BITS` acima de 64 | `MEM_BUS = AXI4` | O barramento atual é de palavra |
 | Linha da L1 | `MEM_L1_LINE_BYTES * 8` maior ou igual a `MEM_DATA_BITS` | A linha é ao menos um beat |
 
-Cada exigência é verificada no pacote de configuração e no Tools. Os limites do endereço estão em [01-RENOMEACAO.md](01-RENOMEACAO.md), seção 14.
+Cada exigência é verificada no pacote de configuração e no Tools. Os limites do endereço estão em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md), seção 2.3.
 
 ## 7. Parâmetros
 
@@ -157,7 +157,7 @@ Cada exigência é verificada no pacote de configuração e no Tools. Os limites
 | :--- | :--- | :--- |
 | `MEM_BUS` | nenhum | `NATIVE` (o barramento atual) ou `AXI4` |
 
-Os parâmetros da linha da L1 e das operações de cache estão nas seções 5 e 5.1. O `SOC_DMA` é do passo 6.3. As verificações ficam no pacote de configuração e no Tools.
+Os parâmetros da linha da L1 e das operações de cache estão nas seções 5 e 5.1. O `SOC_DMA` é do passo 4.3. As verificações ficam no pacote de configuração e no Tools.
 
 ## 8. Valores
 
@@ -178,81 +178,81 @@ Os parâmetros da linha da L1 e das operações de cache estão nas seções 5 e
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 9.1. Passo 6.0: Contrato do barramento
+### 9.1. Passo 4.0: Contrato do barramento
 
 Levanta o AXI4 que já existe e escreve o contrato, com a largura de dados por parâmetro, os bits de proteção de erro (`ECC`), os sinais de proteção de acesso e o acesso exclusivo.
 
 - **Parâmetros:** `MEM_DATA_BITS` (nome proposto), com o `XLEN` como padrão; `ADDR_BITS`
-- **Depende de:** F5
+- **Depende de:** F3
 - **Repositórios:** Memory, Platform
-- **Pronto quando (P6.0):** Contrato aprovado, com os valores de `MEM_DATA_BITS`, o `ECC`, os bits de proteção e o acesso exclusivo descritos
+- **Pronto quando (P4.0):** Contrato aprovado, com os valores de `MEM_DATA_BITS`, o `ECC`, os bits de proteção e o acesso exclusivo descritos
 
-### 9.2. Passo 6.1: AXI4
+### 9.2. Passo 4.1: AXI4
 
-Busca, dados e periféricos, vários mestres, acesso exclusivo para o `LR` e o `SC` do passo 3.5, `fence` que espera e a preparação para L2.
+Busca, dados e periféricos, vários mestres, acesso exclusivo para o `LR` e o `SC` do passo 2.0, `fence` que espera e a preparação para L2.
 
 - **Parâmetros:** `MEM_BUS = NATIVE` ou `AXI4`
-- **Depende de:** P6.0
+- **Depende de:** P4.0
 - **Repositórios:** Core, Memory, Platform, Tools
-- **Pronto quando (P6.1):** Mesmos testes nos dois barramentos, inclusive os de atômicas
+- **Pronto quando (P4.1):** Mesmos testes nos dois barramentos, inclusive os de atômicas
 
-### 9.3. Passo 6.2: Linha da L1
+### 9.3. Passo 4.2: Linha da L1
 
 Linha configurável.
 
 - **Parâmetros:** `MEM_L1_LINE_BYTES = 16`, `32` ou `64`; `ISA_ZIC64B`
-- **Depende de:** P6.1
+- **Depende de:** P4.1
 - **Repositórios:** Memory, Platform, Tools
-- **Pronto quando (P6.2):** Com 16 o resultado é o anterior; 32 e 64 passam
+- **Pronto quando (P4.2):** Com 16 o resultado é o anterior; 32 e 64 passam
 
-### 9.4. Passo 6.3: Mestre de DMA
+### 9.4. Passo 4.3: Mestre de DMA
 
-Um mestre do barramento que copia blocos sem o núcleo, programado por registradores mapeados e com interrupção ao fim. O destino do trace na memória do sistema (`SMEM`) é o segundo mestre. A GPU e a NPU reaproveitam este bloco, e a IOMMU o protege na fase 11.
+Um mestre do barramento que copia blocos sem o núcleo, programado por registradores mapeados e com interrupção ao fim. O destino do trace na memória do sistema (`SMEM`) é o segundo mestre. A GPU e a NPU reaproveitam este bloco, e a IOMMU o protege na fase 9.
 
 - **Parâmetros:** `SOC_DMA`, que exige `MEM_BUS = AXI4`; `DBG_TRACE_SINK = SMEM`, que exige a área no mapa e `MEM_BUS = AXI4`
-- **Depende de:** P6.1
+- **Depende de:** P4.1
 - **Repositórios:** Core, Peripherals, Memory, Platform, Tools
-- **Pronto quando (P6.3):** Uma cópia por DMA confere byte a byte, com o núcleo acessando a memória ao mesmo tempo, o trace em `SMEM` decodifica certo, e desligado o SoC é o de antes
+- **Pronto quando (P4.3):** Uma cópia por DMA confere byte a byte, com o núcleo acessando a memória ao mesmo tempo, o trace em `SMEM` decodifica certo, e desligado o SoC é o de antes
 
-### 9.5. Passo 6.4: CMO
+### 9.5. Passo 4.4: CMO
 
 Operações de bloco de cache.
 
 - **Parâmetros:** `ISA_ZICBOM`, `ISA_ZICBOZ`, `ISA_ZICBOP`
-- **Depende de:** P6.2 e P6.3
+- **Depende de:** P4.2 e P4.3
 - **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P6.4):** Um teste com DMA vê a memória certa, e sem as operações de cache o mesmo teste falha
+- **Pronto quando (P4.4):** Um teste com DMA vê a memória certa, e sem as operações de cache o mesmo teste falha
 
-### 9.6. Passo 6.5: Ordem de memória
+### 9.6. Passo 4.5: Ordem de memória
 
 RVWMO com `fence`.
 
 - **Parâmetros:** nenhum novo
-- **Depende de:** P6.1
+- **Depende de:** P4.1
 - **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P6.5):** O `fence` espera as transações pendentes. Com um hart o teste não prova a ordem entre harts, que é provada no passo 10.3
+- **Pronto quando (P4.5):** O `fence` espera as transações pendentes. Com um hart o teste não prova a ordem entre harts, que é provada no passo 8.3
 
-### 9.7. Passo 6.6: Larguras de dados e de endereço
+### 9.7. Passo 4.6: Larguras de dados e de endereço
 
 Implementa as larguras do contrato nas pontes, nas caches, no árbitro e nos periféricos, com o adaptador para os periféricos de 32 bits e a busca de instrução em dois acessos quando o barramento tem 16 bits.
 
 - **Parâmetros:** `MEM_DATA_BITS = 16`, `32` ou `64`, e, como proposta, `128`, `256` ou `512`; `ADDR_BITS`
-- **Depende de:** P6.1 e P6.2
+- **Depende de:** P4.1 e P4.2
 - **Repositórios:** Common-Components, Core, Memory, Peripherals, Platform, Tools, Tests, Certification
-- **Pronto quando (P6.6):** Simulação, ACT4 e provas formais passam em 16, 32 e 64 bits de dados e em mais de uma largura de endereço, uma largura proposta acima de 64 passa na simulação, e com 32 o resultado é o anterior
+- **Pronto quando (P4.6):** Simulação, ACT4 e provas formais passam em 16, 32 e 64 bits de dados e em mais de uma largura de endereço, uma largura proposta acima de 64 passa na simulação, e com 32 o resultado é o anterior
 
-### 9.8. Passo 6.7: Síntese e placa
+### 9.8. Passo 4.7: Síntese e placa
 
 Mede o barramento e as caches.
 
 - **Parâmetros:** meta de 100 MHz
-- **Depende de:** P6.4, P6.5 e P6.6
+- **Depende de:** P4.4, P4.5 e P4.6
 - **Repositórios:** Insper-RISC-V
-- **Pronto quando (P6.7):** ALMs, blocos e Fmax registrados nos dois barramentos, com 16, 32 e 64 bits de dados
+- **Pronto quando (P4.7):** ALMs, blocos e Fmax registrados nos dois barramentos, com 16, 32 e 64 bits de dados
 
-## 10. Fechamento da fase (portão F6)
+## 10. Fechamento da fase (portão F4)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F6.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F4.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |

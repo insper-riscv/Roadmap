@@ -2,7 +2,7 @@
 
 ## 1. Quando começa
 
-O ASIC é uma trilha própria, que corre em paralelo com as fases. Os passos S.0 e S.1 começam depois do portão F1, e o S.2 espera o barramento do portão F6. Nenhuma fase depende dela.
+O ASIC é uma trilha própria, que corre em paralelo com as fases. Os passos S.0 e S.1 começam depois do portão F1, e o S.2 espera o barramento do portão F4. Nenhuma fase depende dela.
 
 ## 2. FPGA e ASIC
 
@@ -22,12 +22,12 @@ O ASIC é uma trilha própria, que corre em paralelo com as fases. Os passos S.0
 | Fase 1 | Nomes e divisão do SoC | Blocos separados facilitam sintetizar e posicionar cada um |
 | Fases 3 e 7 | `M` | `FPGA_DSP` é recusado; usar `ASIC_ITER`, `ASIC_TREE` ou `ASIC_SYNTH` |
 | Fases 4, 6 e 9 | MMU e memória | L1 e TLB em macros; o contrato não pode pedir leitura no mesmo ciclo da escrita |
-| Fase 8 | Ponto flutuante | `FPU_IMPL` de ASIC; a divisão e a raiz dominam a área iterativa |
-| Fase 9 | `B` | Contagem de bits e rotação custam área, medida por extensão |
-| Fase 10 | Vários harts | A L2 domina a área e pede planejamento de layout |
-| Fase 12 | Vetores | O banco vetorial é o maior bloco de memória |
-| Fase 13 | Criptografia | A `Zkr` precisa de uma fonte de ruído do processo; a `Zkt` pede latência fixa |
-| Fase 14 e NPU | TPU e NPU | A grade de elementos de processamento (PE) é a parte que mais ganha com ASIC |
+| Fase 6 | Ponto flutuante | `FPU_IMPL` de ASIC; a divisão e a raiz dominam a área iterativa |
+| Fase 7 | `B` | Contagem de bits e rotação custam área, medida por extensão |
+| Fase 8 | Vários harts | A L2 domina a área e pede planejamento de layout |
+| Fase 10 | Vetores | O banco vetorial é o maior bloco de memória |
+| Fase 11 | Criptografia | A `Zkr` precisa de uma fonte de ruído do processo; a `Zkt` pede latência fixa |
+| Fase 12 e NPU | TPU e NPU | A grade de elementos de processamento (PE) é a parte que mais ganha com ASIC |
 | Trilha da GPU | GPU | Banco de registradores por lane vira muitas SRAMs ou muitos flip-flops |
 
 ## 4. Regras de RTL desde já
@@ -124,7 +124,7 @@ Ferramentas de layout e PDK na Infra.
 Troca os modelos por macros reais.
 
 - **Parâmetros:** `sram_1rw`, `sram_2rw`, `rom_1r`
-- **Depende de:** PS.1 e F6
+- **Depende de:** PS.1 e F4
 - **Repositórios:** Memory, Tools
 - **Pronto quando (PS.2):** Testes de `block_ram` passam
 

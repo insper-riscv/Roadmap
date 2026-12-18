@@ -40,47 +40,45 @@ As regras de cada linguagem são as dos [guias de contribuição da organizaçã
 
 | Onde precisa mudar | Hoje |
 | :--- | :--- |
-| Compilador do `riscv-tools`, com os testes e docs | `-std=c23` e `-std=c++23`, com `-Wpedantic`, contra o guia |
-| Conferidor do *embench* no Insper-RISC-V | `-std=gnu17` |
-| DOOM | `gnu17` e `gnu99` em código de terceiros |
+| Conferidor do *embench* no Insper-RISC-V (`check_oracle.py`) | `-std=gnu17` |
+| DOOM (`scripts/test_*.c` e docs de placa) | `gnu17` em scripts auxiliares; `gnu99` em código de terceiros |
 | Construção do GTKWave na Infra | `gnu17`, ferramenta de terceiros |
+| Extensão do VS Code | Modelos de C e Rust, sem modelo de C++ nem `launch.json` |
 
-O DOOM e o GTKWave são código de outros autores, e só mudam se compilarem sem alteração no fonte.
+O `riscv-tools`, o SDK da Platform e o FreeRTOS já usam `-std=gnu23` e `-std=gnu++23` sem `-Wpedantic` e Rust edição 2024. O DOOM (código de terceiros) e o GTKWave só mudam se compilarem sem alteração no fonte.
 
 ## 3. O que as imagens têm hoje
 
 | Ferramenta | Estado |
 | :--- | :--- |
-| GCC 16 com front ends C e C++ | RV32 e RV64, com variantes de biblioteca para base `I` e `E`, `M`, `Zmmul`, `F`, `D`, `A`, `C` e `B` |
-| picolibc e libstdc++ | As mesmas variantes |
-| Rust | Só alvos de 32 bits: `i`, `im`, `imc`, `imac` e `imafc` |
-| GDB | Com Python e Guile |
-| OpenOCD | Com alvo RISC-V |
-| Spike e Sail | Presentes |
-| Extensão do VS Code | Tem modelo de projeto em Rust |
+| GCC 16 com front ends C e C++ | RV32 e RV64, com `picolibc`, `libstdc++` e `libs-build` sob demanda |
+| Toolchain Linux `glibc` (`base-glibc`) | `riscv64-unknown-linux-gnu` multilib RV32 e RV64 |
+| Rust (`stable`, edição 2024) | `rust-src` + geração sob demanda (`-Zbuild-std`) em RV32 e RV64, e `rust-gdb` |
+| GDB e OpenOCD | GDB com Python e Guile; OpenOCD com alvo RISC-V (`remote_bitbang`, `jtag_vpi`, `usb_blaster`, `ftdi`) |
+| Spike, Sail e `cocotb` | Presentes (Spike com `DEBUG_START` em `0x70000000`) |
+| Verificador `check-multilib` | Implementado no Tools (`riscv-tools check-multilib`) |
 
-Não há variante para `V`, `Q`, `Zfinx`, `Zc*`, criptografia nem para as extensões de matriz, e **não há alvo Rust de 64 bits**.
+Faltam nas imagens `riscv-tests/debug` e os segundos decodificadores de referência de `E-Trace` e `N-Trace`.
 
 ## 4. O que cada fase precisa
 
 | Onde | C e C++ | Rust | Depuração e referência |
 | :--- | :--- | :--- | :--- |
-| Fase 2, depuração | `-g` | `-g` | GDB, `rust-gdb` e OpenOCD na simulação; na placa, fase 3.V |
-| Fase 3, `M`, `C` e `A` | Já há variantes | `riscv32imac` já há | Desmontagem das formas curtas |
-| Fase 4, modos | CSRs e traps | *crate* `riscv` | GDB com traps e tradução |
-| Fase 5, Linux RV32 | Toolchain Linux (Buildroot) | Dispensado até o F9 | GDB com o kernel |
-| Fase 6, memória | `cbo.*` e `fence` por intrínsecos | `asm!` | Spike |
-| Fase 7, RV64 | Já há variantes | Alvo `riscv64imac` | GDB de 64 bits |
-| Fase 8, `F` e `D` | Já há variantes | `riscv32imafc` e `riscv64gc` | Registradores `f` no GDB |
-| Fase 9, Linux RV64 e perfis | Toolchain Linux de 64 bits; `Zbc` e `Zbk*` por `-march`; `Za*` por `-march` | `riscv64gc` para Linux; `target-feature`, conferindo quais são estáveis | GDB e Spike |
-| Fase 10, vários harts | Bibliotecas com `a` | alvos com `a` | GDB com vários harts |
-| Fase 11, CFI | Versão com suporte, a conferir | Sem opção estável | Spike |
-| Fase 12, vetores | Variantes `Zve*` e `V`, e intrínsecos RVV | `asm!` | Registradores `v` no GDB e no OpenOCD |
-| Fase 13, criptografia | `-march` com `Zk*` e `Zvk*` | A conferir | Spike |
-| Fase 14, TPU | `.insn`, por serem rascunhos | `asm!` | Modelo próprio |
+| Fase 1, `MC200-32`, depuração e trace | `-g`, `-march` com `m`, `b`, `zce`; *semihosting* | `-g`, `target-feature`, *semihosting* | GDB, `rust-gdb`, OpenOCD, `riscv-tests/debug` e decodificadores na simulação; na placa, fase 1.V |
+| Fase 2, `A`, `S` e `Sv32` | Atômicas, CSRs e traps | `core::sync::atomic` e *crate* `riscv` | GDB com traps e tradução |
+| Fase 3, Linux RV32 | Toolchain Linux (`base-glibc` / Buildroot) | Dispensado até o F7 | GDB com o kernel |
+| Fase 4, memória | `cbo.*` e `fence` por intrínsecos | `asm!` | Spike |
+| Fase 5, RV64 | Bibliotecas 64 bits sob demanda | Alvo `riscv64imac` | GDB de 64 bits |
+| Fase 6, `F` e `D` | Variantes com float sob demanda | `riscv32imafc` e `riscv64gc` | Registradores `f` no GDB |
+| Fase 7, Linux RV64 e perfis | Toolchain Linux 64 bits; `B`, `Zbc`, `Zbk*`, `Za*` | `riscv64gc` para Linux; `target-feature` estáveis | GDB e Spike |
+| Fase 8, vários harts | Bibliotecas com `a` | Alvos com `a` | GDB com vários harts |
+| Fase 9, CFI e virtualização | Versão com suporte, a conferir | Sem opção estável para CFI | Spike |
+| Fase 10, vetores | Variantes `Zve*` e `V`, e intrínsecos RVV | `asm!` | Registradores `v` no GDB e no OpenOCD |
+| Fase 11, criptografia | `-march` com `Zk*` e `Zvk*` | A conferir | Spike |
+| Fase 12, TPU | `.insn`, por serem rascunhos | `asm!` | Modelo próprio |
 | Trilha da GPU | Intrínsecos próprios com `.insn` | `asm!` e uma *crate* própria | Depurar uma thread por vez |
 | Trilha da NPU | Biblioteca própria sobre registradores | *crate* própria | Modelo de referência em Python |
-| Metas opcionais | Variantes para `Q`, `Zfinx` e `Zcmp` | A conferir | Spike |
+| Metas opcionais | Variantes para `Q` e `Zfinx` | A conferir | Spike |
 
 ## 5. Depuração no código
 
@@ -88,12 +86,12 @@ Não há variante para `V`, `Q`, `Zfinx`, `Zc*`, criptografia nem para as extens
 | :--- | :--- |
 | Compilação | Informação de depuração (`-g`, DWARF) nas três linguagens |
 | Depurador | GDB para C e C++, `rust-gdb` para Rust, ambos já nas imagens |
-| Ligação com o alvo | OpenOCD pelo JTAG, simulado na fase 2 e da placa na 3.V |
-| Antes da placa | Spike com OpenOCD, e um JTAG simulado em cocotb |
+| Ligação com o alvo | OpenOCD pelo JTAG, simulado na fase 1 e da placa na 1.V |
+| Antes da placa | Spike com OpenOCD, e um JTAG simulado em `cocotb` |
 | Editor | Configuração de depuração na extensão do VS Code, para as três linguagens |
 | Comando | O Tools sobe o OpenOCD e o GDB com o `-march` e o mapa da plataforma |
 
-Os passos da depuração no hardware e no código são os 2.0 a 2.3.
+Os passos da depuração no hardware e no código são os 1.9 a 1.12.
 
 ### 5.1. Semihosting<sup>[2](#nota-2)</sup>
 
@@ -111,7 +109,7 @@ ebreak
 srai x0, x0, 7
 ```
 
-As instruções ao redor do `ebreak` não têm efeito e só o distinguem de um ponto de parada comum. No passo 2.3, o OpenOCD, o Spike ou o QEMU atendem a chamada, a picolibc liga a sua camada de *semihosting* nos programas em C e C++, e o Rust usa uma *crate* equivalente. Sem depurador, o `ebreak` gera uma exceção comum, e um programa que vai rodar sozinho é ligado sem essa camada.
+As instruções ao redor do `ebreak` não têm efeito e só o distinguem de um ponto de parada comum. No passo 1.12, o OpenOCD, o Spike ou o QEMU atendem a chamada, a picolibc liga a sua camada de *semihosting* nos programas em C e C++, e o Rust usa uma *crate* equivalente. Sem depurador, o `ebreak` gera uma exceção comum, e um programa que vai rodar sozinho é ligado sem essa camada.
 
 ## 6. Bibliotecas em três níveis
 
@@ -189,9 +187,9 @@ A convenção das chamadas de sistema não é desta especificação, e sim do si
 | Onde o plano usa | O que se confere |
 | :--- | :--- |
 | Toda fase | O `-mabi` do programa e o da biblioteca são o mesmo |
-| Fase 3 e FreeRTOS | `TLS` e o registrador de thread preservados na troca de contexto |
-| Fases 5 e 9 | Toolchain de Linux com as regras do apêndice de Linux, carga de ELF e ligação dinâmica |
-| Fase 8 | A passagem de `ILP32` e `LP64` para as ABIs com float em registrador |
+| Fase 1 e FreeRTOS | `TLS` e o registrador de thread preservados na troca de contexto |
+| Fases 3 e 7 | Toolchain de Linux com as regras do apêndice de Linux, carga de ELF e ligação dinâmica |
+| Fase 6 | A passagem de `ILP32` e `LP64` para as ABIs com float em registrador |
 | Trace e depuração | DWARF e nomes dos registradores iguais aos da ABI |
 
 ## 10. Notas

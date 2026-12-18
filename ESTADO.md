@@ -1,18 +1,24 @@
 # Estado
 
+Situação auditada nas branches `main` em 2026-12-18.
+
 | Cartão | Situação | Agente e pasta | PRs | Evidência | Trava |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1.1 | nomes aprovados em 2026-12-13; trace em revisão | `Agentes/trace-rvfi` (terminou) | Core#129, Core#130 | checks verdes, menos os formais | workstations offline (formal na fila) e merge do usuário (trava o 1.4a) |
-| 1.2 | aprovado na conferência | `Agentes/renomeacao-tools`, `conferencia-1.2` | Tools#183 (d22109f) | CI verde; 2171 testes; geração igual | aprovação e merge do usuário |
-| 1.3 | aprovado na conferência, em rascunho | `Agentes/renomeacao-common` | Common-Components#49 | 11 checks; P1.3 conferido | merge do P1.2 |
-| regeneração do P1.2 | três rascunhos abertos | `Agentes/renomeacao-regen` | Insper-RISC-V#204, Certification#37, Tests#74 | diff só em `HAS_ZMMUL` | merge do Tools#183 e imagem nova; `main` de Tests e Certification já falha por outros motivos |
-| 1.4 a 1.12 | a fazer | | | cuidados na seção 8.13 do 01-RENOMEACAO | P1.3; Core#129 e #130 para o 1.4a |
-
-O cartão 1.2 corre em paralelo com o trace porque não toca o Core.
+| 1.1 | em andamento | limpeza de nomes e docs | `Certification#48`, `Tests#82`, `Core#154`, `Memory#142`, `Insper-RISC-V#220`, `.github#12` | `Tools v2.6.1`, `Common-Components 8b033cc`, `Core 56be69f`, `Platform 616aa2c` com nomes novos, SoC dividido, `decode_hub`, tabela de extensões e periféricos | ativar `check-names` no CI; limpar `DOOM` e `Platform/sdk`; mover bancos CSR `U`/`Smpmp`/`Smrnmi` para pastas próprias |
+| 1.2 | em andamento | `ADDR_BITS` no topo e testes | | `Common-Components`, `Core` (`is_beyond_addr` e formal `14` bits), `Tools` e 15 controladores `Memory` prontos | remover limites de 32 bits em `Platform`/`Memory` caches/`Certification`/`FreeRTOS`; rodar `Tests` e ACT4 em `ADDR_BITS != 32`; trava de PMP |
+| 1.3 | em andamento | alinhamento e CI | | `FreeRTOS` passa em `sim-freertos`; `Tools`, `Core`, `Common-Components`, `Memory`, `Peripherals` verdes | alinhar submódulos (`Common-Components` -> `Memory`/`Peripherals`/`Platform` -> `Insper-RISC-V`); corrigir timeout 2h em `Tests` (`regression`), auto-cancelamento em `Certification` (ACT4) e falha de `embench` em `Insper-RISC-V`; adicionar programas C/C++/Rust + GDB sobre Spike em `Tests` |
+| 1.4 | em andamento | `M` parametrizável no `Core` | | `FPGA_DSP`, `ASIC_ITER` radix 2/4, `ASIC_TREE` Dadda, `ASIC_SYNTH` e `DIV_RADIX` 2/4 na `main` do `Core` (`56be69f`) | propagar submódulo ao topo, certificar variantes no ACT4 e registrar síntese |
+| 1.5 | em andamento | comprimidas `Zc*` no `Core` | | `Zca`, `Zcb`, `Zcmop`, `Zcmp`, `Zcmt` (`jvt`) e `Zce` na `main` do `Core` (`56be69f`) | declarar `ISA_C`, validar cruzamento de linha na `icache` em `Memory`, certificar no ACT4 e compilar `FreeRTOS` com `C` |
+| 1.6 | em andamento | bitmanip `B` no `Core` | | `B` (`Zba`, `Zbb`, `Zbs`), `Zbc`, `Zbkb`, `Zbkc` e `Zbkx` na `main` do `Core` (`56be69f`) | propagar ao topo e certificar em `Tests` e `Certification` (ACT4) |
+| 1.7 | em andamento | `U`, `Smpmp` e `Smrnmi` | `Platform#43`, `Insper-RISC-V#218` | `ISA_U`, `PRIV_PMP_ENTRIES` (0/16/64) e `ISA_SMRNMI` na `main` do `Core` (`56be69f`) | corrigir `mode` fixo em M no `trace_retire.vhd`, mesclar fiação de `Smrnmi` no SoC e certificar no ACT4 |
+| 1.8 | a fazer | certificação `RVI20U32`, `MC100-32`, `MC200-32` | | `RVI20U32` existe em `Tools` e `Common-Components` | P1.2, P1.4, P1.5, P1.6 e P1.7; incluir `MC100-32` e `MC200-32` no Tools, `check_config`, `Tests` e `Certification` |
+| 1.9 | em revisão (rascunho) | `Sdext` | `Common-Components#61`, `Core#155` | `ISA_SDEXT` declarada no `Tools` (`table.yaml`) | P1.8 e revisão/merge dos PRs de `Sdext` |
+| 1.10 a 1.24 | a fazer | depuração e trace | | `Infra` já traz GDB, `rust-gdb`, OpenOCD e `cocotb`; `Tools` emite `-g` e `gdbinit` | P1.9; adicionar `riscv-tests/debug` e segundos decodificadores `E-Trace` e `N-Trace` na `Infra` |
+| 1.V e fases 2 a 12 | a fazer | | | | F1 |
 
 | Fora do plano | Situação | Agente | PRs |
 | :--- | :--- | :--- | :--- |
-| Falhas de CI já existentes em Tests e Certification (pedido em 2026-12-13) | em andamento | `Agentes/ci-tests-cert` | |
+| Bibliotecas sob demanda (`libs-build` C/C++/Rust), `check-multilib` e `base-glibc` | mesclado na base, ajustes finais em rascunho | `libs-*` | `Tools#211`, `Infra#118`, `FreeRTOS#8` |
 
 ---
 

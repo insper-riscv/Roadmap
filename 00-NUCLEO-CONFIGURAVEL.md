@@ -42,7 +42,7 @@ Uma instrução de um tipo que a instância não tem gera instrução ilegal. A 
 
 ## 4. Ligação com o SoC
 
-A TPU é um hart. A GPU é um periférico da CPU hospedeira, que carrega o programa e os dados, dá a partida por registradores mapeados e espera o fim por leitura ou por interrupção. Os três usam os mesmos contratos de memória. A descrição de vários núcleos no `platform.yaml` está em [10-VARIOS-HARTS.md](10-VARIOS-HARTS.md).
+A TPU é um hart. A GPU é um periférico da CPU hospedeira, que carrega o programa e os dados, dá a partida por registradores mapeados e espera o fim por leitura ou por interrupção. Os três usam os mesmos contratos de memória. A descrição de vários núcleos no `platform.yaml` está em [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md).
 
 ## 5. Referência: NEORV32
 
@@ -53,9 +53,9 @@ O [NEORV32](https://github.com/stnolting/neorv32) é um SoC RISC-V de 32 bits, e
 | Um generic por extensão, com prefixo `RISCV_ISA_` | Constantes com prefixo `ISA_` |
 | `CPU_FAST_MUL_EN` usa DSP no multiplicador e `CPU_FAST_MUL_REGS` escolhe os estágios | `MUL_IMPL` e `MUL_STAGES` |
 | `DUAL_CORE_EN` gera dois núcleos SMP | Seção `cores`, com quantidade livre por tipo |
-| Extensões `U`, `Zaamo` e `Zalrsc` | Fases 3 e 4 |
+| Extensões `U`, `Zaamo` e `Zalrsc` | `U` na fase 1; `Zaamo` e `Zalrsc` na fase 2 |
 | Ponto flutuante nos registradores inteiros (`Zfinx`) | `F` e `D` com registradores próprios |
-| Depurador no chip (`OCD_EN`) e porta de trace | O trace já está em andamento; o depurador no chip é da fase 2 |
+| Depurador no chip (`OCD_EN`) e porta de trace | Depurador no chip e trace completo entram na fase 1 |
 
 O projeto não tem vetor nem RV64, e o Linux que roda nele é sem MMU. Os tipos GPU e TPU não têm equivalente ali.
 

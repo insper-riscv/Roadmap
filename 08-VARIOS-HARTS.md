@@ -1,4 +1,4 @@
-# Fase 10: vários harts na plataforma
+# Fase 8: vários harts na plataforma
 
 ## 1. O formato
 
@@ -31,7 +31,7 @@ cores:
 
 Um arquivo com a seção `core` continua valendo e significa um grupo `cpu` com `count: 1`.
 
-Os tipos `gpu` e `tpu` dependem da [trilha da GPU](TRILHA-GPU.md) e da [fase 14](14-TPU.md).
+Os tipos `gpu` e `tpu` dependem da [trilha da GPU](TRILHA-GPU.md) e da [fase 12](12-TPU.md).
 
 ## 2. O que é um hart<sup>[1](#nota-1)</sup>
 
@@ -80,7 +80,7 @@ As duas são unificadas, guardando instruções e dados juntos. A separação em
 
 Cada exigência tem verificação no pacote de configuração e no Tools, assim como o tamanho: potência de dois, linha igual à da L1 e nível de baixo maior que o de cima.
 
-A L2 compartilhada é também o ponto de coerência entre os harts. A forma de manter as L1 coerentes é definida no passo 10.3.
+A L2 compartilhada é também o ponto de coerência entre os harts. A forma de manter as L1 coerentes é definida no passo 8.3.
 
 Na DE0-CV o SoC já usa de 76 % a 94 % dos blocos de memória, então L2 e L3 são para a DE2-115 ou para ASIC.
 
@@ -94,54 +94,54 @@ Os testes *litmus* são programas pequenos em que nenhum resultado proibido pelo
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 7.1. Passo 10.0: Formato da plataforma
+### 7.1. Passo 8.0: Formato da plataforma
 
 Lê `cores` e continua aceitando `core`.
 
 - **Parâmetros:** `count`, `kind = cpu`, `gpu` ou `tpu`
-- **Depende de:** F9
+- **Depende de:** F7
 - **Repositórios:** Tools
-- **Pronto quando (P10.0):** Plataformas atuais geram arquivos idênticos
+- **Pronto quando (P8.0):** Plataformas atuais geram arquivos idênticos
 
-### 7.2. Passo 10.1: Hardware de vários harts
+### 7.2. Passo 8.1: Hardware de vários harts
 
 `mhartid`, CLINT, PLIC, árbitro e o acesso exclusivo entre harts, ainda sem cache de dados.
 
 - **Parâmetros:** `mhartid` de 0 a N-1
-- **Depende de:** P10.0
+- **Depende de:** P8.0
 - **Repositórios:** Core, Insper-RISC-V, Peripherals, Platform
-- **Pronto quando (P10.1):** Dois harts sem cache de dados. Cada teste *litmus* com mais de um hart mostra os resultados permitidos e nenhum proibido, e a mesma suíte falha num hardware de teste com a barreira retirada de propósito
+- **Pronto quando (P8.1):** Dois harts sem cache de dados. Cada teste *litmus* com mais de um hart mostra os resultados permitidos e nenhum proibido, e a mesma suíte falha num hardware de teste com a barreira retirada de propósito
 
-### 7.3. Passo 10.2: Software de vários harts
+### 7.3. Passo 8.2: Software de vários harts
 
 Boot e biblioteca. Sob Linux, o hart de boot liga os outros pela extensão `HSM` da SBI, e as interrupções entre harts e as `FENCE` remotas usam as extensões `sPI` e `RFNC`, com a máscara de harts.
 
 - **Parâmetros:** hart 0 inicializa
-- **Depende de:** P10.1
+- **Depende de:** P8.1
 - **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (P10.2):** Trabalho repartido na placa, e o Linux com mais de um hart dá boot
+- **Pronto quando (P8.2):** Trabalho repartido na placa, e o Linux com mais de um hart dá boot
 
-### 7.4. Passo 10.3: L2
+### 7.4. Passo 8.3: L2
 
 Cache unificada e coerência, com a ordem de memória e as atômicas provadas entre harts.
 
 - **Parâmetros:** `MEM_L2`, `MEM_L2_BITS`
-- **Depende de:** P10.2
+- **Depende de:** P8.2
 - **Repositórios:** Memory, Platform, Tools
-- **Pronto quando (P10.3):** Com caches, com e sem L2: cada teste *litmus* com mais de um hart mostra os resultados permitidos e nenhum proibido, e a mesma suíte falha num hardware de teste com a barreira retirada de propósito, inclusive com `load-acquire` e `store-release`
+- **Pronto quando (P8.3):** Com caches, com e sem L2: cada teste *litmus* com mais de um hart mostra os resultados permitidos e nenhum proibido, e a mesma suíte falha num hardware de teste com a barreira retirada de propósito, inclusive com `load-acquire` e `store-release`
 
-### 7.5. Passo 10.4: Threads de hardware
+### 7.5. Passo 8.4: Threads de hardware
 
 Vários harts no mesmo núcleo, repartindo as unidades de execução.
 
 - **Parâmetros:** `HARTS_PER_CORE`
-- **Depende de:** P10.2
+- **Depende de:** P8.2
 - **Repositórios:** Core, Peripherals, Platform, Tools
-- **Pronto quando (P10.4):** Testes *litmus* e de interrupção passam com duas threads por núcleo, e com uma o núcleo é o de antes
+- **Pronto quando (P8.4):** Testes *litmus* e de interrupção passam com duas threads por núcleo, e com uma o núcleo é o de antes
 
-## 8. Fechamento da fase (portão F10)
+## 8. Fechamento da fase (portão F8)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F10.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F8.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
@@ -157,7 +157,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 | O que falta | Opções | Recomendação |
 | :--- | :--- | :--- |
 | Testes de vários harts | `herd7` e `litmus7`; testes SMP do Linux | `litmus7` na placa |
-| Simulação com muitos núcleos | NVC; Verilator sobre o Verilog gerado | A que for escolhida na fase 12 |
+| Simulação com muitos núcleos | NVC; Verilator sobre o Verilog gerado | A que for escolhida na fase 10 |
 
 ## 10. Notas
 

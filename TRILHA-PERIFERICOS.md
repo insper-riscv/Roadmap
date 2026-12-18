@@ -76,7 +76,7 @@ Bibliotecas em C, C++ e Rust para os três periféricos, para programas *bare-me
 Os periféricos aparecem ao Linux pelas interfaces comuns dele, `/dev/watchdog` e SocketCAN, com o nó na árvore de dispositivos.
 
 - **Parâmetros:** nó da árvore de dispositivos gerado do `platform.yaml`
-- **Depende de:** PPER.4 e F5
+- **Depende de:** PPER.4 e F3
 - **Repositórios:** Tools, Insper-RISC-V
 - **Pronto quando (PPER.5):** As ferramentas usuais do Linux reiniciam pelo *watchdog* e trocam mensagens CAN
 

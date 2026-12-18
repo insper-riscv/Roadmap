@@ -1,8 +1,8 @@
-# Fase 12: extensão vetorial (V)
+# Fase 10: extensão vetorial (V)
 
 ## 1. O que entra
 
-A extensão `V` exige vetores de pelo menos 128 bits (`Zvl128b`) e o subconjunto `Zve64d`, que exige `D`. O ponto flutuante vem pronto da fase 8. A implementação passa primeiro pelo `Zve32x`, o subconjunto só de inteiros.
+A extensão `V` exige vetores de pelo menos 128 bits (`Zvl128b`) e o subconjunto `Zve64d`, que exige `D`. O ponto flutuante vem pronto da fase 6. A implementação passa primeiro pelo `Zve32x`, o subconjunto só de inteiros.
 
 | Parâmetro | Liga | Significado | Padrão |
 | :--- | :--- | :--- | :--- |
@@ -10,7 +10,7 @@ A extensão `V` exige vetores de pelo menos 128 bits (`Zvl128b`) e o subconjunto
 | `ISA_V` | `ISA_ZVE32X` e `ISA_D` | Vetor completo | `false` |
 | `ISA_ZVFH`, `ISA_ZVFHMIN` | `Zve32f` e `ISA_ZFHMIN` (`Zvfh`); `Zve32f` (`Zvfhmin`) | Vetor em meia precisão | `false` |
 | `ISA_ZVFBFMIN`, `ISA_ZVFBFWMA` | `Zve32f`; o `Zvfbfwma` exige também `ISA_ZFBFMIN` e `ISA_ZVFBFMIN` | Vetor em `BF16` | `false` |
-| `ISA_ZVE32F`, `ISA_ZVE64X`, `ISA_ZVE64F`, `ISA_ZVE64D` | Cada um liga o anterior; `Zve32f` exige `F` e `Zve64d` exige `D` | Subconjuntos do passo 12.4 | `false` |
+| `ISA_ZVE32F`, `ISA_ZVE64X`, `ISA_ZVE64F`, `ISA_ZVE64D` | Cada um liga o anterior; `Zve32f` exige `F` e `Zve64d` exige `D` | Subconjuntos do passo 10.4 | `false` |
 | `VLEN` | nenhum | Bits de cada registrador vetorial; o `V` exige 128 ou mais | 128 |
 
 Cada linha tem verificação no pacote de configuração e no Tools.
@@ -25,7 +25,7 @@ Cada linha tem verificação no pacote de configuração e no Tools.
 | Cálculo | Inteiros, ponto fixo, ponto flutuante, máscaras, reduções e permutações |
 | Traps | Exceção precisa, com retomada pelo `vstart` |
 
-A multiplicação e a divisão vetoriais usam os circuitos das fases 3 e 7, e o ponto flutuante vetorial usa as unidades da fase 8.
+A multiplicação e a divisão vetoriais usam os circuitos das fases 3 e 7, e o ponto flutuante vetorial usa as unidades da fase 6.
 
 ## 3. Valores
 
@@ -61,92 +61,92 @@ A multiplicação e a divisão vetoriais usam os circuitos das fases 3 e 7, e o 
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 4.1. Passo 12.0: Estado vetorial
+### 4.1. Passo 10.0: Estado vetorial
 
 Constantes, CSRs e `vset*`.
 
 - **Parâmetros:** `ISA_ZVE32X`, `VLEN`
-- **Depende de:** F11, decisão 2
+- **Depende de:** F9, decisão 2
 - **Repositórios:** Common-Components, Tools, Core
-- **Pronto quando (P12.0):** `vset*` confere com o Spike
+- **Pronto quando (P10.0):** `vset*` confere com o Spike
 
-### 4.2. Passo 12.1: Acessos contíguos
+### 4.2. Passo 10.1: Acessos contíguos
 
 Registradores vetoriais e loads e stores.
 
 - **Parâmetros:** `VLEN = 128`
-- **Depende de:** P12.0
+- **Depende de:** P10.0
 - **Repositórios:** Core
-- **Pronto quando (P12.1):** Cópia de blocos confere
+- **Pronto quando (P10.1):** Cópia de blocos confere
 
-### 4.3. Passo 12.2: Aritmética
+### 4.3. Passo 10.2: Aritmética
 
 Inteiros, máscaras, multiplicação, divisão e ponto fixo.
 
 - **Parâmetros:** `vxrm` e `vxsat`
-- **Depende de:** P12.1
+- **Depende de:** P10.1
 - **Repositórios:** Core
-- **Pronto quando (P12.2):** Testes em cada `MUL_IMPL`
+- **Pronto quando (P10.2):** Testes em cada `MUL_IMPL`
 
-### 4.4. Passo 12.3: Demais instruções
+### 4.4. Passo 10.3: Demais instruções
 
 Reduções, permutações e outros acessos.
 
 - **Parâmetros:** `ISA_ZVE32X` completo
-- **Depende de:** P12.2
+- **Depende de:** P10.2
 - **Repositórios:** Core
-- **Pronto quando (P12.3):** Todo o `Zve32x`
+- **Pronto quando (P10.3):** Todo o `Zve32x`
 
-### 4.5. Passo 12.4: 64 bits e float
+### 4.5. Passo 10.4: 64 bits e float
 
 Subconjuntos até o `Zve64d`.
 
 - **Parâmetros:** `Zve32f`, `Zve64x`, `Zve64f`, `Zve64d`
-- **Depende de:** P12.3
+- **Depende de:** P10.3
 - **Repositórios:** Core
-- **Pronto quando (P12.4):** Cada subconjunto confere
+- **Pronto quando (P10.4):** Cada subconjunto confere
 
-### 4.6. Passo 12.5: Zfbfmin
+### 4.6. Passo 10.5: Zfbfmin
 
 Conversões `BF16`.
 
 - **Parâmetros:** `ISA_ZFBFMIN`
-- **Depende de:** F11
+- **Depende de:** F9
 - **Repositórios:** Core, Tools
-- **Pronto quando (P12.5):** Conversões conferem
+- **Pronto quando (P10.5):** Conversões conferem
 
-### 4.7. Passo 12.6: V completo
+### 4.7. Passo 10.6: V completo
 
 `Zvl128b`, meia precisão, `BF16`, trace de dados vetorial e o porte do FreeRTOS, que passa a salvar o estado vetorial.
 
 - **Parâmetros:** `ISA_V`, `ISA_ZVFH`, `ZVFHMIN`, `ZVFBFMIN`, `ZVFBFWMA`
-- **Depende de:** P12.4 e P12.5
+- **Depende de:** P10.4 e P10.5
 - **Repositórios:** Tools, Certification, Core, FreeRTOS
-- **Pronto quando (P12.6):** Testes de vetor, programa com intrínsecos, o trace de dados mostra os acessos vetoriais, e duas tarefas do FreeRTOS usam vetor sem se corromper
+- **Pronto quando (P10.6):** Testes de vetor, programa com intrínsecos, o trace de dados mostra os acessos vetoriais, e duas tarefas do FreeRTOS usam vetor sem se corromper
 
-### 4.8. Passo 12.7: Síntese e placa
+### 4.8. Passo 10.7: Síntese e placa
 
 Mede o banco vetorial.
 
 - **Parâmetros:** meta de 100 MHz
-- **Depende de:** P12.6
+- **Depende de:** P10.6
 - **Repositórios:** Insper-RISC-V
-- **Pronto quando (P12.7):** ALMs, blocos, DSP e Fmax registrados
+- **Pronto quando (P10.7):** ALMs, blocos, DSP e Fmax registrados
 
-### 4.9. Passo 12.8: Intrínsecos de vetor em C e C++<sup>[2](#nota-2)</sup>
+### 4.9. Passo 10.8: Intrínsecos de vetor em C e C++<sup>[2](#nota-2)</sup>
 
 Confere que o compilador e a biblioteca das imagens atendem a especificação de intrínsecos 1.0. O cabeçalho é o `riscv_vector.h`, e a macro `__riscv_v_intrinsic` vale ao menos 1000000. Os nomes começam com `__riscv_` e carregam a largura do elemento, o agrupamento de registradores, a máscara e a política de cauda, que por padrão é agnóstica. Quais intrínsecos existem depende do `-march`; com `Zve32x`, por exemplo, não há elementos de 64 bits.
 
 - **Parâmetros:** `-march` com `Zve*` ou `V`
-- **Depende de:** P12.6
+- **Depende de:** P10.6
 - **Repositórios:** Infra, Tools, Tests
-- **Pronto quando (P12.8):** Uma amostra de cada família de intrínsecos, explícita e sobrecarregada, compila em C e C++ e dá no núcleo o mesmo resultado que no Spike
+- **Pronto quando (P10.8):** Uma amostra de cada família de intrínsecos, explícita e sobrecarregada, compila em C e C++ e dá no núcleo o mesmo resultado que no Spike
 
-O passo 12.6 começa conferindo quais testes o ACT4 oferece. A GPU em modo SIMD, que usa estas instruções, é do passo G.10 da [trilha da GPU](TRILHA-GPU.md).
+O passo 10.6 começa conferindo quais testes o ACT4 oferece. A GPU em modo SIMD, que usa estas instruções, é do passo G.10 da [trilha da GPU](TRILHA-GPU.md).
 
-## 5. Fechamento da fase (portão F12)
+## 5. Fechamento da fase (portão F10)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F12. Em Rust, `asm!` enquanto não houver intrínsecos estáveis.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F10. Em Rust, `asm!` enquanto não houver intrínsecos estáveis.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |

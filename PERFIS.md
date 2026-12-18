@@ -8,14 +8,16 @@ Um perfil é a lista do que um processador precisa ter para rodar o software com
 
 | Meta | Base | Fecha no portão | Por que ali |
 | :--- | :--- | :--- | :--- |
-| `RVI20U32` | RV32I | P1.13 | O núcleo já tem a base; é só conferir |
-| `RVI20U64` | RV64I | P7.14 | Precisa do RV64 |
-| `RVA20U64` e `RVA20S64` | RV64GC | P9.18 | Precisa de `M`, `A`, `C`, supervisor, `F` e `D` |
-| `RVA22U64` e `RVA22S64` | RV64GC e mais | P9.18 | `B`, `Zkt`, `Zfhmin` e as operações de cache |
-| `RVB23U64` e `RVB23S64` | RV64, sem vetor obrigatório | P9.18 | `Zfa`, `Zcb`, `Zcmop` e `Zawrs` |
-| `RVA23U64` e `RVA23S64` | RV64 com vetor e hipervisor | P13.5 | `V` na fase 12, criptografia vetorial na 13 |
+| `RVI20U32` (com opcionais fora de `A`, `F` e `D`) | RV32I | P1.8 | Base `I` com `M`, `C` (`Zca`), `Zifencei`, `Zicntr`, `Zihpm` e `Zicclsm` já no núcleo |
+| `MC100-32` | RV32I | P1.8 | Pré-requisito de microcontrolador do `MC200-32`, com modo máquina e PMP |
+| `MC200-32` | RV32I | P1.8 | Microcontrolador intermediário com `M`, `B`, `Zce`, `U`, `Smpmp`, `Zicntr` e `Zihpm` |
+| `RVI20U64` | RV64I | P5.14 | Precisa do RV64 |
+| `RVA20U64` e `RVA20S64` | RV64GC | P7.18 | Precisa de `M`, `A`, `C`, supervisor, `F` e `D` |
+| `RVA22U64` e `RVA22S64` | RV64GC e mais | P7.18 | `B`, `Zkt`, `Zfhmin` e as operações de cache |
+| `RVB23U64` e `RVB23S64` | RV64, sem vetor obrigatório | P7.18 | `Zfa`, `Zcb`, `Zcmop` e `Zawrs` |
+| `RVA23U64` e `RVA23S64` | RV64 com vetor e hipervisor | P11.5 | `V` na fase 10, criptografia vetorial na 11 |
 
-Os perfis `RVA` e `RVB` só existem em 64 bits. O núcleo em 32 bits tem como meta apenas o `RVI20U32`. Nenhum perfil `RVA` ou `RVB` depende do `Q`.
+Os perfis `RVA` e `RVB` só existem em 64 bits. Em 32 bits, o plano tem como metas `RVI20U32` (com os opcionais fora de `A`, `F` e `D`), `MC100-32` e `MC200-32`. Nenhum perfil `RVA` ou `RVB` depende do `Q`.
 
 ## 3. O que cada perfil obriga
 
@@ -23,7 +25,10 @@ Cada linha acrescenta ao perfil que ela cita.
 
 | Perfil | Obrigatório |
 | :--- | :--- |
-| `RVI20U32`, `RVI20U64` | A base `I`, com `fence.tso`; nenhuma extensão |
+| `RVI20U32` (alvo da fase 1) | Base `I` (com `fence.tso`) mais todos os opcionais exceto `A`, `F` e `D`: `M`, `C` (`Zca`), `Zifencei`, `Zicntr`, `Zihpm`, `Zicclsm` |
+| `MC100-32` | `I`, `C` (`Zca`), `Zicsr`, `Sm` (v1.11+), `M`, `Zicntr`, `Zifencei`, `Zicclsm`, `Zihpm`, `Smpmp` (16 entradas) |
+| `MC200-32` | `MC100-32` com `B` (`Zba`, `Zbb`, `Zbs`), `Zce` (`Zca`, `Zcb`, `Zcmp`, `Zcmt`), `U` e `Smpmp` (16 ou 64 entradas); `CLIC` fica fora enquanto não for ratificado |
+| `RVI20U64` | A base `I`, com `fence.tso`; nenhuma extensão |
 | `RVA20U64` | `M`, `A`, `F`, `D`, `C`, `Zicsr`, `Zicntr`, `Ziccif`, `Ziccrse`, `Ziccamoa`, `Za128rs`, `Zicclsm` |
 | `RVA22U64` | O `RVA20U64` com `Za64rs` e mais `Zihpm`, `Zihintpause`, `Zba`, `Zbb`, `Zbs`, `Zic64b`, `Zicbom`, `Zicbop`, `Zicboz`, `Zfhmin`, `Zkt` |
 | `RVB23U64` | O `RVA22U64` sem o `Zfhmin` obrigatório e com `Zihintntl`, `Zicond`, `Zimop`, `Zcmop`, `Zcb`, `Zfa`, `Zawrs` |
@@ -39,21 +44,21 @@ Não trazem instrução nova. São garantias sobre a memória ou sobre os CSRs.
 
 | Nome | Garantia | Fase |
 | :--- | :--- | :--- |
-| `Ziccif` | Busca de instrução atômica na memória principal | 9 |
-| `Ziccrse` | Um laço `LR`/`SC` na memória principal termina | 9 |
-| `Ziccamoa` | A memória principal aceita todas as `AMO` | 9 |
-| `Za64rs`, `Za128rs` | Tamanho máximo do bloco de reserva | 9 |
-| `Zicclsm` | Acesso desalinhado funciona | já no núcleo |
-| `Zic64b` | Blocos de cache de 64 bytes | 6 |
-| `Ssccptr` | A tabela de páginas pode ficar na memória principal | 9 |
-| `Sstvecd`, `Sstvala` | Regras de `stvec` e `stval` | 9 |
-| `Sscounterenw`, `Ssu64xl` | Regras dos contadores e do modo usuário de 64 bits | 9 |
-| `Supm`, `Ssnpm` | Mascaramento de ponteiro para os programas | 11 |
-| `Sh*` do grupo `Sha` | Garantias do hipervisor | 11 |
+| `Ziccif` | Busca de instrução atômica na memória principal | 7 |
+| `Ziccrse` | Um laço `LR`/`SC` na memória principal termina | 7 |
+| `Ziccamoa` | A memória principal aceita todas as `AMO` | 7 |
+| `Za64rs`, `Za128rs` | Tamanho máximo do bloco de reserva | 7 |
+| `Zicclsm` | Acesso desalinhado de load e store na memória principal funciona sem exceção | já no núcleo (fase 1) |
+| `Zic64b` | Blocos de cache de 64 bytes | 4 |
+| `Ssccptr` | A tabela de páginas pode ficar na memória principal | 7 |
+| `Sstvecd`, `Sstvala` | Regras de `stvec` e `stval` | 7 |
+| `Sscounterenw`, `Ssu64xl` | Regras dos contadores e do modo usuário de 64 bits | 7 |
+| `Supm`, `Ssnpm` | Mascaramento de ponteiro para os programas | 9 |
+| `Sh*` do grupo `Sha` | Garantias do hipervisor | 9 |
 
 ## 5. Como se prova
 
-A conferência nasce no passo 1.13.
+A conferência nasce no passo 1.8.
 
 1. O Tools recebe o nome do perfil e confere que a configuração liga tudo o que ele obriga. Falta um item, é erro, com o nome do que falta.
 2. A mesma regra fica na elaboração, como nas demais dependências.
@@ -68,10 +73,10 @@ A [*RISC-V Server Platform*](https://docs.riscv.org/reference/server-platform/_a
 
 | Requisito | Passo |
 | :--- | :--- |
-| Mínimos de gatilhos de depuração | 2.2 |
-| `Ssstrict`, codificação reservada gera instrução ilegal | 11.0 |
-| UART compatível com a 16550 | 4.3 |
-| SBI 3.0 com a extensão `DBTR` | 5.0 |
+| Mínimos de gatilhos de depuração | 1.11 |
+| `Ssstrict`, codificação reservada gera instrução ilegal | 9.0 |
+| UART compatível com a 16550 | 2.4 |
+| SBI 3.0 com a extensão `DBTR` | 3.0 |
 
 ## 7. Notas
 

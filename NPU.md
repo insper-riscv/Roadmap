@@ -4,7 +4,7 @@
 
 A NPU é um periférico do SoC, ligado pelo parâmetro `SOC_NPU`, que a CPU programa e deixa trabalhando. Ela não é um quarto tipo de núcleo, não é um *hart* (thread de hardware da RISC-V) e não acrescenta instrução à ISA. A RISC-V não tem especificação de NPU, então os registradores e os comandos são deste projeto. A referência de desenho é o Gemmini<sup>[1](#nota-1)</sup>.
 
-A trilha começa depois do portão F6, que entrega o barramento AXI4 e o mestre de DMA. Ela não depende do vetor nem das extensões de matriz. Nenhuma fase depende dela.
+A trilha começa depois do portão F4, que entrega o barramento AXI4 e o mestre de DMA. Ela não depende do vetor nem das extensões de matriz. Nenhuma fase depende dela.
 
 ## 2. Partes
 
@@ -77,7 +77,7 @@ O portão `PNPU.N` é o critério de pronto do passo NPU.N. Uma decisão citada 
 Fixa o mapa de registradores, o formato dos comandos, as operações e as regras de arredondamento do `int8`, e escreve em Python o modelo que diz o resultado certo de cada comando.
 
 - **Parâmetros:** `SOC_NPU`; formato de modelo da decisão 6
-- **Depende de:** F6, decisões 5 e 6
+- **Depende de:** F4, decisões 5 e 6
 - **Repositórios:** NPU, Tools
 - **Pronto quando (PNPU.0):** Contrato aprovado, e o modelo dá o mesmo resultado, bit a bit, que o interpretador de referência do formato nas redes de teste
 
@@ -86,7 +86,7 @@ Fixa o mapa de registradores, o formato dos comandos, as operações e as regras
 A grade sistólica de `int8` com acumulador de 32 bits, com os pesos parados na grade. É um módulo só, usado pela NPU, pela TPU e pelos tensores da GPU. Se a TPU já o construiu, o passo só o liga e testa aqui.
 
 - **Parâmetros:** `NPU_DIM`, `MUL_IMPL`
-- **Depende de:** PNPU.0 e P3.0
+- **Depende de:** PNPU.0 e P1.4
 - **Repositórios:** Common-Components
 - **Pronto quando (PNPU.1):** Blocos aleatórios iguais aos do modelo, e prova formal do elemento de processamento
 
@@ -101,7 +101,7 @@ Registradores mapeados, memória local, fila de comandos e interrupção.
 
 ### 7.4. Passo NPU.3: DMA e produto de matrizes
 
-Liga o mestre de DMA do passo 6.3 e a grade ao periférico, e a fila passa a executar o produto de matrizes em blocos.
+Liga o mestre de DMA do passo 4.3 e a grade ao periférico, e a fila passa a executar o produto de matrizes em blocos.
 
 - **Parâmetros:** `NPU_DIM`, `NPU_MEM_KB`
 - **Depende de:** PNPU.1 e PNPU.2
@@ -158,7 +158,7 @@ Driver do kernel, com o nó da NPU na árvore de dispositivos, a interrupção e
 Dá à NPU um `device_id` e faz o driver de Linux usar as tabelas da IOMMU.
 
 - **Parâmetros:** `SOC_NPU` com `SOC_IOMMU`
-- **Depende de:** PNPU.8 e P11.6
+- **Depende de:** PNPU.8 e P9.6
 - **Repositórios:** NPU, Platform, Tools, Insper-RISC-V
 - **Pronto quando (PNPU.9):** A NPU só alcança a memória que o driver mapeou, um acesso fora dela chega à fila de falhas, e o programa em Rust roda a rede sobre o Linux de 64 bits
 

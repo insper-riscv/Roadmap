@@ -4,7 +4,7 @@
 
 Esta fase acrescenta a depuração no chip e o trace do processador, sobre o núcleo RV32 de modo máquina. Ela vem antes das extensões novas, da proteção e do Linux, para que cada uma delas já nasça depurável.
 
-Um *hart* é uma thread de hardware da RISC-V, com PC e registradores próprios. O trace registra o caminho executado sem parar o processador, e os seus protocolos, componentes e parâmetros estão em [TRACE.md](TRACE.md).
+Um *hart* é uma thread de hardware da RISC-V, com PC e registradores próprios. O trace registra o caminho executado sem parar o processador, e os seus protocolos, componentes e parâmetros estão em [TRACE.md](../TRACE.md).
 
 ## 2. Depuração no chip<sup>[1](#nota-1)</sup>
 
@@ -71,7 +71,7 @@ A `Sdext` é obrigatória para a depuração externa. A `Sdtrig` é independente
 
 ## 4. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](../FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
 ### 4.1. Passo 2.0: Modo de depuração
 
@@ -102,7 +102,7 @@ Acesso a registradores e memória a partir do computador. O Debug Module acessa 
 
 ### 4.4. Passo 2.3: Depuração no código
 
-Depurar no código-fonte um programa em C, em C++ e em Rust, na simulação, pelo terminal e pelo VS Code, com o console e os arquivos do hospedeiro por *semihosting*. Detalhe em [TOOLCHAIN.md](TOOLCHAIN.md).
+Depurar no código-fonte um programa em C, em C++ e em Rust, na simulação, pelo terminal e pelo VS Code, com o console e os arquivos do hospedeiro por *semihosting*. Detalhe em [TOOLCHAIN.md](../TOOLCHAIN.md).
 
 - **Parâmetros:** `-g`, mapa e `-march` da plataforma
 - **Depende de:** P2.1 e P2.2
@@ -111,7 +111,7 @@ Depurar no código-fonte um programa em C, em C++ e em Rust, na simulação, pel
 
 ### 4.5. Passo 2.4: Interface de trace do hart
 
-Nos passos de trace, o *codificador* é o bloco que observa um hart e comprime o caminho executado. A `E-Trace` e a `N-Trace` são os dois protocolos de saída, o `PIB` leva o trace a pinos do chip e o `ATB` é o barramento de trace da Arm. Ver [TRACE.md](TRACE.md).
+Nos passos de trace, o *codificador* é o bloco que observa um hart e comprime o caminho executado. A `E-Trace` e a `N-Trace` são os dois protocolos de saída, o `PIB` leva o trace a pinos do chip e o `ATB` é o barramento de trace da Arm. Ver [TRACE.md](../TRACE.md).
 
 A interface `RHTI` de instruções, com os sinais opcionais que os modos usam: tipo da instrução em 4 bits, salto inferível em sequência, gatilho, contexto e tempo. Ela serve aos dois protocolos. Decide se `DBG_TRACE` continua ligando também o `RVFI`.
 
@@ -122,7 +122,7 @@ A interface `RHTI` de instruções, com os sinais opcionais que os modos usam: t
 
 ### 4.6. Passo 2.5: Codificador de instruções
 
-O algoritmo da `E-Trace` com os modos obrigatórios e a sincronização periódica. Os pacotes são os de sincronização, trap, contexto, endereço e mapa de desvios, mais o pacote de apoio no formato padrão da versão 2.1<sup>[2](#nota-2)</sup>. Uma fila absorve os casos de dois pacotes no mesmo ciclo, e o estouro é informado como trace perdido. Ver [TRACE.md](TRACE.md).
+O algoritmo da `E-Trace` com os modos obrigatórios e a sincronização periódica. Os pacotes são os de sincronização, trap, contexto, endereço e mapa de desvios, mais o pacote de apoio no formato padrão da versão 2.1<sup>[2](#nota-2)</sup>. Uma fila absorve os casos de dois pacotes no mesmo ciclo, e o estouro é informado como trace perdido. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE`, `DBG_TRACE_FORMAT = ETRACE`
 - **Depende de:** P2.4
@@ -131,7 +131,7 @@ O algoritmo da `E-Trace` com os modos obrigatórios e a sincronização periódi
 
 ### 4.7. Passo 2.6: Controle, envelope e destino em RAM
 
-Os registradores da *Trace Control Interface*, com o protocolo, a versão e o número da fonte, o envelope dos pacotes e o destino em RAM própria, com descarte e ressincronização ou parada do hart. O destino na memória do sistema entra no passo 6.3, junto dos mestres de DMA. Ver [TRACE.md](TRACE.md).
+Os registradores da *Trace Control Interface*, com o protocolo, a versão e o número da fonte, o envelope dos pacotes e o destino em RAM própria, com descarte e ressincronização ou parada do hart. O destino na memória do sistema entra no passo 6.3, junto dos mestres de DMA. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_SINK = RAM`, `DBG_TRACE_RAM_KB`
 - **Depende de:** P2.5
@@ -140,7 +140,7 @@ Os registradores da *Trace Control Interface*, com o protocolo, a versão e o n�
 
 ### 4.8. Passo 2.7: Modos opcionais, filtros e tempo
 
-Endereço completo, exceção implícita, salto inferível, retorno implícito com contador ou pilha, preditor de desvios, cache de destinos, filtros, gatilhos e carimbo de tempo. O retorno implícito usa o campo `irets` da extensão da versão 2.1<sup>[2](#nota-2)</sup>. Ver [TRACE.md](TRACE.md).
+Endereço completo, exceção implícita, salto inferível, retorno implícito com contador ou pilha, preditor de desvios, cache de destinos, filtros, gatilhos e carimbo de tempo. O retorno implícito usa o campo `irets` da extensão da versão 2.1<sup>[2](#nota-2)</sup>. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_RETURN_MODE`, `DBG_TRACE_RETURN_STACK`, `DBG_TRACE_BPRED_BITS`, `DBG_TRACE_JTC_BITS`, `DBG_TRACE_TIME_BITS`; os três tamanhos são expoentes de 0 a 7, e o retorno implícito exige tipo de instrução de 4 bits
 - **Depende de:** P2.6
@@ -149,7 +149,7 @@ Endereço completo, exceção implícita, salto inferível, retorno implícito c
 
 ### 4.9. Passo 2.8: Trace de dados
 
-A interface de dados da `RHTI` e os pacotes de loads, stores, atômicas e CSRs, nos formatos da extensão de acessos múltiplos e *compare-and-swap*<sup>[2](#nota-2)</sup>. Inclui as opções de só endereços e só dados e a separação entre pacotes de dados e de instruções. Ver [TRACE.md](TRACE.md).
+A interface de dados da `RHTI` e os pacotes de loads, stores, atômicas e CSRs, nos formatos da extensão de acessos múltiplos e *compare-and-swap*<sup>[2](#nota-2)</sup>. Inclui as opções de só endereços e só dados e a separação entre pacotes de dados e de instruções. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_DATA`, que exige `DBG_TRACE_FORMAT = ETRACE`
 - **Depende de:** P2.6
@@ -158,7 +158,7 @@ A interface de dados da `RHTI` e os pacotes de loads, stores, atômicas e CSRs, 
 
 ### 4.10. Passo 2.9: Funil, pinos e `ATB`
 
-O funil que junta fontes, o destino em pinos e a ponte `ATB`. O `PIB` tem os dois modos seriais, o paralelo de 1 a 16 bits, o relógio no centro do bit, o padrão de calibração e a sequência de ociosidade do protocolo escolhido. Ver [TRACE.md](TRACE.md).
+O funil que junta fontes, o destino em pinos e a ponte `ATB`. O `PIB` tem os dois modos seriais, o paralelo de 1 a 16 bits, o relógio no centro do bit, o padrão de calibração e a sequência de ociosidade do protocolo escolhido. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_SINK`, `DBG_TRACE_PIB_WIDTH`
 - **Depende de:** P2.6
@@ -167,7 +167,7 @@ O funil que junta fontes, o destino em pinos e a ponte `ATB`. O `PIB` tem os doi
 
 ### 4.11. Passo 2.10: Software de trace
 
-Configuração, coleta, decodificação e visualização no editor. Ver [TRACE.md](TRACE.md).
+Configuração, coleta, decodificação e visualização no editor. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `-g` e o `platform.yaml`
 - **Depende de:** P2.7, P2.8, P2.9 e P2.3
@@ -185,7 +185,7 @@ Mede com e sem depuração, com `E-Trace` e `N-Trace`, e com os pinos dos conect
 
 ### 4.13. Passo 2.12: Codificador `N-Trace`
 
-O segundo protocolo<sup>[3](#nota-3)</sup>, sobre a mesma interface e os mesmos componentes. Implementa a transmissão por bytes, os modos `BTM` (uma mensagem por desvio tomado) e `HTM` (um bit de histórico por desvio) e todas as mensagens da norma, com contador de instruções, sincronização, contexto, carimbo de tempo, repetição de desvio e aviso de perda. Ver [TRACE.md](TRACE.md).
+O segundo protocolo<sup>[3](#nota-3)</sup>, sobre a mesma interface e os mesmos componentes. Implementa a transmissão por bytes, os modos `BTM` (uma mensagem por desvio tomado) e `HTM` (um bit de histórico por desvio) e todas as mensagens da norma, com contador de instruções, sincronização, contexto, carimbo de tempo, repetição de desvio e aviso de perda. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_FORMAT = NTRACE`, `DBG_TRACE_NTRACE_MODE`; exige `DBG_TRACE_DATA` desligado, `DBG_TRACE_BPRED_BITS = 0` e `DBG_TRACE_JTC_BITS = 0`
 - **Depende de:** P2.6
@@ -194,7 +194,7 @@ O segundo protocolo<sup>[3](#nota-3)</sup>, sobre a mesma interface e os mesmos 
 
 ### 4.14. Passo 2.13: Otimizações da `N-Trace`
 
-Salto inferível em sequência, retorno implícito com contador ou com pilha de endereço parcial ou inteiro, histórico repetido, corte dos bits altos do endereço e registro de todos os saltos. Cada uma nasce desligada e tem o seu bit de controle. Ver [TRACE.md](TRACE.md).
+Salto inferível em sequência, retorno implícito com contador ou com pilha de endereço parcial ou inteiro, histórico repetido, corte dos bits altos do endereço e registro de todos os saltos. Cada uma nasce desligada e tem o seu bit de controle. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_RETURN_MODE`, `DBG_TRACE_RETURN_STACK`; a `N-Trace` limita a pilha a 32 níveis (expoente até 5)
 - **Depende de:** P2.12 e P2.7
@@ -203,7 +203,7 @@ Salto inferível em sequência, retorno implícito com contador ou com pilha de 
 
 ### 4.15. Passo 2.14: Software da `N-Trace`
 
-Configuração, coleta, decodificação e visualização no editor, pela mesma ferramenta do passo 2.10, que escolhe o protocolo pelo `platform.yaml`. Ver [TRACE.md](TRACE.md).
+Configuração, coleta, decodificação e visualização no editor, pela mesma ferramenta do passo 2.10, que escolhe o protocolo pelo `platform.yaml`. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `-g` e o `platform.yaml`
 - **Depende de:** P2.10 e P2.13
@@ -212,7 +212,7 @@ Configuração, coleta, decodificação e visualização no editor, pela mesma f
 
 ### 4.16. Passo 2.15: Conectores de trace nas placas
 
-Placa adaptadora dos cabeçalhos de expansão para o `MIPI20` na DE0-CV e na DE2-115, e do conector `HSMC` para o `Mictor-38` na DE2-115, com os pinos declarados no `platform.yaml`<sup>[4](#nota-4)</sup>. A placa adaptadora é hardware que o usuário compra ou manda fazer. Ver [TRACE.md](TRACE.md).
+Placa adaptadora dos cabeçalhos de expansão para o `MIPI20` na DE0-CV e na DE2-115, e do conector `HSMC` para o `Mictor-38` na DE2-115, com os pinos declarados no `platform.yaml`<sup>[4](#nota-4)</sup>. A placa adaptadora é hardware que o usuário compra ou manda fazer. Ver [TRACE.md](../TRACE.md).
 
 - **Parâmetros:** `DBG_TRACE_CONNECTOR`, `DBG_TRACE_PIB_WIDTH`; 8 e 16 bits exigem `MICTOR38`, `nTRST` limita a 1 bit e UART ou gatilhos nos pinos 18 e 20 limitam a 2
 - **Depende de:** P2.1, P2.9, P2.10 e P2.14
@@ -230,7 +230,7 @@ A fase só termina quando o hardware e o software passam. A seguinte é a [fase 
 | C++ | O mesmo programa | Simulação, depurado no GDB |
 | Rust | O mesmo programa | Simulação, depurado no `rust-gdb` |
 
-Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
+Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](../TOOLCHAIN.md).
 
 ## 6. Infra
 
@@ -247,4 +247,4 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../LICENSE).

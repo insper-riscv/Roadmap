@@ -1,8 +1,8 @@
-# Fase 8: ponto flutuante (F e D)
+# Fase 6: ponto flutuante (F e D)
 
 ## 1. O que entra<sup>[1](#nota-1)</sup>
 
-Esta fase faz o `F`, o `D` e as suas formas comprimidas, em RV32 e RV64. As demais extensões da tabela entram nos passos 9.16 (`Zfhmin` e `Zfh`), 9.17 (`Zfa`) e 12.5 (`Zfbfmin`), e o `Q` e a família `Zfinx` são [metas opcionais](METAS-OPCIONAIS.md).
+Esta fase faz o `F`, o `D` e as suas formas comprimidas, em RV32 e RV64. As demais extensões da tabela entram nos passos 7.16 (`Zfhmin` e `Zfh`), 9.17 (`Zfa`) e 12.5 (`Zfbfmin`), e o `Q` e a família `Zfinx` são [metas opcionais](METAS-OPCIONAIS.md).
 
 | Extensão | Constante | O que faz | Exige |
 | :--- | :--- | :--- | :--- |
@@ -31,13 +31,13 @@ Cada exigência liga o que está contido e é verificada no pacote de configura�
 | Soma com multiplicação | Instruções de três operandos, que pedem uma terceira porta de leitura e mais adiantamento |
 | Norma | IEEE 754 com os cinco modos de arredondamento e subnormais |
 
-O multiplicador das mantissas segue a mesma escolha da fase 3, com um parâmetro `FPU_IMPL` para FPGA com DSP ou para ASIC. A unidade é escrita em VHDL e conferida contra o Berkeley SoftFloat.
+O multiplicador das mantissas segue a mesma escolha da fase 1, com um parâmetro `FPU_IMPL` para FPGA com DSP ou para ASIC. A unidade é escrita em VHDL e conferida contra o Berkeley SoftFloat.
 
 A precisão quádrupla pede mantissas de 113 bits e registradores de 128. É a parte mais cara, e o mais provável é que não caiba na DE0-CV.
 
 ## 3. Comprimidas de ponto flutuante
 
-A fase 3 entrega o `C` de inteiros. Com o `F` e o `D` prontos entram o `Zcf` (só RV32, exige `F`) e o `Zcd` (exige `D`), ligados por `ISA_C` junto deles.
+A fase 1 entrega o `C` de inteiros. Com o `F` e o `D` prontos entram o `Zcf` (só RV32, exige `F`) e o `Zcd` (exige `D`), ligados por `ISA_C` junto deles.
 
 ## 4. Valores
 
@@ -72,56 +72,56 @@ A fase 3 entrega o `C` de inteiros. Com o `F` e o `D` prontos entram o `Zcf` (s�
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 5.1. Passo 8.0: F
+### 5.1. Passo 6.0: F
 
 Registradores, `fcsr` e operações de 32 bits.
 
 - **Parâmetros:** `ISA_F`, `FPU_IMPL`
-- **Depende de:** F7
+- **Depende de:** F5
 - **Repositórios:** Common-Components, Tools, Core
-- **Pronto quando (P8.0):** Testes de `F`, o GDB lê os registradores `f`, e sem `F` o núcleo é o de antes
+- **Pronto quando (P6.0):** Testes de `F`, o GDB lê os registradores `f`, e sem `F` o núcleo é o de antes
 
-### 5.2. Passo 8.1: D
+### 5.2. Passo 6.1: D
 
 Registradores e operações de 64 bits.
 
 - **Parâmetros:** `ISA_D`
-- **Depende de:** P8.0
+- **Depende de:** P6.0
 - **Repositórios:** Core
-- **Pronto quando (P8.1):** Testes de `D`
+- **Pronto quando (P6.1):** Testes de `D`
 
-### 5.3. Passo 8.2: Software
+### 5.3. Passo 6.2: Software
 
 Compilador, bibliotecas, boot e o porte do FreeRTOS, que passa a salvar os registradores de ponto flutuante.
 
 - **Parâmetros:** ABI `ilp32f`/`ilp32d`, `lp64f`/`lp64d`
-- **Depende de:** P8.1
+- **Depende de:** P6.1
 - **Repositórios:** Tools, Insper-RISC-V, FreeRTOS
-- **Pronto quando (P8.2):** Um programa com `float` e `double` roda, e duas tarefas do FreeRTOS usam ponto flutuante sem se corromper
+- **Pronto quando (P6.2):** Um programa com `float` e `double` roda, e duas tarefas do FreeRTOS usam ponto flutuante sem se corromper
 
-### 5.4. Passo 8.3: Zcf e Zcd
+### 5.4. Passo 6.3: Zcf e Zcd
 
 Comprimidas de ponto flutuante.
 
 - **Parâmetros:** `ISA_C` com `F` ou `D`
-- **Depende de:** P8.1
+- **Depende de:** P6.1
 - **Repositórios:** Core
-- **Pronto quando (P8.3):** Testes com `C` ligado
+- **Pronto quando (P6.3):** Testes com `C` ligado
 
-### 5.5. Passo 8.4: Síntese e placa
+### 5.5. Passo 6.4: Síntese e placa
 
 Mede por precisão.
 
 - **Parâmetros:** meta de 100 MHz
-- **Depende de:** P8.2 e P8.3
+- **Depende de:** P6.2 e P6.3
 - **Repositórios:** Insper-RISC-V
-- **Pronto quando (P8.4):** ALMs, blocos, DSP e Fmax registrados
+- **Pronto quando (P6.4):** ALMs, blocos, DSP e Fmax registrados
 
 Cada passo começa conferindo quais testes o ACT4 oferece para a extensão.
 
-## 6. Fechamento da fase (portão F8)
+## 6. Fechamento da fase (portão F6)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F8. O Rust não tem alvo *bare-metal* de RV32 com `D`. Em RV32 o programa usa o alvo `riscv32imafc`, e o `D` em Rust é provado em RV64 neste mesmo portão.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F6. O Rust não tem alvo *bare-metal* de RV32 com `D`. Em RV32 o programa usa o alvo `riscv32imafc`, e o `D` em Rust é provado em RV64 neste mesmo portão.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |

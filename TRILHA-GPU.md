@@ -2,7 +2,7 @@
 
 ## 1. Quando começa
 
-A GPU é uma trilha própria, que corre em paralelo com as fases. Ela começa depois do portão F6, que entrega o barramento AXI4 e o mestre de DMA, com a `M` da fase 3 pronta. Nenhuma fase depende dela.
+A GPU é uma trilha própria, que corre em paralelo com as fases. Ela começa depois do portão F4, que entrega o barramento AXI4 e o mestre de DMA, com a `M` da fase 1 pronta. Nenhuma fase depende dela.
 
 ## 2. Modelo de execução<sup>[1](#nota-1)</sup>
 
@@ -140,7 +140,7 @@ O portão `PG.N` é o critério de pronto do passo G.N. Uma decisão citada por 
 `CORE_KIND` no pacote e área de uma lane em cada placa.
 
 - **Parâmetros:** `CORE_KIND = CPU` ou `GPU`
-- **Depende de:** F6, decisão 2
+- **Depende de:** F4, decisão 2
 - **Repositórios:** Common-Components, Core, GPU
 - **Pronto quando (PG.0):** CPU igual a antes, e `NUM_LANES` de cada placa decidido
 
@@ -230,7 +230,7 @@ Resolve a visibilidade antes de calcular a cor.
 A GPU usa as instruções vetoriais, com as lanes (cada uma o hardware de execução de um elemento, com a sua ULA) como unidades do vetor, sem threads nem divergência.
 
 - **Parâmetros:** `GPU_MODEL = SIMD`, `NUM_LANES`, `VLEN`
-- **Depende de:** PG.5 e P12.7
+- **Depende de:** PG.5 e P10.7
 - **Repositórios:** GPU, Core
 - **Pronto quando (PG.10):** Os mesmos programas vetoriais dão o mesmo resultado na CPU e na GPU
 
@@ -239,7 +239,7 @@ A GPU usa as instruções vetoriais, com as lanes (cada uma o hardware de execu�
 Liga a grade de PEs compartilhada como unidade de execução da GPU.
 
 - **Parâmetros:** `GPU_TENSOR`, `TPU_DIM`
-- **Depende de:** PG.5 e P14.5
+- **Depende de:** PG.5 e P12.5
 - **Repositórios:** GPU, TPU
 - **Pronto quando (PG.11):** Produto de matrizes na GPU igual ao da TPU, com ciclos medidos
 
@@ -248,7 +248,7 @@ Liga a grade de PEs compartilhada como unidade de execução da GPU.
 CPU, TPU e GPU.
 
 - **Parâmetros:** lista `cores`
-- **Depende de:** PG.5, P10.2 e P14.5
+- **Depende de:** PG.5, P8.2 e P12.5
 - **Repositórios:** Insper-RISC-V
 - **Pronto quando (PG.12):** Gera, sintetiza e roda
 

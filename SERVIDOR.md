@@ -15,7 +15,7 @@ Cumprir a *RISC-V Server Platform* 1.0, que inclui a *Server SoC* 1.0 e a receit
 | `Zkr`, `Ssccfg`, `Ssstrict`, `Ssaia` | 13.1, 11.7, 11.0 e 11.11 |
 | 6 ou mais contadores `Zihpm` | já no núcleo, fixar o mínimo |
 | `Svadu` e `Ssctr` de 32 posições (recomendados) | 9.1 e 11.7 |
-| Harts iguais entre si | fase 10 |
+| Harts iguais entre si | fase 8 |
 
 ## 3. SoC<sup>[2](#nota-2)</sup>
 
@@ -274,14 +274,14 @@ Controladores que dividem um recurso recebem a mesma configuração.
 
 ## 8. Passos e portões
 
-O portão `PSRV.N` é o critério de pronto do passo SRV.N, e `F13` é o portão da fase 13. O passo SRV.4 usa o `Ssqosid`, do passo O.6 das [metas opcionais](METAS-OPCIONAIS.md).
+O portão `PSRV.N` é o critério de pronto do passo SRV.N, e `F11` é o portão da fase 11. O passo SRV.4 usa o `Ssqosid`, do passo O.5 das [metas opcionais](METAS-OPCIONAIS.md).
 
 ### 8.1. Passo SRV.0: Conferir o processador
 
 Um perfil de servidor no Tools que exige tudo da seção 2.
 
 - **Parâmetros:** perfil de servidor
-- **Depende de:** F13
+- **Depende de:** F11
 - **Repositórios:** Tools, Core
 - **Pronto quando (PSRV.0):** O Tools recusa a configuração que não tiver um item
 
@@ -317,7 +317,7 @@ Configuração, memória, controle de acesso, interrupções e erros, conforme a
 `RERI`, controladores `CBQRI` nas caches, no controlador de memória e na IOMMU, e contadores do SoC.
 
 - **Parâmetros:** `SOC_RERI`, `SOC_CBQRI`, `QOS_RCIDS` (16 ou mais) e `QOS_MCIDS` (32 ou mais); `SOC_CBQRI` exige `ISA_SSQOSID` e `MEM_L2`, conferido no pacote de configuração e no Tools
-- **Depende de:** PSRV.3 e PO.6
+- **Depende de:** PSRV.3 e PO.5
 - **Repositórios:** Core, Memory, Peripherals, Platform, Tools
 - **Pronto quando (PSRV.4):** Um erro injetado é registrado, um dado envenenado enviado a quem não o trata gera erro crítico, um `RCID` limitado ocupa só os seus blocos e os contadores são lidos
 
@@ -407,8 +407,8 @@ Um núcleo pequeno do projeto como microcontrolador, o transporte, o grupo base 
 
 Os objetos `_LPI` e `_CPC` com os valores da seção 5.5. É opcional, salvo os estados ociosos, que a `BRS-I` exige descritos em `_LPI`.
 
-- **Parâmetros:** nenhum novo; `_LPI` por `HSM` exige o passo 11.15, e `_CPC` por SBI exige a `CPPC`
-- **Depende de:** PSRV.10, P11.15 e, para `CPPC`, PSRV.12
+- **Parâmetros:** nenhum novo; `_LPI` por `HSM` exige o passo 9.15, e `_CPC` por SBI exige a `CPPC`
+- **Depende de:** PSRV.10, P9.15 e, para `CPPC`, PSRV.12
 - **Repositórios:** Tools, Insper-RISC-V
 - **Pronto quando (PSRV.13):** O Linux entra nos estados ociosos descritos e, com `CPPC`, muda o desempenho de um hart
 
@@ -451,7 +451,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 1. <a id="nota-1"></a>[*RISC-V Server Platform Specification* 1.0](https://docs.riscv.org/reference/server-platform/_attachments/riscv-server-platform.pdf).
 2. <a id="nota-2"></a>[*RISC-V Server SoC Specification* 1.0](https://docs.riscv.org/reference/server-soc/_attachments/riscv-server-soc.pdf), capítulo 2.
-3. <a id="nota-3"></a>[*RISC-V Boot and Runtime Services* 1.0](https://docs.riscv.org/reference/brs/_attachments/riscv-brs-spec.pdf). Receitas no capítulo 2, `SBI` no 4, `UEFI` no 5, `ACPI` no 6, `SMBIOS` no 7 e orientação no 8. A extensão `SBI` está em [05-LINUX-RV32.md](05-LINUX-RV32.md), seção 4.
+3. <a id="nota-3"></a>[*RISC-V Boot and Runtime Services* 1.0](https://docs.riscv.org/reference/brs/_attachments/riscv-brs-spec.pdf). Receitas no capítulo 2, `SBI` no 4, `UEFI` no 5, `ACPI` no 6, `SMBIOS` no 7 e orientação no 8. A extensão `SBI` está em [03-LINUX-RV32.md](03-LINUX-RV32.md), seção 4.
 4. <a id="nota-4"></a>[*RISC-V UEFI Protocol* 1.0.0](https://docs.riscv.org/reference/uefi/_attachments/RISCV_UEFI_PROTOCOL-spec.pdf), capítulo 3.
 5. <a id="nota-5"></a>[*RISC-V Functional Fixed Hardware* 1.0.1](https://docs.riscv.org/reference/acpi-ffh/_attachments/riscv-ffh.pdf), capítulos 2 e 3.
 6. <a id="nota-6"></a>[*RISC-V Platform Management Interface* 1.0](https://docs.riscv.org/reference/rpmi/_attachments/riscv-rpmi.pdf). Transporte no capítulo 2, mensagens no 3, grupos no 4 e `MPXY` no 5.

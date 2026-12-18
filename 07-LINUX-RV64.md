@@ -1,8 +1,8 @@
-# Fase 9: Sv39, Linux em RV64 e perfis
+# Fase 7: Sv39, Linux em RV64 e perfis
 
 ## 1. O que entra
 
-Esta fase leva a MMU a 64 bits, dá boot no Linux de 64 bits e completa as extensões que os perfis `RVA20`, `RVA22` e `RVB23` pedem. Os formatos, os campos do `satp` e o parâmetro `PRIV_MMU` estão em [04-PRIVILEGIO.md](04-PRIVILEGIO.md), e a interface de firmware em [05-LINUX-RV32.md](05-LINUX-RV32.md).
+Esta fase leva a MMU a 64 bits, dá boot no Linux de 64 bits e completa as extensões que os perfis `RVA20`, `RVA22` e `RVB23` pedem. Os formatos, os campos do `satp` e o parâmetro `PRIV_MMU` estão em [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md), e a interface de firmware em [03-LINUX-RV32.md](03-LINUX-RV32.md).
 
 ## 2. Extensões da tradução<sup>[1](#nota-1)</sup>
 
@@ -58,11 +58,11 @@ A ULA está no caminho crítico. Uma operação que não fechar 100 MHz passa a 
 
 ## 4. Comprimidas adicionais
 
-A `Zcb` e a `Zcmop` são exigidas pelo perfil `RVB23`. O que cada uma faz está em [03-ISA-RV32.md](03-ISA-RV32.md).
+A `Zcb` e a `Zcmop` são exigidas pelo perfil `RVB23` (já presentes em RV32 na fase 1; aqui entram as formas de 64 bits). O que cada uma faz está em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 
 ## 5. Atômicas adicionais<sup>[3](#nota-3)</sup>
 
-A tabela das extensões está em [03-ISA-RV32.md](03-ISA-RV32.md).
+A tabela das extensões está em [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md).
 
 ### 5.1. Bloco de reserva
 
@@ -80,186 +80,186 @@ A tabela das extensões está em [03-ISA-RV32.md](03-ISA-RV32.md).
 
 ## 6. Ponto flutuante adicional
 
-A `Zfhmin` é exigida pelo `RVA22` e a `Zfa` pelo `RVB23`. O que cada uma faz está em [08-FLOAT.md](08-FLOAT.md).
+A `Zfhmin` é exigida pelo `RVA22` e a `Zfa` pelo `RVB23`. O que cada uma faz está em [06-FLOAT.md](06-FLOAT.md).
 
 ## 7. Passos e portões
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 7.1. Passo 9.0: MMU de 64 bits
+### 7.1. Passo 7.0: MMU de 64 bits
 
 Três a cinco níveis.
 
 - **Parâmetros:** `PRIV_MMU = SV39`, `SV48` ou `SV57`; `ADDR_BITS` até 56
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.0):** O mesmo critério em cada valor, e com MMU um `ADDR_BITS` acima de 56 é recusado no Tools e na elaboração
+- **Pronto quando (P7.0):** O mesmo critério em cada valor, e com MMU um `ADDR_BITS` acima de 56 é recusado no Tools e na elaboração
 
-### 7.2. Passo 9.1: Extensões da tradução
+### 7.2. Passo 7.1: Extensões da tradução
 
 As da seção 2.
 
 - **Parâmetros:** `ISA_SVADE`, `SVADU`, `SVNAPOT`, `SVPBMT`, `SVINVAL`, `SVVPTC`, `SVRSW60T59B`
-- **Depende de:** P9.0
+- **Depende de:** P7.0
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.1):** Ligada passa, desligada não muda o resultado, e a `Svadu` liga os bits por uma operação atômica
+- **Pronto quando (P7.1):** Ligada passa, desligada não muda o resultado, e a `Svadu` liga os bits por uma operação atômica
 
-### 7.3. Passo 9.2: Linux RV64
+### 7.3. Passo 7.2: Linux RV64
 
 O mesmo em 64 bits.
 
 - **Parâmetros:** `PRIV_MMU = SV39`
-- **Depende de:** P9.0
+- **Depende de:** P7.0
 - **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (P9.2):** Na placa, um shell no console roda um programa em 64 bits
+- **Pronto quando (P7.2):** Na placa, um shell no console roda um programa em 64 bits
 
-### 7.4. Passo 9.3: Zba
+### 7.4. Passo 7.3: Zba em RV64
 
-Somas com deslocamento.
+Leva a 64 bits (inclusive instruções `.uw`) as somas com deslocamento já presentes em RV32 na fase 1.
 
 - **Parâmetros:** `ISA_ZBA`
-- **Depende de:** P9.2
+- **Depende de:** P7.2
 - **Repositórios:** Common-Components, Tools, Core
-- **Pronto quando (P9.3):** Testes passam, e sem a extensão o núcleo é o de antes
+- **Pronto quando (P7.3):** Testes passam em RV64, e sem a extensão o núcleo é o de antes
 
-### 7.5. Passo 9.4: Zbb
+### 7.5. Passo 7.4: Zbb em RV64
 
-Contagens, rotações, mínimo, máximo e bytes.
+Leva a 64 bits as contagens, rotações, mínimo, máximo e bytes já presentes em RV32 na fase 1.
 
 - **Parâmetros:** `ISA_ZBB`
-- **Depende de:** P9.3
+- **Depende de:** P7.3
 - **Repositórios:** Core
-- **Pronto quando (P9.4):** Testes em RV32 e RV64
+- **Pronto quando (P7.4):** Testes em RV32 e RV64
 
-### 7.6. Passo 9.5: Zbs e a letra B
+### 7.6. Passo 7.5: Zbs e a letra B em RV64
 
-Operações de um bit, e `ISA_B` ligando as três.
+Leva a 64 bits as operações de um bit, com `ISA_B` ligando as três.
 
 - **Parâmetros:** `ISA_ZBS`, `ISA_B`
-- **Depende de:** P9.4
+- **Depende de:** P7.4
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.5):** Um programa compilado com `B` roda
+- **Pronto quando (P7.5):** Um programa de 64 bits compilado com `B` roda
 
-### 7.7. Passo 9.6: Zbc
+### 7.7. Passo 7.6: Zbc em RV64
 
-Multiplicação sem carry.
+Leva a 64 bits a multiplicação sem carry já presente em RV32 na fase 1.
 
 - **Parâmetros:** `ISA_ZBC`
-- **Depende de:** P9.5
+- **Depende de:** P7.5
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.6):** Testes em RV32 e RV64
+- **Pronto quando (P7.6):** Testes em RV32 e RV64
 
-### 7.8. Passo 9.7: Zbkb, Zbkc e Zbkx
+### 7.8. Passo 7.7: Zbkb, Zbkc e Zbkx em RV64
 
-Apoio à criptografia.
+Leva a 64 bits o apoio à criptografia já presente em RV32 na fase 1.
 
 - **Parâmetros:** `ISA_ZBKB`, `ISA_ZBKC`, `ISA_ZBKX`
-- **Depende de:** P9.6
+- **Depende de:** P7.6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.7):** Testes passam
+- **Pronto quando (P7.7):** Testes passam em RV32 e RV64
 
-### 7.9. Passo 9.8: Zkt
+### 7.9. Passo 7.8: Zkt
 
 Garante latência independente do dado nas instruções que a norma lista. Vale para o núcleo inteiro, inclusive multiplicadores que terminam mais cedo.
 
 - **Parâmetros:** `ISA_ZKT`
-- **Depende de:** P9.7
+- **Depende de:** P7.7
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.8):** Contagem de ciclos igual para qualquer operando
+- **Pronto quando (P7.8):** Contagem de ciclos igual para qualquer operando
 
-### 7.10. Passo 9.9: Zcb
+### 7.10. Passo 7.9: Zcb em RV64
 
-Formas curtas adicionais.
+Leva a 64 bits as formas curtas adicionais já presentes em RV32 na fase 1.
 
 - **Parâmetros:** `ISA_ZCB`
-- **Depende de:** P9.5
+- **Depende de:** P7.5
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.9):** Testes passam
+- **Pronto quando (P7.9):** Testes passam em RV64
 
-### 7.11. Passo 9.10: Zcmop
+### 7.11. Passo 7.10: Zcmop em RV64
 
-Operações reservadas comprimidas.
+Valida em 64 bits as operações reservadas comprimidas já presentes em RV32 na fase 1.
 
 - **Parâmetros:** `ISA_ZCMOP`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.10):** Testes passam
+- **Pronto quando (P7.10):** Testes passam em RV64
 
-### 7.12. Passo 9.11: Zacas
+### 7.12. Passo 7.11: Zacas
 
 Compare-and-swap, com pares de registradores.
 
 - **Parâmetros:** `ISA_ZACAS`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.11):** Testes, inclusive os de par
+- **Pronto quando (P7.11):** Testes, inclusive os de par
 
-### 7.13. Passo 9.12: Zabha
+### 7.13. Passo 7.12: Zabha
 
 Byte e meia palavra.
 
 - **Parâmetros:** `ISA_ZABHA`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P9.12):** Cada posição na palavra
+- **Pronto quando (P7.12):** Cada posição na palavra
 
-### 7.14. Passo 9.13: Zawrs
+### 7.14. Passo 7.13: Zawrs
 
 Espera em reserva.
 
 - **Parâmetros:** `ISA_ZAWRS`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.13):** Acorda por escrita e por interrupção
+- **Pronto quando (P7.13):** Acorda por escrita e por interrupção
 
-### 7.15. Passo 9.14: Zalasr
+### 7.15. Passo 7.14: Zalasr
 
 `load-acquire` e `store-release`.
 
 - **Parâmetros:** `ISA_ZALASR`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.14):** Testes de ordenação com um hart; a ordem entre harts é provada no passo 10.3
+- **Pronto quando (P7.14):** Testes de ordenação com um hart; a ordem entre harts é provada no passo 8.3
 
-### 7.16. Passo 9.15: Zama16b e reserva
+### 7.16. Passo 7.15: Zama16b e reserva
 
 Acesso desalinhado atômico e bloco de reserva.
 
 - **Parâmetros:** `ISA_ZAMA16B`; `MEM_RESERVATION_BYTES` até 64 ou 128
-- **Depende de:** P9.11 a P9.14
+- **Depende de:** P7.11 a P5.14
 - **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P9.15):** Testes desalinhados e de reserva
+- **Pronto quando (P7.15):** Testes desalinhados e de reserva
 
-### 7.17. Passo 9.16: Zfhmin e Zfh
+### 7.17. Passo 7.16: Zfhmin e Zfh
 
 Meia precisão. O `Zfhmin` é exigido pelo `RVA22`.
 
 - **Parâmetros:** `ISA_ZFHMIN`, `ISA_ZFH`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.16):** Testes de meia precisão
+- **Pronto quando (P7.16):** Testes de meia precisão
 
-### 7.18. Passo 9.17: Zfa
+### 7.18. Passo 7.17: Zfa
 
 Instruções adicionais, exigidas pelo `RVB23`.
 
 - **Parâmetros:** `ISA_ZFA`
-- **Depende de:** F8
+- **Depende de:** F6
 - **Repositórios:** Core, Tools
-- **Pronto quando (P9.17):** Testes contra o Spike
+- **Pronto quando (P7.17):** Testes contra o Spike
 
-### 7.19. Passo 9.18: Síntese, placa e perfis
+### 7.19. Passo 7.18: Síntese, placa e perfis
 
 Mede o custo das extensões da fase e confere as metas `RVA20`, `RVA22` e `RVB23` de [PERFIS.md](PERFIS.md).
 
 - **Parâmetros:** meta de 100 MHz; nome do perfil
-- **Depende de:** P9.1, P9.2, P9.8, P9.9, P9.10, P9.15, P9.16 e P9.17
+- **Depende de:** P7.1, P7.2, P7.8, P7.9, P7.10, P7.15, P7.16 e P7.17
 - **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (P9.18):** ALMs, blocos e Fmax registrados, e cada perfil é conferido pelo Tools e roda o seu software de referência
+- **Pronto quando (P7.18):** ALMs, blocos e Fmax registrados, e cada perfil é conferido pelo Tools e roda o seu software de referência
 
-## 8. Fechamento da fase (portão F9)
+## 8. Fechamento da fase (portão F7)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F9. Aqui o programa em Rust dispensado no portão F5 é cobrado, com o alvo `riscv64gc` para Linux.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F7. Aqui o programa em Rust dispensado no portão F3 é cobrado, com o alvo `riscv64gc` para Linux.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |

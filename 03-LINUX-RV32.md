@@ -1,8 +1,8 @@
-# Fase 5: Linux em RV32
+# Fase 3: Linux em RV32
 
 ## 1. Ponto de partida
 
-As fases anteriores entregam a depuração, as extensões `M`, `C` e `A`, os modos supervisor e usuário, a MMU `Sv32`, o temporizador e o PLIC. `Zicsr` e `Zifencei` o núcleo já tem. Ponto flutuante não é pré-requisito, porque o sistema é compilado com ponto flutuante em software. O Linux de 64 bits é da fase 9.
+As fases anteriores entregam a depuração, as extensões `M`, `C` e `A`, os modos supervisor e usuário, a MMU `Sv32`, o temporizador e o PLIC. `Zicsr` e `Zifencei` o núcleo já tem. Ponto flutuante não é pré-requisito, porque o sistema é compilado com ponto flutuante em software. O Linux de 64 bits é da fase 7.
 
 ## 2. O que falta<sup>[1](#nota-1)</sup><sup>[2](#nota-2)</sup><sup>[3](#nota-3)</sup><sup>[4](#nota-4)</sup>
 
@@ -61,33 +61,33 @@ As extensões antigas, de `0x00` a `0x0F`, são opcionais e obsoletas, substitu�
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 5.1. Passo 5.0: Firmware e carregador
+### 5.1. Passo 3.0: Firmware e carregador
 
 OpenSBI, árvore de dispositivos e carga da imagem, com as extensões da seção 4 marcadas com 5.0. Antes de passar ao supervisor, o firmware configura a PMP, e um hart ligado pela `HSM` começa com `satp` zero, interrupções desligadas, o seu número em `a0` e o valor de quem o ligou em `a1`. A `DBTR` recebe os gatilhos numa memória compartilhada, instala, atualiza, liga e desliga, e nunca deixa o supervisor marcar o gatilho para o modo máquina ou de depuração externa.
 
-- **Parâmetros:** PMP do passo 4.0; SBI 3.0 ou mais nova, com a extensão `DBTR`, para o kernel usar os pontos de parada do passo 2.2. O Tools recusa a `DBTR` sem `ISA_SDTRIG`
-- **Depende de:** F4
+- **Parâmetros:** PMP da fase 1 e `Smepmp` do passo 2.1; SBI 3.0 ou mais nova, com a extensão `DBTR`, para o kernel usar os pontos de parada do passo 1.11. O Tools recusa a `DBTR` sem `ISA_SDTRIG`
+- **Depende de:** F2
 - **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (P5.0):** O firmware imprime e passa ao modo supervisor, e um teste em modo supervisor chama cada função das extensões deste passo e recebe a resposta prevista na norma, inclusive os erros
+- **Pronto quando (P3.0):** O firmware imprime e passa ao modo supervisor, e um teste em modo supervisor chama cada função das extensões deste passo e recebe a resposta prevista na norma, inclusive os erros
 
-### 5.2. Passo 5.1: Linux RV32
+### 5.2. Passo 3.1: Linux RV32
 
 Kernel e sistema mínimo com Buildroot.
 
 - **Parâmetros:** `PRIV_MMU = SV32`
-- **Depende de:** P5.0
+- **Depende de:** P3.0
 - **Repositórios:** Insper-RISC-V, Tests
-- **Pronto quando (P5.1):** Na placa, um shell no console roda um programa
+- **Pronto quando (P3.1):** Na placa, um shell no console roda um programa
 
-O passo 5.0 confere se o firmware escolhido exige proteção de memória física (PMP). O boot do Linux não cabe na simulação em GHDL, então o passo 5.1 se prova na placa, com o trace comparado ao Spike para depurar.
+O passo 3.0 confere se o firmware escolhido exige proteção de memória física (PMP). O boot do Linux não cabe na simulação em GHDL, então o passo 3.1 se prova na placa, com o trace comparado ao Spike para depurar.
 
-## 6. Fechamento da fase (portão F5)
+## 6. Fechamento da fase (portão F3)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F5. Aqui o alvo é `linux-gnu`, não o *bare-metal*. O programa em Rust é dispensado, porque o alvo `linux-gnu` estável de Rust exige `F` e `D`, e é cobrado no portão F9.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F3. Aqui o alvo é `linux-gnu`, não o *bare-metal*. O programa em Rust é dispensado, porque o alvo `linux-gnu` estável de Rust exige `F` e `D`, e é cobrado no portão F7.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Boot do Linux, interrupções de temporizador e externas e cada extensão da SBI do passo 5.0 | Placa, com o Spike como referência |
+| Hardware | Boot do Linux, interrupções de temporizador e externas e cada extensão da SBI do passo 3.0 | Placa, com o Spike como referência |
 | Firmware | Cada extensão da SBI implementada, com as respostas de erro | Testes em modo supervisor, no Spike, na simulação e na placa |
 | C | Um programa de usuário com arquivo, processo e thread, rodando no Linux | Placa, depurado no GDB |
 | C++ | O mesmo programa | Placa, depurado no GDB |

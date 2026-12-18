@@ -1,8 +1,8 @@
-# Fase 14: TPU pelas extensões de matriz da RISC-V
+# Fase 12: TPU pelas extensões de matriz da RISC-V
 
 ## 1. Ideia
 
-A TPU é a CPU com o `V` da fase 12 mais as extensões de matriz da RISC-V. As instruções são as das especificações, sem instruções próprias de tensor. O que é próprio é o hardware que as executa: uma grade sistólica de elementos de processamento (PE), em que os dados passam de vizinho em vizinho a cada ciclo.
+A TPU é a CPU com o `V` da fase 10 mais as extensões de matriz da RISC-V. As instruções são as das especificações, sem instruções próprias de tensor. O que é próprio é o hardware que as executa: uma grade sistólica de elementos de processamento (PE), em que os dados passam de vizinho em vizinho a cada ciclo.
 
 | `TPU_DIM` | Multiplicações por ciclo |
 | :--- | :--- |
@@ -20,7 +20,7 @@ A TPU é a CPU com o `V` da fase 12 mais as extensões de matriz da RISC-V. As i
 
 A ordem vai do menor estado novo para o maior. A grade de PEs é uma só e serve às três.
 
-`ISA_ZVVM` e `ISA_ZVT` ligam `ISA_ZVE32X`. Cada dependência tem verificação no pacote de configuração e no Tools. As dependências do `Ztt` são lidas da especificação no passo 14.0.
+`ISA_ZVVM` e `ISA_ZVT` ligam `ISA_ZVE32X`. Cada dependência tem verificação no pacote de configuração e no Tools. As dependências do `Ztt` são lidas da especificação no passo 12.0.
 
 ## 3. Trabalhar sobre rascunhos
 
@@ -45,65 +45,65 @@ A grade é um módulo só, em Common-Components, usado também pela [NPU](NPU.md
 
 O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
-### 6.1. Passo 14.0: Fixar versões e medir o PE
+### 6.1. Passo 12.0: Fixar versões e medir o PE
 
 Lê as três especificações e fixa a versão de cada uma.
 
 - **Parâmetros:** `CORE_KIND = TPU`, `TPU_DIM = 4`, `8` ou `16`
-- **Depende de:** F13, decisões 2 e 3
+- **Depende de:** F11, decisões 2 e 3
 - **Repositórios:** Common-Components, Core
-- **Pronto quando (P14.0):** As versões das especificações em rascunho estão fixadas
+- **Pronto quando (P12.0):** As versões das especificações em rascunho estão fixadas
 
-### 6.2. Passo 14.1: Grade de PEs
+### 6.2. Passo 12.1: Grade de PEs
 
 Sem instruções. A grade é o módulo compartilhado com a NPU e com os tensores da GPU. Se a [trilha da NPU](NPU.md) já o construiu, o passo só o liga e testa aqui. Senão, este passo o constrói.
 
 - **Parâmetros:** `TPU_DIM`
-- **Depende de:** P14.0, decisões 1 e 5
+- **Depende de:** P12.0, decisões 1 e 5
 - **Repositórios:** Common-Components, TPU
-- **Pronto quando (P14.1):** Blocos aleatórios iguais à referência; prova do PE
+- **Pronto quando (P12.1):** Blocos aleatórios iguais à referência; prova do PE
 
-### 6.3. Passo 14.2: Zvvm
+### 6.3. Passo 12.2: Zvvm
 
 Matrizes nos registradores vetoriais.
 
 - **Parâmetros:** `ISA_ZVVM`
-- **Depende de:** P14.1
+- **Depende de:** P12.1
 - **Repositórios:** TPU, Core, Tools
-- **Pronto quando (P14.2):** Testes e produto de matrizes
+- **Pronto quando (P12.2):** Testes e produto de matrizes
 
-### 6.4. Passo 14.3: Zvt
+### 6.4. Passo 12.3: Zvt
 
 Blocos de matriz próprios.
 
 - **Parâmetros:** `ISA_ZVT`
-- **Depende de:** P14.2
+- **Depende de:** P12.2
 - **Repositórios:** TPU, Core, Tools
-- **Pronto quando (P14.3):** O mesmo critério
+- **Pronto quando (P12.3):** O mesmo critério
 
-### 6.5. Passo 14.4: Ztt
+### 6.5. Passo 12.4: Ztt
 
 Unidade acoplada, sem vetor.
 
 - **Parâmetros:** `ISA_ZTT`
-- **Depende de:** P14.3
+- **Depende de:** P12.3
 - **Repositórios:** TPU, Core, Tools
-- **Pronto quando (P14.4):** O mesmo critério
+- **Pronto quando (P12.4):** O mesmo critério
 
-### 6.6. Passo 14.5: Demonstração
+### 6.6. Passo 12.5: Demonstração
 
 Biblioteca em C e classificador de dígitos.
 
 - **Parâmetros:** nenhum novo
-- **Depende de:** P14.4
+- **Depende de:** P12.4
 - **Repositórios:** TPU, Insper-RISC-V
-- **Pronto quando (P14.5):** Roda na placa mais rápido que na CPU
+- **Pronto quando (P12.5):** Roda na placa mais rápido que na CPU
 
 Os tensores dentro da GPU e o SoC com CPU, TPU e GPU juntas são dos passos G.11 e G.12.
 
-## 7. Fechamento da fase (portão F14)
+## 7. Fechamento da fase (portão F12)
 
-A fase só termina quando o hardware e o software passam. A seguinte começa depois do F14. Sem compilador, usa `.insn` e `asm!`.
+A fase só termina quando o hardware e o software passam. A seguinte começa depois do F12. Sem compilador, usa `.insn` e `asm!`.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |

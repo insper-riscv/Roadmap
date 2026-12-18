@@ -66,7 +66,7 @@ Para o PLIC, uma thread de software não existe: ele só conhece contextos de ha
 | *Gateway* | Só de nível |
 | Arbitragem | Prioridade, limiar e desempate pelo menor identificador |
 | Leiaute | Segue a especificação 1.0.0 |
-| Desvio da norma | O limiar também filtra o *claim*, e a correção é do passo 4.4 |
+| Desvio da norma | O limiar também filtra o *claim*, e a correção é do passo 2.5 |
 
 ## 7. Passos
 
@@ -77,7 +77,7 @@ Para o PLIC, uma thread de software não existe: ele só conhece contextos de ha
 | 10.1 | Contextos para N harts e afinidade |
 | 10.4 | Threads de hardware, cada uma com os seus contextos |
 
-A `AIA`, arquitetura de interrupções por mensagem da fase 11, é a alternativa mais nova, e o PLIC continua sendo o padrão.
+A `AIA`, arquitetura de interrupções por mensagem da fase 9, é a alternativa mais nova, e o PLIC continua sendo o padrão.
 
 ## 8. Notas
 

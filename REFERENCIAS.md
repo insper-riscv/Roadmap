@@ -50,7 +50,7 @@ Situação lida em 2026-12-13. Nenhuma está ratificada e nenhuma tem opcodes de
 | [IME](https://riscv.atlassian.net/wiki/spaces/IMEX/pages/598867969/IME+Ratification+Plan) (`Zvvm`) | Usa os registradores vetoriais | sim | Congelamento pedido em 2026-08-24, sem aprovação registrada |
 | [VME](https://github.com/riscv/riscv-isa-manual/pull/2997) (`Zvt*`) | Blocos de matriz próprios sobre a `V` | sim | Rascunho |
 
-O plano implementa as três, na ordem descrita em [14-TPU.md](14-TPU.md). O Gemmini serve de referência para a grade de PEs e para a [NPU](NPU.md), e as suas instruções próprias não são adotadas.
+O plano implementa as três, na ordem descrita em [12-TPU.md](12-TPU.md). O Gemmini serve de referência para a grade de PEs e para a [NPU](NPU.md), e as suas instruções próprias não são adotadas.
 
 ## 6. Manuais
 
@@ -92,23 +92,23 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 
 | Capítulo | Assunto | No plano |
 | :--- | :--- | :--- |
-| 2 e 3 | RV32I, RV32E e RV64E | já no núcleo (RV64E com a fase 7) |
-| 4 | RV64I | fase 7 |
+| 2 e 3 | RV32I, RV32E e RV64E | já no núcleo (RV64E com a fase 5) |
+| 4 | RV64I | fase 5 |
 | 5 a 7 | `Zifencei`, `Zicsr`, `Zicntr`, `Zihpm` | já no núcleo |
 | 8 e 9 | `Zihintntl`, `Zihintpause` | já no núcleo |
-| 10 | `Zimop` | já no núcleo; a `Zcmop` comprimida no passo 9.10 |
+| 10 | `Zimop` | já no núcleo; a `Zcmop` comprimida em RV32 na fase 1 e em RV64 no passo 7.10 |
 | 11 | `Zicond` | já no núcleo |
-| 12 | `M` e `Zmmul` | já no núcleo; circuitos na fase 3 e 64 bits na fase 7 |
-| 13 a 17 | `A`, `Zawrs`, `Zacas`, `Zabha`, `Zalasr` | `A` nas fases 3 e 7; as demais na fase 9 |
-| 18 a 20 | RVWMO, `Ztso`, CMO | RVWMO e CMO na fase 6; `Ztso` nas metas opcionais |
-| 21 a 27 | `F`, `D`, `Q`, `Zfh`, `BF16`, `Zfa`, `Zfinx` | `F` e `D` na fase 8; `Zfh` e `Zfa` na fase 9; `BF16` na fase 12; `Q` e `Zfinx` nas metas opcionais |
-| 28 | `C` | fases 3 e 7 |
-| 29 | `Zc*` | `Zca` na fase 3; `Zcf` e `Zcd` na fase 8; `Zcb` na fase 9; `Zcmp`, `Zcmt` e `Zce` nas metas opcionais |
-| 30 | Manipulação de bits | fase 9 |
-| 31 | `V` | fase 12 |
-| 32 | Criptografia escalar (`Zk*`, `Zkt`, `Zkr`) | `Zbk*` e `Zkt` na fase 9; o resto na fase 13 |
-| 33 | Criptografia vetorial | fase 13 |
-| 34 | Integridade de fluxo (`Zicfilp`, `Zicfiss`) | fase 11 |
+| 12 | `M` e `Zmmul` | já no núcleo; circuitos parametrizáveis na fase 1 e 64 bits na fase 5 |
+| 13 a 17 | `A`, `Zawrs`, `Zacas`, `Zabha`, `Zalasr` | `A` nas fases 2 e 5; as demais na fase 7 |
+| 18 a 20 | RVWMO, `Ztso`, CMO | RVWMO e CMO na fase 4; `Ztso` nas metas opcionais |
+| 21 a 27 | `F`, `D`, `Q`, `Zfh`, `BF16`, `Zfa`, `Zfinx` | `F` e `D` na fase 6; `Zfh` e `Zfa` na fase 7; `BF16` na fase 10; `Q` e `Zfinx` nas metas opcionais |
+| 28 | `C` | fases 1 e 5 |
+| 29 | `Zc*` | `Zca`, `Zcb`, `Zcmp`, `Zcmt` e `Zce` em RV32 na fase 1; `Zcf` e `Zcd` na fase 6; `Zcb` em RV64 na fase 7 |
+| 30 | Manipulação de bits | RV32 na fase 1; RV64 na fase 7 |
+| 31 | `V` | fase 10 |
+| 32 | Criptografia escalar (`Zk*`, `Zkt`, `Zkr`) | `Zbc` e `Zbk*` em RV32 na fase 1; RV64 e `Zkt` na fase 7; o resto na fase 11 |
+| 33 | Criptografia vetorial | fase 11 |
+| 34 | Integridade de fluxo (`Zicfilp`, `Zicfiss`) | fase 9 |
 | 35 | `Zilsd` e `Zclsd`, pares de load e store no RV32 | metas opcionais |
 | 36 e 37 | Tabela de instruções e nomes | consulta |
 
@@ -116,37 +116,37 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 
 | Capítulo | Assunto | No plano |
 | :--- | :--- | :--- |
-| 2 e 3 | CSRs, modo máquina, traps, reset | já no núcleo; 64 bits na fase 7 |
-| 3.6 e 3.7 | Atributos de memória (PMA) e proteção (PMP) | fase 4 |
-| 4 a 6 | `Smstateen`, `Smcsrind`, `Smepmp` | `Smepmp` na fase 4; os demais na fase 11 |
-| 7 e 9 | `Smcntrpmf`, `Smcdeleg` | fase 11 |
-| 8 e 10 | `Smrnmi`, `Smdbltrp` | fase 11 |
-| 11 | `Smctr` | fase 11 |
-| 12 | Supervisor, `Sv32` a `Sv57` e extensões `Sv*` | supervisor e `Sv32` na fase 4; o resto na fase 9 |
+| 2 e 3 | CSRs, modo máquina, modo usuário, traps, reset | já no núcleo; 64 bits na fase 5 |
+| 3.6 e 3.7 | Atributos de memória (PMA) e proteção (PMP) | `Smpmp` na fase 1; PMA na fase 2 |
+| 4 a 6 | `Smstateen`, `Smcsrind`, `Smepmp` | `Smepmp` na fase 2; os demais na fase 9 |
+| 7 e 9 | `Smcntrpmf`, `Smcdeleg` | fase 9 |
+| 8 e 10 | `Smrnmi`, `Smdbltrp` | `Smrnmi` na fase 1; `Smdbltrp` na fase 9 |
+| 11 | `Smctr` | fase 9 |
+| 12 | Supervisor, `Sv32` a `Sv57` e extensões `Sv*` | supervisor e `Sv32` na fase 2; o resto na fase 7 |
 | 12.13 | `Ssqosid` | metas opcionais |
-| 13 | `Sstc` | fase 4 |
+| 13 | `Sstc` | fase 2 |
 | 14 | `Sscofpmf` | já no núcleo |
-| 15 | `H` | fase 11 |
-| 16 | CFI | fase 11 |
-| 17 e 18 | `Ssdbltrp` e mascaramento de ponteiro | fase 11 |
+| 15 | `H` | fase 9 |
+| 16 | CFI | fase 9 |
+| 17 e 18 | `Ssdbltrp` e mascaramento de ponteiro | fase 9 |
 
 Os itens abaixo não fazem parte dos dois volumes e têm especificações próprias. Os endereços estão na seção 6.
 
 | Especificação | Onde está no plano |
 | :--- | :--- |
-| Depuração no chip (*RISC-V Debug*) | fase 2, passos 2.0 a 2.2 |
-| IOMMU | passo 11.6; segundo estágio no 11.14; uso de servidor no SRV.2 |
-| `E-Trace`, `N-Trace`, interface do hart, controle, envelope e conectores de trace | [TRACE.md](TRACE.md), passos 2.4 a 2.15 |
+| Depuração no chip (*RISC-V Debug*) | fase 1, passos 1.9 a 1.11 |
+| IOMMU | passo 9.6; segundo estágio no 9.14; uso de servidor no SRV.2 |
+| `E-Trace`, `N-Trace`, interface do hart, controle, envelope e conectores de trace | [TRACE.md](TRACE.md), passos 1.13 a 1.23 |
 | `RERI` | [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md), passos H.9 e H.10 |
-| `AIA` | fase 11, passos 11.11 a 11.13 |
-| PLIC | já existe no projeto, com um contexto; [PLIC.md](PLIC.md), passos 4.3, 4.4, 10.1 e 10.4 |
+| `AIA` | fase 9, passos 9.11 a 9.13 |
+| PLIC | já existe no projeto, com um contexto; [PLIC.md](PLIC.md), passos 2.4, 2.5, 8.1 e 8.4 |
 | Vídeo sobre os tipos de multiplicador, a partir de 14:56 | <https://youtu.be/vDwLVl_A_Sk?t=896> |
-| *Server Platform*, *Server SoC* e *Boot and Runtime Services* | [SERVIDOR.md](SERVIDOR.md); alguns itens entram antes, nos passos 2.2, 4.3, 5.0 e 11.0 |
-| SBI | [05-LINUX-RV32.md](05-LINUX-RV32.md), passos 5.0, 11.1, 11.2, 11.7, 11.8, 11.10 e 11.15; `CPPC` e `MPXY` no SRV.12 |
+| *Server Platform*, *Server SoC* e *Boot and Runtime Services* | [SERVIDOR.md](SERVIDOR.md); alguns itens entram antes, nos passos 1.11, 2.4, 3.0 e 9.0 |
+| SBI | [03-LINUX-RV32.md](03-LINUX-RV32.md), passos 3.0, 9.1, 9.2, 9.7, 9.8, 9.10 e 9.15; `CPPC` e `MPXY` no SRV.12 |
 | *UEFI Protocol*, `FFH`, `RPMI` | [SERVIDOR.md](SERVIDOR.md), passos SRV.6, SRV.13 e SRV.12 |
-| `CBQRI` e `RQSC` | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md), passo O.6; [SERVIDOR.md](SERVIDOR.md), passos SRV.4 e SRV.14 |
-| *Semihosting* | [TOOLCHAIN.md](TOOLCHAIN.md), passo 2.3 |
-| Perfis `RVI20`, `RVA20`, `RVA22`, `RVA23` e `RVB23` | metas em [PERFIS.md](PERFIS.md) |
+| `CBQRI` e `RQSC` | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md), passo O.5; [SERVIDOR.md](SERVIDOR.md), passos SRV.4 e SRV.14 |
+| *Semihosting* | [TOOLCHAIN.md](TOOLCHAIN.md), passo 1.12 |
+| Perfis `RVI20`, `MC100-32`, `MC200-32`, `RVA20`, `RVA22`, `RVA23` e `RVB23` | metas em [PERFIS.md](PERFIS.md) |
 
 ---
 

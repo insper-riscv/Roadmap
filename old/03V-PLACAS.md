@@ -52,4 +52,4 @@ Os passos 3.1 a 3.6 começam depois do FV.
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../LICENSE).
