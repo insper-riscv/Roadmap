@@ -192,7 +192,7 @@ A marca de dado corrompido atravessa caches e barramento. Quem a usa recebe a ex
 ## 10. Notas
 
 1. <a id="nota-1"></a>*RISC-V RERI Architecture Specification* 1.0: <https://docs.riscv.org/reference/ras-eri/_attachments/riscv-reri.pdf>. Classes e conceitos no capítulo 1, registradores nas seções 2.1 a 2.4, sobrescrita na 2.5 e códigos na 2.7.
-2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, exceção de erro de hardware no modo máquina.
+2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, exceção de erro de hardware no modo máquina. Demais especificações de referência listadas em [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

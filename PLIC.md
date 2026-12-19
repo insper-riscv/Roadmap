@@ -72,10 +72,10 @@ Para o PLIC, uma thread de software não existe: ele só conhece contextos de ha
 
 | Passo | Entrega |
 | :--- | :--- |
-| 4.3 | Contexto de supervisor |
-| 4.4 | PLIC completo num hart: todas as regras da seção 4, *gateway* de borda e até 1023 fontes |
-| 10.1 | Contextos para N harts e afinidade |
-| 10.4 | Threads de hardware, cada uma com os seus contextos |
+| 2.4 | Contexto de supervisor |
+| 2.5 | PLIC completo num hart: todas as regras da seção 4, *gateway* de borda e até 1023 fontes |
+| 8.1 | Contextos para N harts e afinidade |
+| 8.4 | Threads de hardware, cada uma com os seus contextos |
 
 A `AIA`, arquitetura de interrupções por mensagem da fase 9, é a alternativa mais nova, e o PLIC continua sendo o padrão.
 

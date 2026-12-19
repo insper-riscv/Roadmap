@@ -37,6 +37,7 @@ O verificador `riscv-tools check-names` recusa os nomes antigos no CI de todos o
 | `ISA_ZBC` | `ISA_ZBKC` |
 | `ISA_C` | `ISA_ZCA` |
 | `ISA_ZCB`, `ISA_ZCMP`, `ISA_ZCMOP` | `ISA_ZCA` |
+| `ISA_ZCLSD` | `ISA_ZILSD`, `ISA_ZCA` |
 | `ISA_ZCMT` | `ISA_ZCA`, `ISA_ZICSR` |
 | `ISA_ZCE` | `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP`, `ISA_ZCMT`, `ISA_ZICSR` |
 
@@ -112,11 +113,11 @@ Os benchmarks hoje em `Insper-RISC-V/benchmarks/embench/` (incluindo `evidence/`
 
 | Alvo | Obrigatório | Observação |
 | :--- | :--- | :--- |
-| `RVI20U32` (sem `A`, `F`, `D`) | Base `I` (com `fence.tso`) mais todos os demais opcionais: `M`, `C` (`Zca`), `Zifencei`, `Zicntr`, `Zihpm`, `Zicclsm` | `Zicclsm` garante loads e stores desalinhados na memória principal sem exceção |
-| `MC100-32` | `I`, `C` (`Zca`), `Zicsr`, `Sm` (v1.11+), `M`, `Zicntr`, `Zifencei`, `Zicclsm`, `Zihpm`, `Smpmp` (16 entradas) | Pré-requisito de microcontrolador do `MC200-32` |
+| `RVI20U32` (sem `A`, `F`, `D`) | Base `I` (com `fence.tso` e `ISA_ZTSO = true`) mais todos os demais opcionais: `M`, `C` (`Zca`), `Zifencei`, `Zicntr`, `Zihpm`, `Zicclsm` | `Zicclsm` garante loads e stores desalinhados na memória principal sem exceção; `ISA_ZTSO = true` garante ordem total de stores inclusive ao escalar para vários harts |
+| `MC100-32` | `I`, `C` (`Zca`), `Zicsr`, `Sm` (v1.11+), `M`, `Zicntr`, `Zifencei`, `Zicclsm`, `Zihpm`, `Smpmp` (16 entradas), `ISA_ZTSO = true` | Pré-requisito de microcontrolador do `MC200-32` |
 | `MC200-32` | Tudo do `MC100-32` mais `B` (`Zba`, `Zbb`, `Zbs`), `Zce` (`Zca`, `Zcb`, `Zcmp`, `Zcmt`), `U` e `Smpmp` (16 ou 64 entradas) | `CLIC` fica fora enquanto não for ratificado; o SoC usa `CLINT` e `PLIC` |
 
-Além dos três alvos, o núcleo RV32 desta fase inclui `Zbc`, `Zbkb`, `Zbkc`, `Zbkx`, `Zcmop`, `Sscofpmf`, `Zicond`, `Zimop`, `Zihintntl`, `Zihintpause`, `Smepmp`, `Smrnmi` e suporte opcional a `RV32E`.
+Além dos três alvos, o núcleo RV32 desta fase inclui `Zbc`, `Zbkb`, `Zbkc`, `Zbkx`, `Zcmop`, `Zilsd`, `Zclsd`, `Sscofpmf`, `Zicond`, `Zimop`, `Zihintntl`, `Zihintpause`, `Smepmp`, `Smrnmi`, `ISA_ZTSO` (`false` para `RVWMO`, `true` para `Ztso`) e suporte opcional a `RV32E`. Toda extensão e bloco novo desta fase deve respeitar as regras de compatibilidade ASIC de [ASIC.md](ASIC.md) (`riscv-tools asic check` verde no CI).
 
 ### 3.1. `M` parametrizável para FPGA e ASIC<sup>[4](#nota-4)</sup>
 
@@ -149,6 +150,8 @@ O contrato comum recebe a largura por generic (32 bits na CPU e 8 bits nos PEs d
 | `Zcmt` | `ISA_ZCMT` | Salto por tabela com CSR `jvt` | `ISA_ZCA` e `ISA_ZICSR`, sem `Zcd` |
 | `Zce` | `ISA_ZCE` | Grupo para microcontroladores (`Zca`, `Zcb`, `Zcmp`, `Zcmt`) | Membros |
 | `Zcmop` | `ISA_ZCMOP` | Operações reservadas comprimidas | `ISA_ZCA` |
+| `Zilsd` | `ISA_ZILSD` | Loads e stores de pares de registradores em RV32 | `RV32` |
+| `Zclsd` | `ISA_ZCLSD` | Formas comprimidas de pares de registradores em RV32 | `ISA_ZILSD` e `ISA_ZCA`, sem `Zcf` |
 
 Com `ISA_ZCA`, `IALIGN = 16`, desvios alinham a 2 bytes, a exceção de instrução desalinhada (causa 0) deixa de ocorrer, e instruções de 32 bits partidas entre palavras ou entre duas linhas da `icache` funcionam transparentemente. Depuração e trace distinguem instruções de 16 e 32 bits.
 
@@ -170,7 +173,7 @@ As extensões extras implementadas no núcleo não ganham perfil artificial. Tod
 | 2. Perfis mínimos por extensão | Teste unitário de cada extensão em isolamento (`minimal_profiles.yaml`, ACT4 com Sail) | Na base `I`, `I`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zicclsm`, `Zifencei`, `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause`, `Zca`, `Zcb`, `Zcmop`, `Zba`, `Zbb`, `Zbs`, `Zbc`, `Zbkc`, `Zbkb`, `Zbkx` e `PMP`; na base `E`, as oito pastas existentes em `tests/rv32e/` (`E`, `M`, `Zmmul`, `Zca`, `Zcb`, `Zba`, `Zbb` e `Zbs`) |
 | 3. Perfis completos `RV32I` e `RV32E` | Teste de integração com todas as extensões do núcleo ligadas ao mesmo tempo (ACT4 com Sail) | `rv32im_full`, `rv32im_full_zifencei`, `rv32em_full` e `rv32em_full_zifencei` com todas as extensões RV32 implementadas ativas juntas |
 
-Extensões já presentes no núcleo que ainda não possuem pasta na branch `act4` do `riscv-arch-test` (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo, `Sdext` e `Sdtrig`) são validadas contra o Sail (onde suportado), por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
+Extensões já presentes no núcleo que ainda não possuem pasta na branch `act4` do `riscv-arch-test` (`Zcmp`, `Zcmt`, `Zilsd`, `Zclsd`, `Ztso`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U` completo, `Sdext` e `Sdtrig`) são validadas contra o Sail (onde suportado), por testes dirigidos, comparação instrução a instrução contra o Spike, provas formais e, no caso da depuração, `riscv-tests/debug`.
 
 ## 4. Depuração no chip e trace<sup>[6](#nota-6)</sup>
 
@@ -238,14 +241,14 @@ Propaga ao topo e certifica no ACT4 todas as variantes de `MUL_IMPL`, `MUL_RADIX
 - **Repositórios:** Common-Components, Tools, Core, Platform, Insper-RISC-V, Certification
 - **Pronto quando (P1.4):** ACT4 passa em cada variante de `MUL_IMPL` e `DIV_RADIX`, e `FPGA_DSP` sintetiza igual ao padrão
 
-### 5.5. Passo 1.5: Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX e C11/C23
+### 5.5. Passo 1.5: Comprimidas (`C`, `Zce`, `Zcmop`, `Zilsd`, `Zclsd`), cache e FreeRTOS com `C` e threads POSIX e C11/C23
 
-Declara `ISA_C` ligando `ISA_ZCA`, valida busca de 2 bytes com instrução de 32 bits partida entre palavras e cruzando linhas da `icache`, certifica `Zca`, `Zcb`, `Zcmop`, `Zcmp`, `Zcmt` e `Zce` em RV32 e coloca o `FreeRTOS` compilado com `C` e suporte de threads POSIX e ISO C (`threads.h`) na suíte do CI. A camada POSIX entrega `pthread` sobre o escalonador do `FreeRTOS` (`pthread_create`, `pthread_join`, `pthread_mutex_*`, `pthread_cond_*`, `pthread_once` e TLS via `picolibc`), um *wrapper* fino de `<threads.h>` do C11/C23 (`thrd_*`, `mtx_*`, `cnd_*`, `call_once`, `tss_*`) sobre essa camada `pthread`, variante sob demanda da `libstdc++` com `--threads posix` (usando `freertos_atomics.c` por seção crítica, sem `A`) para `std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once` em C++, e um *wrapper* leve em Rust `no_std` sobre `FreeRTOS`/`pthread`.
+Declara `ISA_C` ligando `ISA_ZCA`, implementa `Zilsd` e `Zclsd` (pares de load e store em RV32, com trava contra `Zcf`), valida busca de 2 bytes com instrução de 32 bits partida entre palavras e cruzando linhas da `icache`, certifica `Zca`, `Zcb`, `Zcmop`, `Zcmp`, `Zcmt` e `Zce` em RV32 e coloca o `FreeRTOS` compilado com `C` e suporte de threads POSIX e ISO C (`threads.h`) na suíte do CI. A camada POSIX entrega `pthread` sobre o escalonador do `FreeRTOS` (`pthread_create`, `pthread_join`, `pthread_mutex_*`, `pthread_cond_*`, `pthread_once` e TLS via `picolibc`), um *wrapper* fino de `<threads.h>` do C11/C23 (`thrd_*`, `mtx_*`, `cnd_*`, `call_once`, `tss_*`) sobre essa camada `pthread`, variante sob demanda da `libstdc++` com `--threads posix` (usando `freertos_atomics.c` por seção crítica, sem `A`) para `std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once` em C++, e um *wrapper* leve em Rust `no_std` sobre `FreeRTOS`/`pthread`.
 
-- **Parâmetros:** `ISA_C`, `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMOP`, `ISA_ZCMP`, `ISA_ZCMT`, `ISA_ZCE`; `libs-build --threads posix` (sem `A`)
+- **Parâmetros:** `ISA_C`, `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMOP`, `ISA_ZCMP`, `ISA_ZCMT`, `ISA_ZCE`, `ISA_ZILSD`, `ISA_ZCLSD`; `libs-build --threads posix` (sem `A`)
 - **Depende de:** P1.3
 - **Repositórios:** Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification
-- **Pronto quando (P1.5):** `icache` trata instrução partida entre linhas, ACT4 (Sail) e testes dirigidos (Sail e Spike) passam para todo o grupo `Zce`/`Zcmop`, o `FreeRTOS` compilado com `C` passa no CI, e programas multithread leves em C (`pthread.h` e `threads.h` do C11/C23), C++ (`std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once`) e Rust (*wrapper* `no_std` sobre `FreeRTOS`/`pthread`) executam em simulação sem `A`
+- **Pronto quando (P1.5):** `icache` trata instrução partida entre linhas, ACT4 (Sail) e testes dirigidos (Sail e Spike) passam para todo o grupo `Zce`/`Zcmop` e `Zilsd`/`Zclsd` (com recusa de `Zclsd` + `Zcf`), o `FreeRTOS` compilado com `C` passa no CI, e programas multithread leves em C (`pthread.h` e `threads.h` do C11/C23), C++ (`std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once`) e Rust (*wrapper* `no_std` sobre `FreeRTOS`/`pthread`) executam em simulação sem `A`
 
 ### 5.6. Passo 1.6: Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32
 
@@ -267,9 +270,9 @@ Corrige o registro de privilégio no `RVFI` (`trace_retire.vhd`) para reportar m
 
 ### 5.8. Passo 1.8: Certificação em três camadas (`RVI20U32`, `MC100-32`, `MC200-32`, mínimos e completos `I`/`E`)
 
-Registra os três perfis da RISC-V (`RVI20U32` com opcionais exceto `A`, `F` e `D`, `MC100-32` e `MC200-32`) na tabela do Tools e na elaboração (`check_config`), recusa configurações incompletas indicando o que falta, amplia os perfis mínimos do `Certification` para cobrir toda extensão implementada que tenha pasta no ACT4 (bases `I` e `E`) e atualiza os perfis completos (`rv32im_full`, `rv32em_full` e variantes com `Zifencei`) com todas as extensões RV32 ligadas juntas.
+Registra os três perfis da RISC-V (`RVI20U32` com opcionais exceto `A`, `F` e `D`, `MC100-32` e `MC200-32`, todos exigindo `ISA_ZTSO = true`) na tabela do Tools e na elaboração (`check_config`), recusa configurações incompletas indicando o que falta, amplia os perfis mínimos do `Certification` para cobrir toda extensão implementada que tenha pasta no ACT4 (bases `I` e `E`) e atualiza os perfis completos (`rv32im_full`, `rv32em_full` e variantes com `Zifencei`) com todas as extensões RV32 ligadas juntas.
 
-- **Parâmetros:** `ISA_PROFILE` (`RVI20U32`, `MC100-32`, `MC200-32`); `minimal_profiles.yaml` completo para bases `I` e `E`
+- **Parâmetros:** `ISA_PROFILE` (`RVI20U32`, `MC100-32`, `MC200-32`), `ISA_ZTSO` (`true` nos três perfis); `minimal_profiles.yaml` completo para bases `I` e `E`
 - **Depende de:** P1.2, P1.4, P1.5, P1.6 e P1.7
 - **Repositórios:** Tools, Common-Components, Core, Tests, Certification
 - **Pronto quando (P1.8):** os três perfis da RISC-V são conferidos no Tools e na elaboração (recusando item faltante com mensagem clara), todos os perfis mínimos por extensão (teste unitário) e os perfis completos nas bases `RV32I` e `RV32E` com todas as extensões ligadas (teste de integração) passam no ACT4 contra o Sail, as extensões sem pasta no ACT4 (`Zcmp`, `Zcmt`, `Sscofpmf`, `Smepmp`, `Smrnmi`, modo `U`) passam contra o Sail (onde suportado), o Spike e no formal, e os programas em C, C++ e Rust rodam na simulação
@@ -449,12 +452,12 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 8. Notas
 
-1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 6 (`Zicsr`), 7 (`Zicntr`, `Zihpm`), 12 (`M`, `Zmmul`) e 37 (nomes); [volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), capítulos 3 (`Sm`, PMP), 6 (`Smepmp`), 8 (`Smrnmi`) e 14 (`Sscofpmf`).
+1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 6 (`Zicsr`), 7 (`Zicntr`, `Zihpm`), 12 (`M`, `Zmmul`), 19 (`Ztso`), 35 (`Zilsd`, `Zclsd`) e 37 (nomes); [volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), capítulos 3 (`Sm`, PMP), 6 (`Smepmp`), 8 (`Smrnmi`) e 14 (`Sscofpmf`); [NEORV32](https://github.com/stnolting/neorv32) (referência de organização modular em VHDL, ver [REFERENCIAS.md](REFERENCIAS.md)).
 2. <a id="nota-2"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), seção 1.4 (memória); [volume II](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), seção 3.7 (PMP, 34 bits em RV32 e 56 em RV64).
 3. <a id="nota-3"></a>[*RISC-V Profiles* 1.0](https://docs.riscv.org/reference/rva20-rvi20-rva22/_attachments/RISC-V_Profiles.pdf) (`RVI20U32` e `Zicclsm`) e modelos de microcontrolador `MC100-32` e `MC200-32` do programa de certificação RISC-V (`riscv-unified-db` e `riscv-arch-test`).
-4. <a id="nota-4"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), capítulo 12 (`M` e `Zmmul`).
-5. <a id="nota-5"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), capítulos 10 (`Zcmop`), 28 (`C`) e 29 (`Zc*`).
-6. <a id="nota-6"></a>[*RISC-V Debug Specification* 1.0](https://docs.riscv.org/reference/debug/_attachments/riscv-debug-specification.pdf), capítulos 3 a 6; [*Efficient Trace for RISC-V* 2.1](https://docs.riscv.org/reference/e-trace/_attachments/riscv-trace-spec.pdf); [*RISC-V N-Trace* 1.0](https://docs.riscv.org/reference/nexus-trace/_attachments/RISC-V-N-Trace.pdf); [*RISC-V Trace Connectors* 1.0](https://docs.riscv.org/reference/trace-connectors/_attachments/RISC-V-Trace-Connectors.pdf).
+4. <a id="nota-4"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), capítulo 12 (`M` e `Zmmul`), e vídeo sobre arquiteturas de multiplicador para FPGA e ASIC (<https://youtu.be/vDwLVl_A_Sk?t=896>).
+5. <a id="nota-5"></a>[Manual RISC-V, volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), capítulos 10 (`Zcmop`), 28 (`C`), 29 (`Zc*`) e 35 (`Zilsd`, `Zclsd`).
+6. <a id="nota-6"></a>[*RISC-V Debug Specification* 1.0](https://docs.riscv.org/reference/debug/_attachments/riscv-debug-specification.pdf), [*RISC-V Semihosting* 1.0](https://docs.riscv.org/reference/semihosting/_attachments/riscv-semihosting.pdf), [*RISC-V RHTI* 1.0](https://docs.riscv.org/reference/hti/_attachments/riscv-hart-trace-interface.pdf), [*Efficient Trace for RISC-V* 2.1](https://docs.riscv.org/reference/e-trace/_attachments/riscv-trace-spec.pdf), [*Trace Control Interface* 1.0](https://docs.riscv.org/reference/trace-control-interface/_attachments/RISC-V-Trace-Control-Interface.pdf), [*Trace Encapsulation* 1.0](https://docs.riscv.org/reference/trace-encap/_attachments/e-trace-encap.pdf), [*RISC-V N-Trace* 1.0](https://docs.riscv.org/reference/nexus-trace/_attachments/RISC-V-N-Trace.pdf), [*RISC-V Trace Connectors* 1.0](https://docs.riscv.org/reference/trace-connectors/_attachments/RISC-V-Trace-Connectors.pdf) e manuais das placas em `Capstone/Docs/Altera` e `Capstone/Docs/Arduino` ([REFERENCIAS.md](REFERENCIAS.md)).
 
 ---
 

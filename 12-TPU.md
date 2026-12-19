@@ -2,7 +2,7 @@
 
 ## 1. Ideia
 
-A TPU é a CPU com o `V` da fase 10 mais as extensões de matriz da RISC-V. As instruções são as das especificações, sem instruções próprias de tensor. O que é próprio é o hardware que as executa: uma grade sistólica de elementos de processamento (PE), em que os dados passam de vizinho em vizinho a cada ciclo.
+A TPU é a CPU com o `V` da fase 10 mais as extensões de matriz da RISC-V. As instruções são as das especificações, sem instruções próprias de tensor. O que é próprio é o hardware que as executa: uma grade sistólica de elementos de processamento (PE)<sup>[2](#nota-2)</sup>, em que os dados passam de vizinho em vizinho a cada ciclo.
 
 | `TPU_DIM` | Multiplicações por ciclo |
 | :--- | :--- |
@@ -43,7 +43,7 @@ A grade é um módulo só, em Common-Components, usado também pela [NPU](NPU.md
 
 ## 6. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification` (unitário e integrado onde houver suporte upstream), todo bloco novo deve manter o fluxo ASIC verde no CI, e o Spike e o modelo Python atuam como referência para extensões em rascunho.
 
 ### 6.1. Passo 12.0: Fixar versões e medir o PE
 
@@ -107,7 +107,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Cada instrução de `Zvvm`, `Zvt*` e `Ztt` | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
+| Hardware | Cada instrução de `Zvvm`, `Zvt*` e `Ztt` | Testes por instrução, ACT4/Sail onde coberto, modelo Python/Spike, fluxo ASIC, simulação e placa |
 | C | Produto de matrizes e o classificador de dígitos | Simulação e placa, depurado no GDB |
 | C++ | O mesmo programa | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` |
@@ -123,7 +123,8 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 9. Notas
 
-1. <a id="nota-1"></a>Planos de ratificação da RISC-V: AME em <https://riscv.atlassian.net/wiki/spaces/AMEX/pages/55083420/AME+Ratification+Plan>, IME em <https://riscv.atlassian.net/wiki/spaces/IMEX/pages/598867969/IME+Ratification+Plan> e VME em <https://github.com/riscv/riscv-isa-manual/pull/2997>.
+1. <a id="nota-1"></a>Planos de ratificação da RISC-V: AME (<https://riscv.atlassian.net/wiki/spaces/AMEX/pages/55083420/AME+Ratification+Plan>), IME (<https://riscv.atlassian.net/wiki/spaces/IMEX/pages/598867969/IME+Ratification+Plan>) e VME (<https://github.com/riscv/riscv-isa-manual/pull/2997>).
+2. <a id="nota-2"></a>Gemmini (<https://github.com/ucb-bar/gemmini>, artigo DAC 2021 <https://arxiv.org/abs/1911.09925>) e artigo da TPU do Google (ISCA 2017, <https://arxiv.org/abs/1704.04760>). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

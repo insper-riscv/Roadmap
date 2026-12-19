@@ -4,23 +4,25 @@
 
 | Fase | Assunto | Documento | Começa quando |
 | :--- | :--- | :--- | :--- |
-| 1 | Base, `RVI20U32`, `MC100-32`, `MC200-32`, depuração e trace | [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md) | Em andamento |
+| 1 | Base, `RVI20U32`, `MC100-32`, `MC200-32` (`Zilsd`/`Zclsd` e `Ztso`), depuração e trace | [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md) | Em andamento |
 | 1.V | Validação nas placas (DE0-CV e DE2-115) | [01V-PLACAS.md](01V-PLACAS.md) | F1 |
 | 2 | Atômicas (`A`) e privilégio (PMA, `S`, `Sv32`, PLIC) em RV32 | [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md) | FV |
 | 3 | Linux em RV32 | [03-LINUX-RV32.md](03-LINUX-RV32.md) | F2 |
-| 4 | Barramento e caches | [04-MEMORIA.md](04-MEMORIA.md) | F3 |
-| 5 | RV64 IMAC | [05-RV64.md](05-RV64.md) | F4 |
-| 6 | `F` e `D` | [06-FLOAT.md](06-FLOAT.md) | F5 |
-| 7 | `Sv39`, Linux em RV64 e perfis | [07-LINUX-RV64.md](07-LINUX-RV64.md) | F6 |
-| 8 | Vários harts | [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md) | F7 |
-| 9 | CFI, hipervisor e `AIA` | [09-SEGURANCA-E-VIRTUALIZACAO.md](09-SEGURANCA-E-VIRTUALIZACAO.md) | F8 |
+| 4 | Barramento, caches, `RVWMO` e `Ztso` | [04-MEMORIA.md](04-MEMORIA.md) | F3 |
+| ASIC | Fluxo ASIC, macros, layout e netlist (S.0 e S.1 após F1; S.2 a S.5 após F4) | [ASIC.md](ASIC.md) | F1 e F4 |
+| 5 | RV64 IMAC | [05-RV64.md](05-RV64.md) | FS |
+| 6 | `F`, `D`, `Q` e `Zfinx` | [06-FLOAT.md](06-FLOAT.md) | F5 |
+| 7 | `Sv39`, Linux em RV64 e todos os perfis `RVA20`, `RVA22` e `RVB23` | [07-LINUX-RV64.md](07-LINUX-RV64.md) | F6 |
+| 8 | Vários harts, L2, L3, coerência, `RVWMO` e `Ztso` | [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md) | F7 |
+| 9 | CFI, `Ssqosid`, hipervisor, SBI completa e `AIA` | [09-SEGURANCA-E-VIRTUALIZACAO.md](09-SEGURANCA-E-VIRTUALIZACAO.md) | F8 |
 | 10 | Vetores (`V`) | [10-VETORIAL.md](10-VETORIAL.md) | F9 |
 | 11 | Criptografia | [11-CRIPTO.md](11-CRIPTO.md) | F10 |
 | 12 | TPU | [12-TPU.md](12-TPU.md) | F11 |
+| Servidor | Plataforma de servidor (`SRV.0` a `SRV.14`) | [SERVIDOR.md](SERVIDOR.md) | F11 |
 
-Cada fase fecha no portão `F` do seu número, e a 1.V no portão `FV`, descrito no fim do documento, que exige o hardware e os programas em C, C++ e Rust, com as dispensas da seção 4. Cada passo N.M tem o portão `PN.M`, o seu critério de pronto. As fases são sequenciais. Dentro de uma fase, um passo só começa com os portões de que depende aprovados, e passos sem dependência entre si correm em paralelo.
+Cada fase fecha no portão `F` do seu número, a 1.V no portão `FV`, a etapa ASIC no portão `FS` e a plataforma de servidor no portão `FSRV`, descritos no fim de cada documento, que exigem o hardware e os programas em C, C++ e Rust, com as dispensas da seção 4. Cada passo N.M tem o portão `PN.M`, o seu critério de pronto. As fases e etapas principais são sequenciais. Dentro de cada documento, um passo só começa com os portões de que depende aprovados, e passos sem dependência entre si correm em paralelo.
 
-## 2. Trilhas paralelas e metas opcionais
+## 2. Trilhas paralelas
 
 | Trilha | Passos | Documento | Começa depois de |
 | :--- | :--- | :--- | :--- |
@@ -28,11 +30,10 @@ Cada fase fecha no portão `F` do seu número, e a 1.V no portão `FV`, descrito
 | NPU | `NPU.N` | [NPU.md](NPU.md) | F4 |
 | Periféricos | `PER.N` | [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md) | F1 |
 | Tolerância a falhas | `H.N` | [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md) | F1 |
-| ASIC | `S.N` | [ASIC.md](ASIC.md) | F1 |
 
-Uma trilha corre ao lado das fases e nenhuma fase depende dela. O portão do passo leva o mesmo identificador, como `PG.1` ou `PH.4`. A GPU, a NPU e o ASIC fecham nos portões `FG`, `FNPU` e `FS`.
+Uma trilha corre ao lado das fases e nenhuma fase depende dela. O portão do passo leva o mesmo identificador, como `PG.1` ou `PH.4`. A GPU, a NPU e os periféricos fecham nos portões `FG`, `FNPU` e `FPER`.
 
-As [metas opcionais](METAS-OPCIONAIS.md), passos `O.N`, e a [plataforma de servidor](SERVIDOR.md), passos `SRV.N`, não entram em portão nenhum e não bloqueiam nada. A renderização `TBDR`, do passo G.9, também é opcional.
+Não há metas opcionais fora do plano. O fluxo [ASIC](ASIC.md), a [plataforma de servidor](SERVIDOR.md) e todas as extensões previstas no roteiro (inclusive `Q`, `Zfinx`, `Ztso`, `Zilsd`, `Zclsd`, L3, `Ssqosid`, todas as extensões SBI e `TBDR`) são obrigatórias e têm portões definidos.
 
 ## 3. Regras de todo portão
 
@@ -40,6 +41,8 @@ As [metas opcionais](METAS-OPCIONAIS.md), passos `O.N`, e a [plataforma de servi
 - O que a fase não pretende mudar tem o mesmo resultado de antes: testes, provas e síntese.
 - A pasta `docs/` de cada repositório tocado descreve a mudança, em `docs/pt-br` e `docs/en`. Sem isso o portão não fecha, mesmo que o código passe.
 - A evidência (execução do CI, relatório de síntese ou registro da placa) fica anotada no PR.
+- Cada extensão nova (`ISA_*`, `Z*` ou `S*`) em qualquer fase é certificada no `Certification` pelo ACT4 contra o Sail em modo unitário (perfil mínimo da extensão) e em modo integrado (perfil completo com todas as extensões da fase ligadas), além das provas contra o Spike ou formais quando o ACT4 não tem suíte para o bloco.
+- Toda extensão e todo bloco novo de qualquer fase é compatível com ASIC (`riscv-tools asic check` verde no CI, sem primitivas de fabricante fora de `altera/`, reset em registradores de controle e variante parametrizável onde a FPGA usa DSP), conforme [ASIC.md](ASIC.md).
 - Cada extensão nova é alcançada por C, C++ e Rust e depurável, na simulação na fase 1 e na placa da fase 1.V em diante, conforme [TOOLCHAIN.md](TOOLCHAIN.md).
 - A largura do endereço é a que a plataforma escolhe. Nenhum módulo de RTL nem de software supõe 32 bits, e todos usam `addr_st` ou `ADDR_BITS` (passo 1.2).
 - O portão F1 se prova em simulação, sem placa. A síntese continua nele, e a placa é cobrada no FV.
@@ -69,10 +72,10 @@ O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS) foi feito para `
 
 | Passo | O que muda no porte |
 | :--- | :--- |
-| 1.5 | Compilação com `C`, camada POSIX (`pthread`, `libstdc++ --threads posix` e *wrapper* Rust `no_std`) e *wrapper* C11/C23 (`threads.h`) sobre `pthread`, sem `A` (usando `freertos_atomics.c`) |
+| 1.5 | Compilação com `C` (mais `Zilsd` e `Zclsd`), camada POSIX (`pthread`, `libstdc++ --threads posix` e *wrapper* Rust `no_std`) e *wrapper* C11/C23 (`threads.h`) sobre `pthread`, sem `A` (usando `freertos_atomics.c`) |
 | 2.0 | Revisão da camada POSIX (e `threads.h` sobre ela) e das bibliotecas multithread para atômicas nativas `A` (`LR`/`SC`/`AMO`), substituindo `freertos_atomics.c` |
 | 5.6 | Registradores e endereços de 64 bits |
-| 6.2 | Registradores de ponto flutuante na troca de contexto |
+| 6.4 | Registradores de ponto flutuante na troca de contexto |
 | 8.2 | Modo SMP (`configNUMBER_OF_CORES > 1`, com `A`) para escalonar tarefas e threads POSIX em vários harts |
 | 10.6 | Estado vetorial na troca de contexto |
 

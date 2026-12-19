@@ -57,9 +57,9 @@ A `A` existe desde o passo 2.0, no barramento nativo. O AXI4 não tem operaçõe
 
 O AXI4 também não mantém coerência entre caches. Isso fica com a fase 8.
 
-## 4. Ordem dos acessos (RVWMO)<sup>[3](#nota-3)</sup>
+## 4. Ordem dos acessos (RVWMO e `Ztso`)<sup>[3](#nota-3)</sup>
 
-O RVWMO (*RISC-V Weak Memory Ordering*) é o modelo de consistência de memória da ISA. Ele diz em que ordem um hart pode **ver** os loads e stores de outro. É um modelo fraco: o hardware pode reordenar acessos a endereços diferentes, desde que respeite as regras abaixo. A AXI4 e a MMU não definem isso.
+O RVWMO (*RISC-V Weak Memory Ordering*) é o modelo base de consistência de memória quando `ISA_ZTSO` está desligada (`false`). Ele diz em que ordem um hart pode **ver** os loads e stores de outro: o hardware pode reordenar acessos a endereços diferentes, desde que respeite as regras abaixo. A AXI4 e a MMU não definem isso.
 
 | O que ordena | Efeito |
 | :--- | :--- |
@@ -73,9 +73,9 @@ O RVWMO (*RISC-V Weak Memory Ordering*) é o modelo de consistência de memória
 
 ### 4.1. O que o núcleo faz hoje
 
-O núcleo aceita o `fence` como instrução legal e não executa nada com ele. Com um hart, em ordem e uma transação por vez, isso basta, porque os acessos já saem na ordem do programa.
+O núcleo aceita o `fence` e o `fence.tso` como instruções legais e não executa nada com eles. Com um hart, em ordem e uma transação por vez, isso basta, porque os acessos já saem na ordem do programa (satisfazendo inclusive o `Ztso` em um hart).
 
-### 4.2. Quando o `fence` passa a ter trabalho
+### 4.2. Quando o `fence` passa a ter trabalho e modo `Ztso` (`ISA_ZTSO`)
 
 | Mudança no plano | Por que reordena | O `fence` precisa |
 | :--- | :--- | :--- |
@@ -84,9 +84,13 @@ O núcleo aceita o `fence` como instrução legal e não executa nada com ele. C
 | Periféricos com efeito colateral | A ordem importa para o dispositivo | Respeitar os bits de entrada e saída |
 | Vários harts (fase 8) | Cada um observa os outros | Junto com a coerência das caches |
 
-Com vários harts, o critério são os testes *litmus* do RISC-V: programas pequenos em que nenhum resultado proibido pelo modelo pode aparecer.
+A extensão **`Ztso`** (`ISA_ZTSO`) é obrigatória no roteiro e não é opcional: quando `ISA_ZTSO = false` o núcleo opera em **RVWMO**, e quando `ISA_ZTSO = true` o hardware garante a ordem total de stores (todo load vale como `acquire`, todo store vale como `release` e toda `AMO` vale como `acquire` e `release`, restando apenas a reordenação de um load que passa à frente de um store anterior para outro endereço). Nos três perfis da [fase 1](01-FASE1-MC200-DEPURACAO.md) (`RVI20U32`, `MC100-32` e `MC200-32`), `ISA_ZTSO` deve ficar ligada (`true`), garantindo compatibilidade tanto em um hart quanto ao evoluir para múltiplos harts.
 
-A extensão `Ztso`, um modelo mais forte, é uma [meta opcional](METAS-OPCIONAIS.md).
+| Constante | Valor `false` | Valor `true` |
+| :--- | :--- | :--- |
+| `ISA_ZTSO` | Modelo `RVWMO` | Modelo `Ztso` (obrigatório nos 3 perfis da fase 1) |
+
+Um programa escrito para `RVWMO` roda igual num hart com `Ztso`; o contrário não vale, por isso o compilador marca o binário `Ztso`. Com vários harts (fase 8), o critério são os testes *litmus* do RISC-V nos dois modos (`RVWMO` e `Ztso`).
 
 ## 5. Operações de gerência de cache (CMO)<sup>[4](#nota-4)</sup>
 
@@ -122,9 +126,9 @@ O perfil RVA23 exige blocos de 64 bytes (`Zic64b`), então a linha da L1 passa a
 
 Uma linha maior aumenta a penalidade de cada falta e aproveita melhor acessos em sequência. O passo mede as três larguras antes de fixar o padrão.
 
-### 5.2. Espaço para a L2
+### 5.2. Espaço para L2 e L3
 
-A fase não cria L2, que é da fase 8, nem L3, que é uma [meta opcional](METAS-OPCIONAIS.md). Ela deixa o caminho pronto para uma cache entrar entre a L1 e o interconector sem mudar o núcleo.
+A fase não cria L2 nem L3, que entram como entregas obrigatórias na [fase 8](08-VARIOS-HARTS.md) (com L3 validada em simulação quando não couber nos blocos de memória da FPGA, além do fluxo ASIC). Esta fase deixa o caminho pronto para novas caches entrarem entre a L1 e o interconector sem mudar o núcleo.
 
 | Preparação | Motivo |
 | :--- | :--- |
@@ -176,7 +180,7 @@ Os parâmetros da linha da L1 e das operações de cache estão nas seções 5 e
 
 ## 9. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification` (em teste unitário por extensão nova e integrado com todas ligadas), e o Spike atua na regressão rápida de programas e na comparação de trace. Toda extensão nova também deve passar em `riscv-tools asic check`.
 
 ### 9.1. Passo 4.0: Contrato do barramento
 
@@ -216,21 +220,21 @@ Um mestre do barramento que copia blocos sem o núcleo, programado por registrad
 
 ### 9.5. Passo 4.4: CMO
 
-Operações de bloco de cache.
+Operações de bloco de cache, certificadas em perfil mínimo (unitário) e integrado no `Certification` (ACT4 sobre Sail).
 
 - **Parâmetros:** `ISA_ZICBOM`, `ISA_ZICBOZ`, `ISA_ZICBOP`
 - **Depende de:** P4.2 e P4.3
-- **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P4.4):** Um teste com DMA vê a memória certa, e sem as operações de cache o mesmo teste falha
+- **Repositórios:** Core, Memory, Tools, Certification
+- **Pronto quando (P4.4):** um teste com DMA vê a memória certa, sem as operações de cache o mesmo teste falha, e `Zicbom`, `Zicboz` e `Zicbop` passam no ACT4 (Sail) em perfil mínimo e integrado
 
-### 9.6. Passo 4.5: Ordem de memória
+### 9.6. Passo 4.5: Ordem de memória (`RVWMO` e `Ztso`)
 
-RVWMO com `fence`.
+Implementa `RVWMO` (com `ISA_ZTSO = false`) e `Ztso` (com `ISA_ZTSO = true`, exigido nos três perfis da fase 1) sobre o barramento AXI4, garantindo que com `ISA_ZTSO = true` stores saiam em ordem, loads terminem em ordem do programa e barreiras funcionem nos dois modos.
 
-- **Parâmetros:** nenhum novo
+- **Parâmetros:** `ISA_ZTSO` (`false` para `RVWMO`, `true` para `Ztso`)
 - **Depende de:** P4.1
-- **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P4.5):** O `fence` espera as transações pendentes. Com um hart o teste não prova a ordem entre harts, que é provada no passo 8.3
+- **Repositórios:** Core, Memory, Tools, Certification
+- **Pronto quando (P4.5):** o `fence` e o `fence.tso` esperam as transações pendentes, `ISA_ZTSO` alterna corretamente entre `RVWMO` e `Ztso` sem regressão nos perfis da fase 1, e os testes de ordenação de um hart passam (a ordem entre harts nos dois modos é provada no passo 8.3)
 
 ### 9.7. Passo 4.6: Larguras de dados e de endereço
 
@@ -241,7 +245,7 @@ Implementa as larguras do contrato nas pontes, nas caches, no árbitro e nos per
 - **Repositórios:** Common-Components, Core, Memory, Peripherals, Platform, Tools, Tests, Certification
 - **Pronto quando (P4.6):** Simulação, ACT4 e provas formais passam em 16, 32 e 64 bits de dados e em mais de uma largura de endereço, uma largura proposta acima de 64 passa na simulação, e com 32 o resultado é o anterior
 
-### 9.8. Passo 4.7: Síntese e placa
+### 9.8. Passo 4.7: Síntese e placa<sup>[5](#nota-5)</sup>
 
 Mede o barramento e as caches.
 
@@ -256,7 +260,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | `fence`, `fence.tso`, `cbo.*` e `prefetch.*`, com caches ligadas, e o DMA | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
+| Hardware | `fence`, `fence.tso`, `Ztso` (`ISA_ZTSO`), `cbo.*` e `prefetch.*`, com caches ligadas, e o DMA | Testes por instrução, ACT4 (Sail, unitário e integrado por extensão), comparação com o Spike, `asic check`, simulação e placa |
 | C | Cópia com DMA usando as operações de cache e barreiras | Simulação e placa, depurado no GDB |
 | C++ | O mesmo programa | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` |
@@ -276,6 +280,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seção 3.6 (atributos físicos de memória, inclusive atomicidade, coerência e cache).
 3. <a id="nota-3"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 18 (RVWMO) e 19 (`Ztso`). Para estudar, o apêndice A (explicação das regras e testes *litmus*) e o apêndice B (modelos formais em Alloy e Herd, e um operacional).
 4. <a id="nota-4"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 20 (`CMO`).
+5. <a id="nota-5"></a>ISSI, *IS42S16320F SDRAM Datasheet*, com cópia em `Capstone/Docs/Issi/IS42S16320F.pdf`, e manuais das placas DE0-CV e DE2-115 em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

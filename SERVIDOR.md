@@ -1,20 +1,18 @@
-# Meta opcional: plataforma de servidor
+# Plataforma de servidor
 
 ## 1. Meta<sup>[1](#nota-1)</sup>
 
-É uma meta opcional, fora dos portões das fases.
-
-Cumprir a *RISC-V Server Platform* 1.0, que inclui a *Server SoC* 1.0 e a receita `BRS-I` de boot. Ela pede PCIe, TPM e raiz de confiança, que as placas do projeto não têm, então esta fase se prova em simulação, em emulação e, se houver, em ASIC.
+Integra a linha principal do plano após a fase 11 (fechando no portão `FSRV`), cumprindo a *RISC-V Server Platform* 1.0, que inclui a *Server SoC* 1.0 e a receita `BRS-I` de boot. Como PCIe, TPM e raiz de confiança não existem nas placas FPGA do laboratório, os blocos que excedem as FPGAs são provados em simulação, emulação e no fluxo ASIC.
 
 ## 2. Processador
 
 | Exigência | Onde já está |
 | :--- | :--- |
-| Perfil `RVA23S64` e `Sv48` | fases 1 a 13 |
-| `Sdext` e `Sdtrig`, com 4 gatilhos de instrução, 4 de dado, contagem, interrupção e exceção | 2.0 e 2.2 |
-| `Zkr`, `Ssccfg`, `Ssstrict`, `Ssaia` | 13.1, 11.7, 11.0 e 11.11 |
+| Perfil `RVA23S64` e `Sv48` | fases 1 a 11 |
+| `Sdext` e `Sdtrig`, com 4 gatilhos de instrução, 4 de dado, contagem, interrupção e exceção | passos 1.9 e 1.11 |
+| `Zkr`, `Ssccfg`, `Ssstrict`, `Ssaia`, `Ssqosid` | passos 11.1, 9.7, 9.0 e 9.11 |
 | 6 ou mais contadores `Zihpm` | já no núcleo, fixar o mínimo |
-| `Svadu` e `Ssctr` de 32 posições (recomendados) | 9.1 e 11.7 |
+| `Svadu` e `Ssctr` de 32 posições | passos 7.1 e 9.7 |
 | Harts iguais entre si | fase 8 |
 
 ## 3. SoC<sup>[2](#nota-2)</sup>
@@ -274,7 +272,7 @@ Controladores que dividem um recurso recebem a mesma configuração.
 
 ## 8. Passos e portões
 
-O portão `PSRV.N` é o critério de pronto do passo SRV.N, e `F11` é o portão da fase 11. O passo SRV.4 usa o `Ssqosid`, do passo O.5 das [metas opcionais](METAS-OPCIONAIS.md).
+O portão `PSRV.N` é o critério de pronto do passo SRV.N, e `F11` é o portão da fase 11. O passo SRV.4 usa o `Ssqosid` do passo 9.0 ([09-SEGURANCA-E-VIRTUALIZACAO.md](09-SEGURANCA-E-VIRTUALIZACAO.md)). Todo bloco novo deve manter a certificação ACT4 (Sail) e o fluxo ASIC verdes no CI.
 
 ### 8.1. Passo SRV.0: Conferir o processador
 
@@ -317,7 +315,7 @@ Configuração, memória, controle de acesso, interrupções e erros, conforme a
 `RERI`, controladores `CBQRI` nas caches, no controlador de memória e na IOMMU, e contadores do SoC.
 
 - **Parâmetros:** `SOC_RERI`, `SOC_CBQRI`, `QOS_RCIDS` (16 ou mais) e `QOS_MCIDS` (32 ou mais); `SOC_CBQRI` exige `ISA_SSQOSID` e `MEM_L2`, conferido no pacote de configuração e no Tools
-- **Depende de:** PSRV.3 e PO.5
+- **Depende de:** PSRV.3 e P9.0
 - **Repositórios:** Core, Memory, Peripherals, Platform, Tools
 - **Pronto quando (PSRV.4):** Um erro injetado é registrado, um dado envenenado enviado a quem não o trata gera erro crítico, um `RCID` limitado ocupa só os seus blocos e os contadores são lidos
 
@@ -394,23 +392,23 @@ As regras de memória, serviços de execução, segurança e atualização por c
 - **Repositórios:** Tools, Insper-RISC-V
 - **Pronto quando (PSRV.11):** Uma variável sobrevive ao reset, uma cápsula atualiza o firmware e aparece na `ESRT`, e as listas `db` e `dbx` recusam escrita sem assinatura
 
-### 8.13. Passo SRV.12: Microcontrolador de plataforma, `RPMI` e `MPXY`
+### 8.13. Passo SRV.12: Microcontrolador de plataforma, `RPMI`, `CPPC` e `MPXY`
 
-Um núcleo pequeno do projeto como microcontrolador, o transporte, o grupo base e os grupos da seção 6 que a plataforma tiver, a extensão `MPXY` e a `CPPC` da SBI. É opcional.
+Um núcleo pequeno do projeto como microcontrolador, o transporte, o grupo base e os grupos da seção 6 que a plataforma tiver, e as extensões obrigatórias `MPXY` e `CPPC` da SBI.
 
 - **Parâmetros:** `SOC_RPMI`; cada grupo ligado exige o bloco que ele controla, conferido no pacote de configuração e no Tools
 - **Depende de:** PSRV.6
 - **Repositórios:** Platform, Peripherals, Tools, Insper-RISC-V
-- **Pronto quando (PSRV.12):** O Linux fala com o microcontrolador por um canal `MPXY`, muda a taxa de um relógio e reinicia o sistema
+- **Pronto quando (PSRV.12):** o Linux fala com o microcontrolador por um canal `MPXY`, ajusta desempenho via `CPPC`, muda a taxa de um relógio e reinicia o sistema
 
 ### 8.14. Passo SRV.13: Energia pelo `ACPI` (`FFH`)
 
-Os objetos `_LPI` e `_CPC` com os valores da seção 5.5. É opcional, salvo os estados ociosos, que a `BRS-I` exige descritos em `_LPI`.
+Os objetos `_LPI` e `_CPC` com os valores da seção 5.5, incluindo estados ociosos em `_LPI` e desempenho via `CPPC`.
 
 - **Parâmetros:** nenhum novo; `_LPI` por `HSM` exige o passo 9.15, e `_CPC` por SBI exige a `CPPC`
-- **Depende de:** PSRV.10, P9.15 e, para `CPPC`, PSRV.12
+- **Depende de:** PSRV.10, P9.15 e PSRV.12
 - **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (PSRV.13):** O Linux entra nos estados ociosos descritos e, com `CPPC`, muda o desempenho de um hart
+- **Pronto quando (PSRV.13):** o Linux entra nos estados ociosos descritos e muda o desempenho de um hart com `CPPC`
 
 ### 8.15. Passo SRV.14: Qualidade de serviço para o sistema (`RQSC`)
 
@@ -423,7 +421,7 @@ A tabela `RQSC` da seção 7, gerada a partir do `platform.yaml`.
 
 ## 9. Fechamento (portão FSRV)
 
-A meta fecha quando o hardware e o software passam. O que cabe na FPGA é provado na placa, e o que depende de PCIe, TPM e raiz de confiança fica em simulação, emulação ou ASIC.
+A etapa de servidor fecha quando o hardware e o software passam. O que cabe na FPGA é provado na placa, e o que depende de PCIe, TPM e raiz de confiança fica em simulação, emulação e fluxo ASIC.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |

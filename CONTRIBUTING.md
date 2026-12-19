@@ -8,9 +8,8 @@ Este documento define as regras para qualquer contribuição ao repositório `Ro
 
 | Arquivo | Conteúdo |
 | :--- | :--- |
-| `NN-ASSUNTO.md` | Uma fase; o número do arquivo é o número da fase |
-| `TRILHA-GPU.md`, `TRILHA-PERIFERICOS.md`, `NPU.md`, `ASIC.md`, `TOLERANCIA-A-FALHAS.md` | Trilhas paralelas, sem número de fase |
-| `METAS-OPCIONAIS.md`, `SERVIDOR.md` | Metas fora dos portões |
+| `NN-ASSUNTO.md`, `ASIC.md`, `SERVIDOR.md` | Fases e etapas da linha principal; nos documentos numerados, o número do arquivo é o número da fase |
+| `TRILHA-GPU.md`, `TRILHA-PERIFERICOS.md`, `NPU.md`, `TOLERANCIA-A-FALHAS.md` | Trilhas paralelas, sem número de fase |
 | `FASES-E-PORTOES.md` | Ordem, regras dos portões, recursos, riscos e decisões |
 | `IMPLEMENTACAO.md` | Cartões e regras para o orquestrador |
 | `ESTADO.md` | Andamento de cada cartão |
@@ -25,7 +24,7 @@ Este documento define as regras para qualquer contribuição ao repositório `Ro
 | Passos | Cada passo declara o que faz, os parâmetros, de que depende, os repositórios e o critério de pronto |
 | Portões | O passo `N.M` fecha no portão `PN.M`, e a fase `N` no portão `FN`, que exige o hardware e os programas em C, C++ e Rust, salvo a dispensa de Rust registrada em `FASES-E-PORTOES.md` |
 | Cartões | Todo passo tem um cartão em `IMPLEMENTACAO.md`, e todo portão citado tem um cartão |
-| Ordem | Uma fase depende só de fases anteriores, nunca de uma trilha ou de uma meta opcional |
+| Ordem | Uma fase depende só de fases ou etapas anteriores da linha principal, nunca de uma trilha paralela |
 | Renumeração | Ao mover ou inserir uma fase, o nome do arquivo, os passos, os portões e as referências mudam juntos |
 | Dependências | Parâmetro que depende de outro é descrito junto da sua verificação |
 | Fontes | Valor de norma cita o documento e a seção em nota no fim do arquivo |

@@ -82,7 +82,7 @@ O modo `SV32` entra nesta fase, e os modos de 64 bits entram no passo 7.0. Cada 
 
 ## 6. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification`, e o Spike atua na regressão rápida de programas e na comparação de trace.
+O portão `PN.M` é o critério de pronto do passo N.M. O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification` (em teste unitário por extensão nova e integrado com todas ligadas), todo bloco novo deve passar em `riscv-tools asic check`, e o Spike atua na regressão rápida de programas e na comparação de trace.
 
 ### 6.1. Passo 2.0: Atômicas `A` em RV32 e revisão do `FreeRTOS` POSIX
 
@@ -90,8 +90,8 @@ Implementa `Zaamo` e `Zalrsc` sobre o barramento nativo com um hart, já expondo
 
 - **Parâmetros:** `ISA_A`, `ISA_ZAAMO`, `ISA_ZALRSC`
 - **Depende de:** FV
-- **Repositórios:** Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests
-- **Pronto quando (P2.0):** ACT4 (Sail) e testes passam, o trace de dados registra as atômicas, os programas multithread sobre `FreeRTOS` com POSIX e C11/C23 em C (`pthread.h` e `threads.h`), C++ (`std::thread`) e Rust (*wrapper* `no_std` com `core::sync::atomic`) rodam usando atômicas em hardware sem `freertos_atomics.c`, e sem `A` o núcleo é idêntico ao anterior
+- **Repositórios:** Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests, Certification
+- **Pronto quando (P2.0):** ACT4 (Sail, unitário em `Zaamo`/`Zalrsc` e integrado no perfil completo) e testes passam, o trace de dados registra as atômicas, os programas multithread sobre `FreeRTOS` com POSIX e C11/C23 em C (`pthread.h` e `threads.h`), C++ (`std::thread`) e Rust (*wrapper* `no_std` com `core::sync::atomic`) rodam usando atômicas em hardware sem `freertos_atomics.c`, `asic check` passa, e sem `A` o núcleo é idêntico ao anterior
 
 ### 6.2. Passo 2.1: Atributos PMA do mapa
 
@@ -129,7 +129,7 @@ Implementa contexto de supervisor no PLIC, `Sstc` e uma UART compatível com a 1
 - **Repositórios:** Core, Peripherals, Platform
 - **Pronto quando (P2.4):** um programa em modo supervisor recebe interrupções externas e do temporizador e comunica pela UART 16550
 
-### 6.6. Passo 2.5: PLIC completo
+### 6.6. Passo 2.5: PLIC completo<sup>[4](#nota-4)</sup>
 
 Implementa todas as regras de [PLIC.md](PLIC.md), com *gateway* de borda e registradores `WARL`.
 
@@ -171,6 +171,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 13 (`A`, `Zalrsc`, `Zaamo`) e capítulo 18 (`RVWMO`).
 2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 12.1.11 (`satp`) e 12.3 a 12.6 (`Sv32`, `Sv39`, `Sv48`, `Sv57`).
 3. <a id="nota-3"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 3.6 e 3.7 (PMA e PMP) e capítulo 6 (`Smepmp`).
+4. <a id="nota-4"></a>[*RISC-V PLIC*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf) e manuais das placas DE0-CV e DE2-115 em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

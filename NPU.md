@@ -26,7 +26,7 @@ memória <--(AXI4, DMA, IOMMU)--> memória local <--> grade de MACs --> ativaç�
 
 ## 3. Grade compartilhada
 
-A TPU, os tensores da GPU e a NPU pedem a mesma multiplicação de matrizes em grade sistólica. Ela é um módulo só, em Common-Components, com o lado da grade e a largura dos operandos por generic, e cada usuário traz o seu controle e a sua memória. Quem chegar primeiro ao passo que o pede o constrói (passos NPU.1, 14.1 e G.11).
+A TPU, os tensores da GPU e a NPU pedem a mesma multiplicação de matrizes em grade sistólica. Ela é um módulo só, em Common-Components, com o lado da grade e a largura dos operandos por generic, e cada usuário traz o seu controle e a sua memória. Quem chegar primeiro ao passo que o pede o constrói (passos NPU.1, 12.1 e G.11). Todos os blocos devem manter compatibilidade com [ASIC.md](ASIC.md).
 
 ## 4. Parâmetros
 
@@ -187,7 +187,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 10. Notas
 
-1. <a id="nota-1"></a>Gemmini, gerador de arranjo sistólico para RISC-V (Berkeley): <https://github.com/ucb-bar/gemmini>, lido no commit `27e74cd`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+1. <a id="nota-1"></a>Gemmini, gerador de arranjo sistólico para RISC-V (<https://github.com/ucb-bar/gemmini>, commit `27e74cd`, artigo DAC 2021 <https://arxiv.org/abs/1911.09925>). Ver [REFERENCIAS.md](REFERENCIAS.md).
 2. <a id="nota-2"></a>Terasic, *DE2-115 User Manual*, capítulo 2 (114 480 elementos lógicos, 432 blocos M9K e 128 MB de SDRAM em 32 bits), e *DE0-CV User Manual*, capítulo 1 (64 MB de SDRAM em 16 bits), com cópias em `Capstone/Docs/Altera`.
 3. <a id="nota-3"></a>Formato ONNX, operadores e quantização: <https://onnx.ai/onnx/operators/>. TensorFlow Lite, especificação de quantização em 8 bits: <https://ai.google.dev/edge/litert/models/quantization_spec>.
 

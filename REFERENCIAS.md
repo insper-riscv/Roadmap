@@ -4,13 +4,27 @@
 
 | Referência | Endereço | Lida em |
 | :--- | :--- | :--- |
+| NEORV32, processador e SoC RISC-V em VHDL (BSD-3-Clause) | <https://github.com/stnolting/neorv32> | commit `e0059a4` |
 | Vortex, GPGPU RISC-V (Apache 2.0) | <https://github.com/vortexgpgpu/vortex> | commit `aeb3e32` |
 | Artigo do Vortex, MICRO 2021 | <https://doi.org/10.1145/3466752.3480128> | resumo |
 | Gemmini, gerador de arranjo sistólico para RISC-V (Berkeley) | <https://github.com/ucb-bar/gemmini> | commit `27e74cd` |
-| Artigo do Gemmini, DAC 2021 | <https://arxiv.org/abs/1911.09925> | não lido |
-| Artigo da TPU do Google, ISCA 2017 | <https://arxiv.org/abs/1704.04760> | não lido |
+| Artigo do Gemmini, DAC 2021 | <https://arxiv.org/abs/1911.09925> | resumo |
+| Artigo da TPU do Google, ISCA 2017 | <https://arxiv.org/abs/1704.04760> | resumo |
+| Vídeo sobre tipos de multiplicador (a partir de 14:56) | <https://youtu.be/vDwLVl_A_Sk?t=896> | trecho de multiplicadores |
 
-## 2. Vortex
+## 2. NEORV32
+
+Processador e SoC RISC-V de 32 bits em VHDL independente de plataforma (licença BSD-3-Clause), configurado por generics de topo para extensões ISA, multiplicador rápido, PMP, depurador no chip (`OCD`), trace e SMP de dois núcleos. Por usar a mesma linguagem (VHDL), é a referência principal de parametrização modular do núcleo, organização de extensões opcionais sem primitivas presas a fabricante e suporte a `Zfinx`.
+
+| Aproveitar | Deixar de fora |
+| :--- | :--- |
+| Exposição modular de extensões por constantes ou generics com prefixo uniforme (`ISA_*`) | Acoplamento das escolhas de plataforma diretamente no topo do núcleo em vez de pacote gerado |
+| Parametrização separada de multiplicador rápido (DSP) e iterativo, sem depender de primitiva proprietária | Restrição a 32 bits sem MMU e limite fixo de dois núcleos (`DUAL_CORE_EN`) |
+| Organização limpa de `U`, `Smpmp`, `Zfinx`, depuração no chip (`Sdext`/`Sdtrig`) e porta de trace | Ausência de RV64, vetores (`V`), Linux com MMU e aceleradores GPU/TPU |
+
+O mapeamento direto entre os parâmetros do NEORV32 e os deste projeto está na seção 5 de [00-NUCLEO-CONFIGURAVEL.md](00-NUCLEO-CONFIGURAVEL.md).
+
+## 3. Vortex
 
 O pipeline tem 6 estágios: escalonamento, busca, decode, emissão, execução e commit. Um warp (grupo de threads que compartilha o PC) é emitido por ciclo, cada warp tem fila própria de instruções e um placar controla os registradores. A divergência, quando as threads de um warp seguem caminhos diferentes, usa por warp uma pilha IPDOM, o ponto em que os caminhos se encontram de novo.
 
@@ -25,7 +39,7 @@ A multiplicação inteira usa um operador de 33x33 por lane (o hardware que exec
 
 O Vortex também tem uma unidade de tensores que calcula `C += A · B` por blocos, como unidade de execução dentro da GPU, com dados em registradores ou memória compartilhada. É a referência de desenho do passo G.11, que liga a grade de PEs como unidade de execução da GPU.
 
-## 3. Gemmini
+## 4. Gemmini
 
 Arranjo sistólico acoplado a um núcleo RISC-V por instruções próprias. O acesso à memória corre separado da execução, com scratchpad de entradas em 8 bits, acumulador de 32 bits, escala na saída e DMA.
 
@@ -36,11 +50,11 @@ Arranjo sistólico acoplado a um núcleo RISC-V por instruções próprias. O ac
 | Grade de elementos de processamento (PE) com registradores de atraso | Desenrolamento de laços em hardware |
 | Cabeçalho em C gerado a partir dos parâmetros | Convolução, *pooling* e formatos de ponto flutuante reduzido |
 
-## 4. Uso do código
+## 5. Uso do código
 
-O Core é VHDL, o Vortex é SystemVerilog e o Gemmini é Chisel. Eles servem de referência de desenho e nenhum código é copiado.
+O Core e o NEORV32 são em VHDL, o Vortex é em SystemVerilog e o Gemmini é em Chisel. Todos servem exclusivamente de referência arquitetural e de desenho, e nenhum código é copiado.
 
-## 5. Extensões de matriz da RISC-V
+## 6. Extensões de matriz da RISC-V
 
 Situação lida em 2026-12-13. Nenhuma está ratificada e nenhuma tem opcodes definitivos.
 
@@ -52,9 +66,11 @@ Situação lida em 2026-12-13. Nenhuma está ratificada e nenhuma tem opcodes de
 
 O plano implementa as três, na ordem descrita em [12-TPU.md](12-TPU.md). O Gemmini serve de referência para a grade de PEs e para a [NPU](NPU.md), e as suas instruções próprias não são adotadas.
 
-## 6. Manuais
+## 7. Manuais
 
-Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na edição 20260120. As versões publicadas, que podem ser mais novas, são:
+### 7.1. Especificações RISC-V
+
+Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na edição 20260120. As versões publicadas, que podem ser mais novas, são listadas abaixo.
 
 | Documento | Endereço |
 | :--- | :--- |
@@ -88,7 +104,28 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 | *Semihosting* 1.0 | <https://docs.riscv.org/reference/semihosting/_attachments/riscv-semihosting.pdf> |
 | Plataforma de servidor | <https://docs.riscv.org/reference/server-platform/_attachments/riscv-server-platform.pdf> |
 
-## 7. Cobertura do volume I (não privilegiado)
+### 7.2. Manuais de placas, memórias e normas
+
+Os manuais das placas suportadas em `Platform/boards`, das memórias externas e das normas técnicas ficam em `Capstone/Docs/` (`Altera/`, `Arduino/MKR Vidor 4000/`, `Issi/` e `Normas/`).
+
+| Documento | Caminho local ou referência | Uso no plano |
+| :--- | :--- | :--- |
+| Manual da placa DE0-CV (Terasic, Cyclone V `5CEBA4F23C7`) | `Capstone/Docs/Altera/DE0-CV_Manual.pdf` | Fases 1.V, 2, 4, 6 e trilhas (ALMs, M10K, SDRAM 64 MB, VGA, PS/2, microSD, GPIO) |
+| Manual da placa DE2-115 (Terasic, Cyclone IV E `EP4CE115F29C7`) | `Capstone/Docs/Altera/DE2-115_Manual.pdf` | Fases 1.V, 2 a 12 e trilhas (LEs, M9K, SDRAM 128 MB, SRAM 2 MB, Flash NOR 8 MB, HSMC `Mictor-38`, GPIO) |
+| Manual da placa DE0-Nano (Terasic, Cyclone IV E `EP4CE22F17C6`) | `Capstone/Docs/Altera/DE0-Nano_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE0-Nano` (passo 1.24) |
+| Manual da placa DE0-Nano-SoC (Terasic, Cyclone V SoC `5CSEMA4U23C6`) | `Capstone/Docs/Altera/DE0-Nano-SoC_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE0-Nano-SoC` (passo 1.24) |
+| Manual da placa DE10-Lite (Terasic, MAX 10 `10M50DAF484C7G`) | `Capstone/Docs/Altera/DE10-Lite_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE10-Lite` (passo 1.24) |
+| Manual da placa DE10-Nano (Terasic, Cyclone V SoC `5CSEBA6U23I7`) | `Capstone/Docs/Altera/DE10-Nano_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE10-Nano` (passo 1.24) |
+| Documentação do Arduino MKR Vidor 4000 (Cyclone 10 LP `10CL016`) | `Capstone/Docs/Arduino/MKR Vidor 4000/` (`ABX00022-datasheet.pdf`, `ABX00022-pinout.pdf`, `ABX00022-schematics.pdf`) | Plataformas de exemplo em `Insper-RISC-V/src/example/MKR-Vidor-4000` (passo 1.24) |
+| Folha de dados da SDRAM ISSI `IS42S16320F` (512 Mb) | `Capstone/Docs/Issi/IS42S16320F.pdf` | Temporização, refresh e largura da SDRAM nas placas DE0-CV, DE10-Lite e DE2-115 (fases 3 e 4) |
+| IEEE Std 1685-2022 (`IP-XACT`) | `Capstone/Docs/Normas/IEE-1685-2022.pdf` | Descrição padrão de componentes e mapas de registradores |
+| ISO/IEC 9899:2024 (C23) | `Capstone/Docs/Normas/ISO_IEC_9899_2024(en).pdf` | Norma da linguagem C, `<threads.h>` e `<stdatomic.h>` ([TOOLCHAIN.md](TOOLCHAIN.md)) |
+| AMBA AXI4 (`ARM IHI 0022`) | Especificação pública Arm | Contrato do barramento AXI4, bursts e exclusividade (fase 4) |
+| IEEE 754-2019 e Berkeley SoftFloat/TestFloat | Especificação IEEE e <https://github.com/ucb-bar/berkeley-testfloat-3> | Arredondamento, flags e validação de `F`, `D`, `Q`, `Zfinx` e `Zfh` (fases 6 e 7) |
+| ISO 11898-1, ISO 11898-2 e ISO 17987 | Normas ISO (CAN, CAN FD e LIN) | Controladores da trilha de periféricos ([TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md)) |
+| DO-254, DO-178C, ECSS-Q-ST-60-02 e ECSS-Q-HB-60-02 | Normas aeronáuticas e espaciais | Referências de confiabilidade e radiação ([TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md)) |
+
+## 8. Cobertura do volume I (não privilegiado)
 
 | Capítulo | Assunto | No plano |
 | :--- | :--- | :--- |
@@ -100,8 +137,8 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 | 11 | `Zicond` | já no núcleo |
 | 12 | `M` e `Zmmul` | já no núcleo; circuitos parametrizáveis na fase 1 e 64 bits na fase 5 |
 | 13 a 17 | `A`, `Zawrs`, `Zacas`, `Zabha`, `Zalasr` | `A` nas fases 2 e 5; as demais na fase 7 |
-| 18 a 20 | RVWMO, `Ztso`, CMO | RVWMO e CMO na fase 4; `Ztso` nas metas opcionais |
-| 21 a 27 | `F`, `D`, `Q`, `Zfh`, `BF16`, `Zfa`, `Zfinx` | `F` e `D` na fase 6; `Zfh` e `Zfa` na fase 7; `BF16` na fase 10; `Q` e `Zfinx` nas metas opcionais |
+| 18 a 20 | RVWMO, `Ztso`, CMO | `Ztso` obrigatório nos perfis da fase 1 e validado com `RVWMO` e CMO nas fases 4 e 8 |
+| 21 a 27 | `F`, `D`, `Q`, `Zfh`, `BF16`, `Zfa`, `Zfinx` | `F`, `D`, `Q` e família `Zfinx` na fase 6; `Zfh` e `Zfa` na fase 7; `BF16` na fase 10 |
 | 28 | `C` | fases 1 e 5 |
 | 29 | `Zc*` | `Zca`, `Zcb`, `Zcmp`, `Zcmt` e `Zce` em RV32 na fase 1; `Zcf` e `Zcd` na fase 6; `Zcb` em RV64 na fase 7 |
 | 30 | Manipulação de bits | RV32 na fase 1; RV64 na fase 7 |
@@ -109,10 +146,10 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 | 32 | Criptografia escalar (`Zk*`, `Zkt`, `Zkr`) | `Zbc` e `Zbk*` em RV32 na fase 1; RV64 e `Zkt` na fase 7; o resto na fase 11 |
 | 33 | Criptografia vetorial | fase 11 |
 | 34 | Integridade de fluxo (`Zicfilp`, `Zicfiss`) | fase 9 |
-| 35 | `Zilsd` e `Zclsd`, pares de load e store no RV32 | metas opcionais |
+| 35 | `Zilsd` e `Zclsd`, pares de load e store no RV32 | fase 1 (passo 1.5) |
 | 36 e 37 | Tabela de instruções e nomes | consulta |
 
-## 8. Cobertura do volume II (privilegiado)
+## 9. Cobertura do volume II (privilegiado)
 
 | Capítulo | Assunto | No plano |
 | :--- | :--- | :--- |
@@ -123,14 +160,14 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 | 8 e 10 | `Smrnmi`, `Smdbltrp` | `Smrnmi` na fase 1; `Smdbltrp` na fase 9 |
 | 11 | `Smctr` | fase 9 |
 | 12 | Supervisor, `Sv32` a `Sv57` e extensões `Sv*` | supervisor e `Sv32` na fase 2; o resto na fase 7 |
-| 12.13 | `Ssqosid` | metas opcionais |
+| 12.13 | `Ssqosid` | fase 9 (passo 9.0) |
 | 13 | `Sstc` | fase 2 |
 | 14 | `Sscofpmf` | já no núcleo |
 | 15 | `H` | fase 9 |
 | 16 | CFI | fase 9 |
 | 17 e 18 | `Ssdbltrp` e mascaramento de ponteiro | fase 9 |
 
-Os itens abaixo não fazem parte dos dois volumes e têm especificações próprias. Os endereços estão na seção 6.
+Os itens abaixo não fazem parte dos dois volumes e têm especificações próprias. Os endereços estão na seção 7.
 
 | Especificação | Onde está no plano |
 | :--- | :--- |
@@ -144,7 +181,7 @@ Os itens abaixo não fazem parte dos dois volumes e têm especificações própr
 | *Server Platform*, *Server SoC* e *Boot and Runtime Services* | [SERVIDOR.md](SERVIDOR.md); alguns itens entram antes, nos passos 1.11, 2.4, 3.0 e 9.0 |
 | SBI | [03-LINUX-RV32.md](03-LINUX-RV32.md), passos 3.0, 9.1, 9.2, 9.7, 9.8, 9.10 e 9.15; `CPPC` e `MPXY` no SRV.12 |
 | *UEFI Protocol*, `FFH`, `RPMI` | [SERVIDOR.md](SERVIDOR.md), passos SRV.6, SRV.13 e SRV.12 |
-| `CBQRI` e `RQSC` | [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md), passo O.5; [SERVIDOR.md](SERVIDOR.md), passos SRV.4 e SRV.14 |
+| `CBQRI` e `RQSC` | [09-SEGURANCA-E-VIRTUALIZACAO.md](09-SEGURANCA-E-VIRTUALIZACAO.md), passo 9.0; [SERVIDOR.md](SERVIDOR.md), passos SRV.4 e SRV.14 |
 | *Semihosting* | [TOOLCHAIN.md](TOOLCHAIN.md), passo 1.12 |
 | Perfis `RVI20`, `MC100-32`, `MC200-32`, `RVA20`, `RVA22`, `RVA23` e `RVB23` | metas em [PERFIS.md](PERFIS.md) |
 

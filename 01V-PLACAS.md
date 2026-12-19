@@ -2,14 +2,14 @@
 
 ## 1. O que entra
 
-A [fase 1](01-FASE1-MC200-DEPURACAO.md) se prova inteira em simulação e síntese, incluindo a base modular, os alvos `RVI20U32` (sem `A`, `F` e `D`), `MC100-32` e `MC200-32`, o `FreeRTOS` com `C` e threads POSIX (sem `A`), a depuração no chip e o trace completo. Esta fase leva esse resultado para as placas DE0-CV e DE2-115, antes de a [fase 2](02-ATOMICAS-E-PRIVILEGIO.md) abrir as atômicas `A`, o modo supervisor e a MMU `Sv32`. Ela não traz extensão nem circuito novo: o que falhar na placa é corrigido aqui, no repositório de onde vem o defeito.
+A [fase 1](01-FASE1-MC200-DEPURACAO.md) se prova inteira em simulação e síntese, incluindo a base modular, os alvos `RVI20U32` (sem `A`, `F` e `D`), `MC100-32` e `MC200-32`, o `FreeRTOS` com `C` e threads POSIX (sem `A`), a depuração no chip e o trace completo. Esta fase leva esse resultado para as placas DE0-CV e DE2-115<sup>[1](#nota-1)</sup>, antes de a [fase 2](02-ATOMICAS-E-PRIVILEGIO.md) abrir as atômicas `A`, o modo supervisor e a MMU `Sv32`. Ela não traz extensão nem circuito novo: o que falhar na placa é corrigido aqui, no repositório de onde vem o defeito.
 
 A síntese não precisa de placa, então a área e a frequência continuam sendo medidas em cada passo. A placa prova o que a simulação não alcança:
 
 - o *timing* real com o clock da placa;
 - a travessia entre domínios de clock;
 - a SDRAM e os demais chips da placa;
-- o JTAG (`PINS` e `VIRTUAL`) e os pinos dos conectores de trace.
+- o JTAG (`PINS` e `VIRTUAL`) e os pinos dos conectores de trace<sup>[2](#nota-2)</sup>.
 
 ## 2. Passos
 
@@ -49,6 +49,11 @@ A [fase 2](02-ATOMICAS-E-PRIVILEGIO.md) começa depois do FV.
 | C | Os programas da fase 1 (incluindo multithread leve em `pthread.h` e `threads.h` sobre `FreeRTOS`), depurados e reconstruídos pelo trace | Placa, com GDB |
 | C++ | Os mesmos programas (incluindo `std::thread` sobre `FreeRTOS`), depurados e reconstruídos pelo trace | Placa, com GDB |
 | Rust | Os mesmos programas (incluindo *wrapper* `no_std` sobre `FreeRTOS`/`pthread`), depurados e reconstruídos pelo trace | Placa, com `rust-gdb` |
+
+## 4. Notas
+
+1. <a id="nota-1"></a>Terasic, *DE0-CV User Manual* (`Capstone/Docs/Altera/DE0-CV_Manual.pdf`) e *DE2-115 User Manual* (`Capstone/Docs/Altera/DE2-115_Manual.pdf`). Ver [REFERENCIAS.md](REFERENCIAS.md).
+2. <a id="nota-2"></a>[*RISC-V Debug Specification* 1.0](https://docs.riscv.org/reference/debug/_attachments/riscv-debug-specification.pdf) e [*RISC-V Trace Connectors* 1.0](https://docs.riscv.org/reference/trace-connectors/_attachments/RISC-V-Trace-Connectors.pdf).
 
 ---
 

@@ -13,7 +13,7 @@ As fases anteriores entregam a depuração, as extensões `M`, `C` e `A`, os mod
 | Árvore de dispositivos | Descrever o hardware ao kernel |
 | Carregador e sistema de arquivos | Dar boot |
 
-## 3. Memória da placa
+## 3. Memória da placa<sup>[5](#nota-5)</sup>
 
 | Placa | SDRAM |
 | :--- | :--- |
@@ -34,36 +34,36 @@ A *Supervisor Binary Interface* (SBI) é o conjunto de funções que o software 
 | Memória compartilhada | Endereço físico, em ordem *little-endian*, que o firmware confere quanto a acesso e permissão antes de usar |
 | Extensão anunciada | Traz todas as funções da versão informada, salvo quando tem consulta própria |
 
-Cada extensão da SBI 3.0 entra no passo indicado.
+Cada extensão da SBI 3.0 entra no passo indicado e todas devem ser implementadas (nenhuma fica como opcional no roteiro).
 
 | Extensão | `EID` | O que faz | Quando é necessária | Passo |
 | :--- | :--- | :--- | :--- | :--- |
-| Base | `0x10` | Versão, implementação, `mvendorid`, `marchid`, `mimpid` e consulta de extensões | Sempre | 5.0 |
-| `TIME` | `0x54494D45` | Programa o temporizador | Sem `Sstc` | 5.0 |
-| `sPI` | `0x735049` | Interrupção entre harts | Sem `IMSIC` | 5.0 e 10.2 |
-| `RFNC` | `0x52464E43` | `FENCE.I`, `SFENCE.VMA` e `HFENCE` em outros harts | Sem `IMSIC`; as `HFENCE` só com `H` | 5.0 e 11.8 |
-| `HSM` | `0x48534D` | Liga, para, suspende e consulta harts | Sempre no boot padronizado da [plataforma de servidor](SERVIDOR.md) | 5.0 e 11.15 |
-| `SRST` | `0x53525354` | Desliga e reinicia, a frio ou a quente | Desligar e reiniciar | 5.0 |
-| `DBCN` | `0x4442434E` | Console de depuração | Console antes do *driver* | 5.0 |
-| `DBTR` | `0x44425452` | Gatilhos de depuração para o supervisor | Pontos de parada do Linux | 5.0 |
-| `PMU` | `0x504D55` | Contadores do hardware e do firmware | Sem `Sscsrind` e `Ssccfg` | 11.7 |
-| `NACL` | `0x4E41434C` | Acelera um hipervisor dentro de outro | Opcional | 11.10 |
-| `STA` | `0x535441` | Tempo que o convidado ficou sem o hart | Opcional | 11.10 |
-| `FWFT` | `0x46574654` | Liga recursos do hardware para o supervisor | Opcional | 11.1 |
-| `SSE` | `0x535345` | Eventos que interrompem qualquer *trap* | Opcional | 11.2 |
-| `SUSP` | `0x53555350` | Suspende o sistema inteiro | Opcional | 11.15 |
-| `CPPC` | `0x43505043` | Controle de desempenho dos harts | Opcional | SRV.12 |
-| `MPXY` | `0x4D505859` | Troca de mensagens com o microcontrolador de plataforma | Opcional | SRV.12 |
+| Base | `0x10` | Versão, implementação, `mvendorid`, `marchid`, `mimpid` e consulta de extensões | Sempre | 3.0 |
+| `TIME` | `0x54494D45` | Programa o temporizador | Sem `Sstc` | 3.0 |
+| `sPI` | `0x735049` | Interrupção entre harts | Sem `IMSIC` | 3.0 e 8.2 |
+| `RFNC` | `0x52464E43` | `FENCE.I`, `SFENCE.VMA` e `HFENCE` em outros harts | Sem `IMSIC`; as `HFENCE` só com `H` | 3.0 e 9.8 |
+| `HSM` | `0x48534D` | Liga, para, suspende e consulta harts | Sempre no boot padronizado da [plataforma de servidor](SERVIDOR.md) | 3.0 e 9.15 |
+| `SRST` | `0x53525354` | Desliga e reinicia, a frio ou a quente | Desligar e reiniciar | 3.0 |
+| `DBCN` | `0x4442434E` | Console de depuração | Console antes do *driver* | 3.0 |
+| `DBTR` | `0x44425452` | Gatilhos de depuração para o supervisor | Pontos de parada do Linux | 3.0 |
+| `PMU` | `0x504D55` | Contadores do hardware e do firmware | Sem `Sscsrind` e `Ssccfg` | 9.7 |
+| `NACL` | `0x4E41434C` | Acelera um hipervisor dentro de outro | Hipervisor aninhado com `H` (obrigatória) | 9.10 |
+| `STA` | `0x535441` | Tempo que o convidado ficou sem o hart | Contabilização de tempo roubado de convidado (obrigatória) | 9.10 |
+| `FWFT` | `0x46574654` | Liga recursos do hardware para o supervisor | Controle de recursos de hardware no supervisor (obrigatória) | 9.1 |
+| `SSE` | `0x535345` | Eventos que interrompem qualquer *trap* | Eventos prioritários de software e `RAS` (obrigatória) | 9.2 |
+| `SUSP` | `0x53555350` | Suspende o sistema inteiro | Suspensão do sistema para memória (obrigatória) | 9.15 |
+| `CPPC` | `0x43505043` | Controle de desempenho dos harts | Controle de desempenho na plataforma de servidor (obrigatória) | SRV.12 |
+| `MPXY` | `0x4D505859` | Troca de mensagens com o microcontrolador de plataforma | Transporte `RPMI` na plataforma de servidor (obrigatória) | SRV.12 |
 
 As extensões antigas, de `0x00` a `0x0F`, são opcionais e obsoletas, substituídas por `TIME`, `sPI`, `RFNC`, `SRST` e `DBCN`, e ficam desligadas. Há ainda faixas reservadas a experimentos (`0x08000000`), a fabricantes (`0x09000000`, com os 24 bits baixos do `mvendorid`) e à implementação do firmware (`0x0A000000`), que o projeto não usa.
 
 ## 5. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification`, e o Spike atua na regressão rápida de programas e na comparação de trace.
 
 ### 5.1. Passo 3.0: Firmware e carregador
 
-OpenSBI, árvore de dispositivos e carga da imagem, com as extensões da seção 4 marcadas com 5.0. Antes de passar ao supervisor, o firmware configura a PMP, e um hart ligado pela `HSM` começa com `satp` zero, interrupções desligadas, o seu número em `a0` e o valor de quem o ligou em `a1`. A `DBTR` recebe os gatilhos numa memória compartilhada, instala, atualiza, liga e desliga, e nunca deixa o supervisor marcar o gatilho para o modo máquina ou de depuração externa.
+OpenSBI, árvore de dispositivos e carga da imagem, com as extensões da seção 4 marcadas com 3.0. Antes de passar ao supervisor, o firmware configura a PMP, e um hart ligado pela `HSM` começa com `satp` zero, interrupções desligadas, o seu número em `a0` e o valor de quem o ligou em `a1`. A `DBTR` recebe os gatilhos numa memória compartilhada, instala, atualiza, liga e desliga, e nunca deixa o supervisor marcar o gatilho para o modo máquina ou de depuração externa.
 
 - **Parâmetros:** PMP e `Smepmp` da fase 1; SBI 3.0 ou mais nova, com a extensão `DBTR`, para o kernel usar os pontos de parada do passo 1.11. O Tools recusa a `DBTR` sem `ISA_SDTRIG`
 - **Depende de:** F2
@@ -109,8 +109,9 @@ Os dois programas dão o mesmo resultado e ficam versionados no repositório de 
 
 1. <a id="nota-1"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, capítulos 12 (nível supervisor) e 13 (`Sstc`, temporizador do supervisor).
 2. <a id="nota-2"></a>[*RISC-V Supervisor Binary Interface* 3.0](https://docs.riscv.org/reference/sbi/_attachments/riscv-sbi.pdf). Chamada no capítulo 3, extensões nos capítulos 4 a 20 e faixas reservadas nos 21 a 23.
-3. <a id="nota-3"></a>*RISC-V Platform-Level Interrupt Controller Specification*: <https://github.com/riscv/riscv-plic-spec>.
+3. <a id="nota-3"></a>[*RISC-V Platform-Level Interrupt Controller Specification*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf).
 4. <a id="nota-4"></a>*Devicetree Specification*: <https://www.devicetree.org/specifications/>.
+5. <a id="nota-5"></a>Terasic, *DE0-CV User Manual* (64 MB SDRAM) e *DE2-115 User Manual* (128 MB SDRAM), em `Capstone/Docs/Altera`, e ISSI *IS42S16320F* em `Capstone/Docs/Issi`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

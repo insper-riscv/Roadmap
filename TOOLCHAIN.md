@@ -19,7 +19,7 @@ Todo o código do projeto usa os dialetos GNU.
 
 | Linguagem | Opção | Norma de base |
 | :--- | :--- | :--- |
-| C | `-std=gnu23` | ISO/IEC 9899:2024 |
+| C | `-std=gnu23` | ISO/IEC 9899:2024<sup>[3](#nota-3)</sup> |
 | C++ | `-std=gnu++23` | ISO/IEC 14882:2024 |
 | Rust | edição 2024 | sem norma ISO |
 
@@ -69,7 +69,7 @@ Faltam nas imagens `riscv-tests/debug` e os segundos decodificadores de referên
 | Fase 3, Linux RV32 | Toolchain Linux (`base-glibc` / Buildroot) com threads POSIX e C11/C23 completos (`pthread.h`, `threads.h` e `std::thread`) | Dispensado até o F7 | GDB com o kernel |
 | Fase 4, memória | `cbo.*` e `fence` por intrínsecos | `asm!` | Spike |
 | Fase 5, RV64 | Bibliotecas 64 bits sob demanda | Alvo `riscv64imac` | GDB de 64 bits |
-| Fase 6, `F` e `D` | Variantes com float sob demanda | `riscv32imafc` e `riscv64gc` | Registradores `f` no GDB |
+| Fase 6, `F`, `D`, `Q` e `Zfinx` | Variantes com float sob demanda (`F`, `D`, `Zfinx`); `asm` embutido para `Q` enquanto o GCC não o aceitar | `riscv32imafc` e `riscv64gc`; `asm!` para `Q` | Registradores `f` no GDB |
 | Fase 7, Linux RV64 e perfis | Toolchain Linux 64 bits; `B`, `Zbc`, `Zbk*`, `Za*` | `riscv64gc` para Linux com `std::thread` nativo; `target-feature` estáveis | GDB e Spike |
 | Fase 8, vários harts | Bibliotecas com `a` para Linux SMP e `FreeRTOS` SMP | Alvos com `a` para Linux SMP e `FreeRTOS` SMP | GDB com vários harts |
 | Fase 9, CFI e virtualização | Versão com suporte, a conferir | Sem opção estável para CFI | Spike |
@@ -78,7 +78,6 @@ Faltam nas imagens `riscv-tests/debug` e os segundos decodificadores de referên
 | Fase 12, TPU | `.insn`, por serem rascunhos | `asm!` | Modelo próprio |
 | Trilha da GPU | Intrínsecos próprios com `.insn` | `asm!` e uma *crate* própria | Depurar uma thread por vez |
 | Trilha da NPU | Biblioteca própria sobre registradores | *crate* própria | Modelo de referência em Python |
-| Metas opcionais | Variantes para `Q` e `Zfinx` | A conferir | Spike |
 
 ## 5. Depuração no código
 
@@ -164,7 +163,7 @@ Medido na imagem de compilação em 2026-12-13, com `-print-multi-directory`.
 | `rv64gcv`, `lp64d` | `rv64imafdc` | |
 | `rv32imafdq` | **erro do compilador** | Este GCC não aceita o `Q` |
 
-O passo de `Q` é o O.0 das [metas opcionais](METAS-OPCIONAIS.md). Ele depende de um compilador que o aceite, ou fica com `asm` embutido.
+O passo de `Q` é o 6.2 da [fase 6](06-FLOAT.md). Ele depende de um compilador que o aceite, ou fica com `asm` embutido.
 
 ## 8. Verificador da escolha
 
@@ -208,6 +207,7 @@ A convenção das chamadas de sistema não é desta especificação, e sim do si
 
 1. <a id="nota-1"></a>[*RISC-V ABIs Specification* 1.0](https://docs.riscv.org/reference/abi/_attachments/riscv-abi.pdf).
 2. <a id="nota-2"></a>[*RISC-V Semihosting* 1.0](https://docs.riscv.org/reference/semihosting/_attachments/riscv-semihosting.pdf), capítulo 2.
+3. <a id="nota-3"></a>Norma ISO/IEC 9899:2024 (C23), com cópia em `Capstone/Docs/Normas/ISO_IEC_9899_2024(en).pdf`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

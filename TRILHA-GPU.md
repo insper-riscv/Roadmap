@@ -198,7 +198,7 @@ Caminho uniforme ao lado das lanes (seção 8).
 - **Repositórios:** GPU
 - **Pronto quando (PG.6):** Mesmo resultado com e sem a unidade, com ciclos e área medidos
 
-### 11.8. Passo G.7: Renderização imediata
+### 11.8. Passo G.7: Renderização imediata<sup>[3](#nota-3)</sup>
 
 Rasterizador, profundidade, textura, mistura e saída de vídeo, em ponto fixo.
 
@@ -252,7 +252,7 @@ CPU, TPU e GPU.
 - **Repositórios:** Insper-RISC-V
 - **Pronto quando (PG.12):** Gera, sintetiza e roda
 
-Os passos G.7 a G.12 não entram no portão FG. O passo G.9, a renderização `TBDR`, é uma [meta opcional](METAS-OPCIONAIS.md).
+Os passos G.7 a G.12 completam o caminho gráfico (incluindo `TBDR` no passo G.9), o modo SIMD e os tensores após o portão FG. Todos os blocos da GPU devem seguir as regras de compatibilidade ASIC de [ASIC.md](ASIC.md).
 
 ## 12. Fechamento da trilha (portão FG)
 
@@ -276,8 +276,9 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 14. Notas
 
-1. <a id="nota-1"></a>Vortex, documento de microarquitetura: <https://github.com/vortexgpgpu/vortex/blob/master/docs/designs/microarchitecture.md>.
+1. <a id="nota-1"></a>Vortex, GPGPU RISC-V (<https://github.com/vortexgpgpu/vortex>, commit `aeb3e32`), documento de microarquitetura (<https://github.com/vortexgpgpu/vortex/blob/master/docs/designs/microarchitecture.md>) e artigo MICRO 2021 (<https://doi.org/10.1145/3466752.3480128>). Ver [REFERENCIAS.md](REFERENCIAS.md).
 2. <a id="nota-2"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 36 (mapa de opcodes, com o espaço `custom`).
+3. <a id="nota-3"></a>Manuais das placas DE0-CV e DE2-115 (saída VGA e SDRAM) em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

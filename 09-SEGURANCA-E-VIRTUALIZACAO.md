@@ -40,6 +40,7 @@ Ela usa o modo supervisor, a MMU e o suporte do kernel.
 | `Smdbltrp`, `Ssdbltrp` | `ISA_SMDBLTRP`, `ISA_SSDBLTRP` | Detecta um trap dentro do tratamento de outro | `ISA_ZICSR`; a `Ssdbltrp` exige `PRIV_S_MODE` |
 | Mascaramento de ponteiro | `ISA_SMMPM`, `ISA_SMNPM`, `ISA_SSNPM` | Ignora os bits altos do endereço, para marcar ponteiros | `RV64`; a `Ssnpm` exige também `PRIV_S_MODE` |
 | `Ssstrict` | `ISA_SSSTRICT` | Toda codificação reservada gera instrução ilegal, em vez de executar algo | `ISA_ZICSR` |
+| `Ssqosid` | `ISA_SSQOSID` | CSR `srmcfg` levando `RCID` e `MCID` para qualidade de serviço em caches (controlado pelo bit 55 de `mstateen0`) | `ISA_ZICSR` e `PRIV_S_MODE` |
 | Garantias de perfil | nenhuma | `Ziccif`, `Ssccptr`, `Sstvecd`, `Sstvala`, `Sscounterenw` e `Ssu64xl`, descritas em [PERFIS.md](PERFIS.md) | nenhuma |
 
 Cada exigência tem verificação no pacote de configuração e no Tools.
@@ -126,16 +127,16 @@ Cada mestre de DMA tem um `device_id` fixo, declarado no `platform.yaml`, e cada
 
 ## 8. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification` (unitário por extensão nova e integrado), e todo bloco novo deve manter o fluxo ASIC verde no CI. O Spike e o QEMU atuam como referências adicionais.
 
-### 8.1. Passo 9.0: Demais extensões de máquina
+### 8.1. Passo 9.0: Demais extensões de máquina e `Ssqosid`
 
-As demais extensões de máquina, da seção 3.
+As demais extensões de máquina da seção 3 e o `Ssqosid` (`srmcfg` levando `RCID` e `MCID` à L2 e à L3, usado pelos controladores `CBQRI` do passo SRV.4).
 
-- **Parâmetros:** `ISA_SMSTATEEN`, `SMCSRIND`, `SMDBLTRP`, `SSDBLTRP`, `SMMPM`, `SMNPM`, `SSNPM`, `SSSTRICT`
+- **Parâmetros:** `ISA_SMSTATEEN`, `SMCSRIND`, `SMDBLTRP`, `SSDBLTRP`, `SMMPM`, `SMNPM`, `SSNPM`, `SSSTRICT`, `ISA_SSQOSID`
 - **Depende de:** F8
-- **Repositórios:** Core, Common-Components, Tools
-- **Pronto quando (P9.0):** Testes passam
+- **Repositórios:** Core, Common-Components, Memory, Tools, Certification
+- **Pronto quando (P9.0):** testes passam no ACT4 (Sail, unitário e integrado onde coberto), contra Sail/Spike e no fluxo ASIC, e os identificadores `RCID`/`MCID` chegam à L2 e à L3
 
 ### 8.2. Passo 9.1: Recursos de firmware (`FWFT`)
 
@@ -218,14 +219,14 @@ Um Linux sobre o outro, com KVM, o virtualizador do kernel.
 - **Repositórios:** Insper-RISC-V, Tests
 - **Pronto quando (P9.9):** Na placa, o convidado chega a um shell
 
-### 8.11. Passo 9.10: SBI para convidados
+### 8.11. Passo 9.10: SBI para convidados (`STA` e `NACL`)<sup>[6](#nota-6)</sup>
 
-A `STA` é oferecida pelo hipervisor: numa memória compartilhada de 64 bytes, com um número de sequência que o convidado confere antes e depois de ler, ele informa quantos nanossegundos o processador virtual esperou e se está suspenso. A `NACL` é opcional e serve a um hipervisor que roda dentro de outro, juntando acessos a CSRs do `H`, `HFENCE` e `SRET` numa memória compartilhada para poupar *traps*. O firmware em modo máquina não a implementa quando o `H` está no hardware.
+Implementa as extensões obrigatórias `STA` e `NACL` da SBI. A `STA` informa ao convidado, numa memória compartilhada de 64 bytes com número de sequência conferido antes e depois da leitura, quantos nanossegundos o processador virtual esperou e se está suspenso. A `NACL` acelera um hipervisor que roda dentro de outro, juntando acessos a CSRs do `H`, `HFENCE` e `SRET` numa memória compartilhada para poupar *traps*.
 
 - **Parâmetros:** `ISA_H`
 - **Depende de:** P9.9
 - **Repositórios:** Insper-RISC-V, Tests
-- **Pronto quando (P9.10):** Com dois convidados no mesmo hart, o tempo roubado cresce; a consulta da `NACL` responde de acordo com o que o hipervisor oferece
+- **Pronto quando (P9.10):** com dois convidados no mesmo hart o tempo roubado cresce na `STA`, e um hipervisor aninhado usa `NACL` com os testes da norma passando
 
 ### 8.12. Passo 9.11: Smaia e Ssaia
 
@@ -263,14 +264,14 @@ Segundo estágio e redirecionamento de `MSI`.
 - **Repositórios:** Peripherals, Platform, Tools
 - **Pronto quando (P9.14):** O Linux usa a IOMMU, e um dispositivo é entregue ao convidado
 
-### 8.16. Passo 9.15: Suspensão e energia
+### 8.16. Passo 9.15: Suspensão e energia (`HSM` e `SUSP`)
 
-Suspensão de um hart pela `HSM`, que preserva ou perde o contexto conforme o tipo pedido, e suspensão do sistema inteiro para a memória pela `SUSP`, que exige os outros harts parados. É opcional.
+Implementa a suspensão de um hart pela `HSM` (preservando ou perdendo o contexto conforme o tipo pedido) e a extensão obrigatória `SUSP` da SBI (suspensão do sistema inteiro para a memória, exigindo os outros harts parados).
 
 - **Parâmetros:** nenhum novo
 - **Depende de:** F8
 - **Repositórios:** Platform, Tools, Insper-RISC-V
-- **Pronto quando (P9.15):** O Linux suspende e volta nos dois casos, com o contexto certo na retomada
+- **Pronto quando (P9.15):** o Linux suspende e volta nos dois casos (`HSM` e `SUSP`), com o contexto certo na retomada
 
 ### 8.17. Passo 9.16: Síntese e placa
 
@@ -287,7 +288,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | `lpad`, `sspush`, `sspopchk`, contadores, hipervisor, `AIA` (`APLIC` e `IMSIC`) e IOMMU | Placa, com testes por instrução e de arquitetura na simulação |
+| Hardware | `lpad`, `sspush`, `sspopchk`, `Ssqosid`, contadores, hipervisor, `AIA` (`APLIC` e `IMSIC`), IOMMU e extensões `FWFT`, `SSE`, `STA`, `NACL` e `SUSP` da SBI | Placa, fluxo ASIC e `Certification` (ACT4 contra Sail, unitário e integrado) |
 | C | Programa protegido que roda, um ataque simulado que é barrado e um Linux convidado | Placa, depurado no GDB |
 | C++ | O mesmo programa | Placa, depurado no GDB |
 | Rust | O mesmo programa | Placa, depurado no `rust-gdb` |
@@ -305,10 +306,11 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 ## 11. Notas
 
 1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 34 (`Zicfilp` e `Zicfiss`).
-2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 3.6 e 3.7 (PMA e PMP) e capítulos 4 (`Smstateen`), 5 (`Smcsrind`), 6 (`Smepmp`), 8 (`Smrnmi`), 10 e 17 (`Smdbltrp` e `Ssdbltrp`) e 18 (mascaramento de ponteiro).
+2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 3.6 e 3.7 (PMA e PMP), seção 12.13 (`Ssqosid`) e capítulos 4 (`Smstateen`), 5 (`Smcsrind`), 6 (`Smepmp`), 8 (`Smrnmi`), 10 e 17 (`Smdbltrp` e `Ssdbltrp`) e 18 (mascaramento de ponteiro).
 3. <a id="nota-3"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, capítulos 7 (`Smcntrpmf`), 9 (`Smcdeleg`), 11 (`Smctr`), 13 (`Sstc`) e 15 (`H`).
 4. <a id="nota-4"></a>[*RISC-V Advanced Interrupt Architecture* 1.0](https://docs.riscv.org/reference/aia/_attachments/riscv-interrupts.pdf), especificação à parte dos dois volumes. CSRs no capítulo 2, `IMSIC` no 3 e `APLIC` no 4.
 5. <a id="nota-5"></a>[*RISC-V IOMMU Architecture Specification* 1.0.1](https://docs.riscv.org/reference/iommu/_attachments/riscv-iommu.pdf).
+6. <a id="nota-6"></a>[*RISC-V Supervisor Binary Interface* 3.0](https://docs.riscv.org/reference/sbi/_attachments/riscv-sbi.pdf) (`FWFT`, `SSE`, `PMU`, `STA`, `NACL` e `SUSP`). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

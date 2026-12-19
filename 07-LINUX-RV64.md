@@ -84,7 +84,7 @@ A `Zfhmin` é exigida pelo `RVA22` e a `Zfa` pelo `RVB23`. O que cada uma faz es
 
 ## 7. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification`, e toda extensão `Z*`/`Sv*` nova desta fase deve ser certificada tanto em teste unitário (perfil mínimo isolado) quanto integrada no perfil completo de 64 bits, além de manter o fluxo ASIC verde no CI. O Spike atua na regressão rápida de programas e na comparação de trace.
 
 ### 7.1. Passo 7.0: MMU de 64 bits
 
@@ -226,18 +226,18 @@ Espera em reserva.
 Acesso desalinhado atômico e bloco de reserva.
 
 - **Parâmetros:** `ISA_ZAMA16B`; `MEM_RESERVATION_BYTES` até 64 ou 128
-- **Depende de:** P7.11 a P5.14
-- **Repositórios:** Core, Memory, Tools
-- **Pronto quando (P7.15):** Testes desalinhados e de reserva
+- **Depende de:** P7.11 a P7.14
+- **Repositórios:** Core, Memory, Tools, Certification
+- **Pronto quando (P7.15):** testes desalinhados e de reserva passam no ACT4 (Sail, unitário e integrado) e contra o Spike
 
 ### 7.17. Passo 7.16: Zfhmin e Zfh
 
-Meia precisão. O `Zfhmin` é exigido pelo `RVA22`.
+Meia precisão (incluindo a integração com `Zhinxmin`/`Zhinx` da fase 6). O `Zfhmin` é exigido pelo `RVA22`.
 
 - **Parâmetros:** `ISA_ZFHMIN`, `ISA_ZFH`
 - **Depende de:** F6
-- **Repositórios:** Core, Tools
-- **Pronto quando (P7.16):** Testes de meia precisão
+- **Repositórios:** Core, Tools, Certification
+- **Pronto quando (P7.16):** testes de meia precisão passam em TestFloat, no ACT4 (Sail, unitário e integrado) e no fluxo ASIC
 
 ### 7.18. Passo 7.17: Zfa
 
@@ -245,17 +245,17 @@ Instruções adicionais, exigidas pelo `RVB23`.
 
 - **Parâmetros:** `ISA_ZFA`
 - **Depende de:** F6
-- **Repositórios:** Core, Tools
-- **Pronto quando (P7.17):** Testes contra o Spike
+- **Repositórios:** Core, Tools, Certification
+- **Pronto quando (P7.17):** `Zfa` passa no ACT4 (Sail, unitário e integrado), contra o Spike e no fluxo ASIC
 
-### 7.19. Passo 7.18: Síntese, placa e perfis
+### 7.19. Passo 7.18: Síntese, placa, ASIC e certificação de todos os perfis `RVA20`, `RVA22` e `RVB23`
 
-Mede o custo das extensões da fase e confere as metas `RVA20`, `RVA22` e `RVB23` de [PERFIS.md](PERFIS.md).
+Mede o custo das extensões da fase em FPGA e no fluxo ASIC e certifica no `Certification` (ACT4 contra o Sail) **todos** os perfis das famílias `RVA20` (`RVA20U64` e `RVA20S64`), `RVA22` (`RVA22U64` e `RVA22S64`) e `RVB23` (`RVB23U64` e `RVB23S64`) de [PERFIS.md](PERFIS.md), além dos perfis mínimos unitários de cada extensão nova da fase e do perfil completo integrado de `RV64`.
 
-- **Parâmetros:** meta de 100 MHz; nome do perfil
+- **Parâmetros:** meta de 100 MHz; `ISA_PROFILE` (`RVA20U64`, `RVA20S64`, `RVA22U64`, `RVA22S64`, `RVB23U64`, `RVB23S64`)
 - **Depende de:** P7.1, P7.2, P7.8, P7.9, P7.10, P7.15, P7.16 e P7.17
-- **Repositórios:** Tools, Insper-RISC-V
-- **Pronto quando (P7.18):** ALMs, blocos e Fmax registrados, e cada perfil é conferido pelo Tools e roda o seu software de referência
+- **Repositórios:** Tools, Insper-RISC-V, Certification
+- **Pronto quando (P7.18):** ALMs, blocos, área ASIC e Fmax registrados, cada perfil de `RVA20`, `RVA22` e `RVB23` é conferido no Tools e na elaboração e passa no `Certification` (ACT4 com Sail) junto dos perfis mínimos por extensão e do perfil completo `RV64`, e o software de referência roda na placa
 
 ## 8. Fechamento da fase (portão F7)
 
@@ -263,7 +263,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Boot do Linux de 64 bits, falhas de página em `Sv39`, cada instrução das extensões da fase e os perfis | Placa, com testes por instrução e de arquitetura na simulação |
+| Hardware | Boot do Linux de 64 bits, falhas de página em `Sv39`, cada extensão `Z*`/`Sv*` da fase (unitário e integrado) e todos os perfis `RVA20`, `RVA22` e `RVB23` | Placa, fluxo ASIC e `Certification` (ACT4 contra Sail) |
 | C | Um programa de usuário com arquivo, processo, threads (`pthread.h` e `threads.h`), contagem de bits e tipos atômicos | Placa, depurado no GDB |
 | C++ | O mesmo programa, com `std::thread` e `std::atomic` sobre Linux | Placa, depurado no GDB |
 | Rust | O mesmo programa, com `std::thread` nativo do `std` sobre `riscv64gc` Linux | Placa, depurado no `rust-gdb` |
@@ -282,8 +282,8 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 ## 10. Notas
 
 1. <a id="nota-1"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 12.7 (`Svnapot`), 12.8 (`Svpbmt`), 12.9 (`Svinval`), 12.10 (`Svadu`), 12.11 (`Svvptc`) e 12.12 (`Svrsw60t59b`). A `Svade` está descrita junto da `Svadu` e do bit `ADUE`.
-2. <a id="nota-2"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, seção 30.1 (`B`, com `Zba`, `Zbb` e `Zbs`). Exemplos de código no apêndice E.
-3. <a id="nota-3"></a>Perfis RISC-V, [*RVA23* versão 1.0](https://docs.riscv.org/reference/rva23/_attachments/rva23-profile.pdf), para `Za64rs`, `Za128rs` e `Zama16b`.
+2. <a id="nota-2"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 13 a 17 (`Za*`), 24 e 26 (`Zfh`, `Zfa`), 29 (`Zcb`), 30 (`B`) e 32 (`Zbc`, `Zbk*`, `Zkt`).
+3. <a id="nota-3"></a>Perfis RISC-V: [*RISC-V Profiles* 1.0](https://docs.riscv.org/reference/rva20-rvi20-rva22/_attachments/RISC-V_Profiles.pdf) (`RVA20`, `RVA22`), [*RVB23 Profile* 1.0](https://docs.riscv.org/reference/rvb23/_attachments/rvb23-profile.pdf) e [*RVA23* 1.0](https://docs.riscv.org/reference/rva23/_attachments/rva23-profile.pdf) (`Za64rs`, `Za128rs`, `Zama16b`). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

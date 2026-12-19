@@ -62,14 +62,14 @@ A conferência nasce no passo 1.8.
 
 1. O Tools recebe o nome do perfil e confere que a configuração liga tudo o que ele obriga. Falta um item, é erro, com o nome do que falta.
 2. A mesma regra fica na elaboração, como nas demais dependências.
-3. No `Certification` (ACT4 validado contra o Sail, o modelo formal de referência da RISC-V International), além dos perfis formais da RISC-V (`RVI20U32`, `MC100-32` e `MC200-32`), cada extensão implementada pelo núcleo com pasta no ACT4 roda em seu perfil mínimo (teste unitário da extensão, nas bases `I` e `E`), e todas as extensões implementadas rodam juntas no perfil completo de cada base (`rv32im_full`, `rv32em_full` e variantes com `Zifencei`, como teste de integração). Extensões sem pasta no ACT4 são validadas contra o Sail (onde suportado), por testes dirigidos, Spike e provas formais.
+3. No `Certification` (ACT4 validado contra o Sail, o modelo formal de referência da RISC-V International), a regra vale em **todas as fases**: toda extensão `ISA_*`/`Z*`/`S*` nova com pasta no ACT4 roda em seu perfil mínimo (teste unitário da extensão, nas bases aplicáveis) e no perfil completo integrado da fase com todas as extensões ligadas juntas, além da certificação formal de todos os perfis-alvo da fase (`RVI20U32` com `ISA_ZTSO = true`, `MC100-32` com `ISA_ZTSO = true` e `MC200-32` com `ISA_ZTSO = true` no passo 1.8; `RVI20U64` no passo 5.14; todos os perfis `RVA20U64`, `RVA20S64`, `RVA22U64`, `RVA22S64`, `RVB23U64` e `RVB23S64` no passo 7.18; e `RVA23U64` e `RVA23S64` no passo 11.5). Extensões sem pasta no ACT4 são validadas contra o Sail (onde suportado), por testes dirigidos, Spike e provas formais.
 4. O software de referência do perfil roda: programas de usuário nas metas `U` e o Linux nas metas `S`.
 
 Um perfil só é declarado atendido com todos esses itens. As placas do laboratório podem não comportar um `RVA23` completo, e nesse caso a prova é em simulação.
 
 ## 6. Plataforma de servidor
 
-A [*RISC-V Server Platform*](https://docs.riscv.org/reference/server-platform/_attachments/riscv-server-platform.pdf) 1.0 define o que um servidor precisa ter além do processador: perfil `RVA23S64`, UEFI e ACPI, periféricos PCIe, TPM e raiz de confiança em hardware. Ela é uma meta opcional, descrita em [SERVIDOR.md](SERVIDOR.md). Alguns requisitos dela entram nas fases, porque custam pouco:
+A [*RISC-V Server Platform*](https://docs.riscv.org/reference/server-platform/_attachments/riscv-server-platform.pdf) 1.0 define o que um servidor precisa ter além do processador: perfil `RVA23S64`, UEFI e ACPI, periféricos PCIe, TPM e raiz de confiança em hardware. Ela integra a linha principal em [SERVIDOR.md](SERVIDOR.md). Alguns requisitos dela entram antes, porque custam pouco:
 
 | Requisito | Passo |
 | :--- | :--- |

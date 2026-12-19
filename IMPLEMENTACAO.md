@@ -33,6 +33,8 @@ Um cartão cuja decisão não foi aprovada não começa. A recomendação escrit
 | Endereço | Nenhum módulo de RTL nem de software supõe 32 bits; usar `addr_st` ou `ADDR_BITS` |
 | Dependências | Toda constante ou generic que depende de outro tem verificação nos dois lugares, no pacote de configuração (`check_config`) e no Tools, com teste de cada uma |
 | Pontos centrais | Uma extensão nova entra mexendo só na sua pasta e na tabela de extensões; o PR que editar uma lista central é recusado |
+| Certificação | Toda extensão nova (`ISA_*`, `Z*` ou `S*`) em qualquer fase fecha com ACT4 (Sail) unitário (perfil mínimo) e integrado (perfil completo) no `Certification` |
+| ASIC | Todo bloco e toda extensão nova deve ser compatível com ASIC (`riscv-tools asic check` verde no CI), conforme [ASIC.md](ASIC.md) |
 
 ### 2.1. Guias de contribuição, responsabilidade do orquestrador
 
@@ -75,10 +77,10 @@ Detalhe em [01-FASE1-MC200-DEPURACAO.md](01-FASE1-MC200-DEPURACAO.md).
 | 1.2 | Common-Components, Tools, Core, Memory, Peripherals, Platform, FreeRTOS, Tests, Certification | Endereço físico `ADDR_BITS` sem mínimo fixo e trava de PMP | P1.1 |
 | 1.3 | todos | Alinhamento de submódulos, CI verde e programas base C, C++ e Rust com GDB no Spike | P1.1 |
 | 1.4 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Certification | Multiplicador e divisor parametrizáveis (`M` para FPGA e ASIC) | P1.3 |
-| 1.5 | Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), cache e FreeRTOS com `C` e threads POSIX e C11/C23 (sem `A`) | P1.3 |
+| 1.5 | Common-Components, Tools, Infra, Core, Memory, Platform, FreeRTOS, Tests, Certification | Comprimidas (`C`, `Zce`, `Zcmop`), `Zilsd`/`Zclsd`, cache e FreeRTOS com `C` e threads POSIX e C11/C23 (sem `A`) | P1.3 |
 | 1.6 | Common-Components, Tools, Core, Platform, Tests, Certification | Manipulação de bits (`B` e `Zbc`/`Zbk*`) em RV32 | P1.3 |
 | 1.7 | Common-Components, Tools, Core, Platform, Insper-RISC-V, Tests, Certification | Modo usuário `U`, `Smpmp`, `Smepmp` e `Smrnmi` (com `RVFI` em modo U) | P1.3 |
-| 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação: `RVI20U32`, `MC100-32`, `MC200-32`, mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
+| 1.8 | Tools, Common-Components, Core, Tests, Certification | Certificação (ACT4/Sail): `RVI20U32`, `MC100-32` e `MC200-32` (`ISA_ZTSO = true`), mínimos por extensão e completos `I`/`E` | P1.2, P1.4, P1.5, P1.6 e P1.7 |
 | 1.9 | Common-Components, Core, Tools | Modo de depuração (`Sdext`) | P1.8 |
 | 1.10 | Core, Peripherals, Platform, Tools | Debug Module e JTAG | P1.9 |
 | 1.11 | Core, Tools, Tests | Pontos de parada (`Sdtrig`) | P1.9 |
@@ -115,7 +117,7 @@ Detalhe em [02-ATOMICAS-E-PRIVILEGIO.md](02-ATOMICAS-E-PRIVILEGIO.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 2.0 | Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests | Atômicas `A` (`Zaamo` e `Zalrsc`) em RV32 e revisão do `FreeRTOS` POSIX para `A` | FV |
+| 2.0 | Common-Components, Tools, Core, Memory, Platform, FreeRTOS, Tests, Certification | Atômicas `A` (`Zaamo` e `Zalrsc`) em RV32 e revisão do `FreeRTOS` POSIX para `A` | FV |
 | 2.1 | Core, Common-Components, Platform, Tools | Atributos PMA do mapa | FV |
 | 2.2 | Core, Common-Components, Tools | Modo supervisor | P2.1 |
 | 2.3 | Common-Components, Core, Memory, Platform, Tools | MMU de 32 bits (`Sv32`) | P2.2 |
@@ -144,19 +146,33 @@ Detalhe em [04-MEMORIA.md](04-MEMORIA.md).
 | 4.1 | Core, Memory, Platform, Tools | AXI4 | P4.0 |
 | 4.2 | Memory, Platform, Tools | Linha da L1 | P4.1 |
 | 4.3 | Core, Peripherals, Memory, Platform, Tools | Mestre de DMA e destino de trace na memória (`SMEM`) | P4.1 |
-| 4.4 | Core, Memory, Tools | CMO | P4.2 e P4.3 |
-| 4.5 | Core, Memory, Tools | Ordem de memória | P4.1 |
+| 4.4 | Core, Memory, Tools, Certification | CMO | P4.2 e P4.3 |
+| 4.5 | Core, Memory, Tools, Certification | Ordem de memória (`RVWMO` e `Ztso`) | P4.1 |
 | 4.6 | Common-Components, Core, Memory, Peripherals, Platform, Tools, Tests, Certification | Larguras de dados e de endereço do barramento | P4.1 e P4.2 |
 | 4.7 | Insper-RISC-V | Síntese e placa | P4.4, P4.5 e P4.6 |
 | F4 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P4.7 e os demais cartões da fase |
 
-### 4.6. Fase 5, RV64 IMAC
+### 4.6. Etapa ASIC (linha principal)
+
+Detalhe em [ASIC.md](ASIC.md). Os passos S.0 e S.1 começam após F1; S.2 a S.5 fecham após F4 no portão `FS`, que libera a fase 5.
+
+| Cartão | Repositórios | Entrega | Depende |
+| :--- | :--- | :--- | :--- |
+| S.0 | Infra | Imagem com o fluxo | F1, decisão 4 |
+| S.1 | Tools | Síntese com células | PS.0 |
+| S.2 | Memory, Tools | Macros de memória | PS.1 e F4 |
+| S.3 | Tools, Insper-RISC-V | Layout | PS.2 |
+| S.4 | Tools, Insper-RISC-V | Netlist | PS.3 |
+| S.5 | Tools, Platform, PlatformApp | Entrega | PS.4 |
+| FS | Tests, VSCode, Insper-RISC-V | Fechamento: programas em C, C++ e Rust sobre a netlist | PS.5 e os demais cartões da etapa |
+
+### 4.7. Fase 5, RV64 IMAC
 
 Detalhe em [05-RV64.md](05-RV64.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 5.0 | Core, Insper-RISC-V | Guardar a referência do RV32 | F4 |
+| 5.0 | Core, Insper-RISC-V | Guardar a referência do RV32 | FS |
 | 5.1 | Core | Caminho de dados em 64 bits | P5.0 |
 | 5.2 | Core | Loads e stores alinhados | P5.1 |
 | 5.3 | Core | CSRs e traps | P5.2 |
@@ -173,20 +189,22 @@ Detalhe em [05-RV64.md](05-RV64.md).
 | 5.14 | Insper-RISC-V | Síntese, placa e perfil `RVI20U64` | P5.12 e P5.13 |
 | F5 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P5.14 e os demais cartões da fase |
 
-### 4.7. Fase 6, `F` e `D`
+### 4.8. Fase 6, `F`, `D`, `Q` e `Zfinx`
 
 Detalhe em [06-FLOAT.md](06-FLOAT.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 6.0 | Common-Components, Tools, Core | F | F5 |
-| 6.1 | Core | D | P6.0 |
-| 6.2 | Tools, Insper-RISC-V, FreeRTOS | Software | P6.1 |
-| 6.3 | Core | Zcf e Zcd | P6.1 |
-| 6.4 | Insper-RISC-V | Síntese e placa | P6.2 e P6.3 |
-| F6 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P6.4 e os demais cartões da fase |
+| 6.0 | Common-Components, Tools, Core, Certification | `F` | F5 |
+| 6.1 | Core, Certification | `D` | P6.0 |
+| 6.2 | Common-Components, Core, Memory, Tools, Certification | `Q` (128 bits) | P6.1 |
+| 6.3 | Common-Components, Core, Tools, Certification | `Zfinx`, `Zdinx`, `Zhinxmin` e `Zhinx` | P6.1 |
+| 6.4 | Tools, Insper-RISC-V, FreeRTOS | Software (`F`, `D`, `Q` e `Zfinx`) | P6.1 |
+| 6.5 | Core, Certification | `Zcf` e `Zcd` | P6.1 |
+| 6.6 | Insper-RISC-V | Síntese, ASIC e placa | P6.2, P6.3, P6.4 e P6.5 |
+| F6 | Tests, VSCode, Insper-RISC-V, Certification | Fechamento: `F`, `D`, `Q` e `Zfinx` no hardware (ACT4/Sail e TestFloat) e programas em C, C++ e Rust | P6.6 e os demais cartões da fase |
 
-### 4.8. Fase 7, `Sv39`, Linux em RV64 e perfis
+### 4.9. Fase 7, `Sv39`, Linux em RV64 e perfis
 
 Detalhe em [07-LINUX-RV64.md](07-LINUX-RV64.md).
 
@@ -195,25 +213,25 @@ Detalhe em [07-LINUX-RV64.md](07-LINUX-RV64.md).
 | 7.0 | Core, Tools | MMU de 64 bits | F6 |
 | 7.1 | Core, Tools | Extensões da tradução | P7.0 |
 | 7.2 | Tools, Insper-RISC-V | Linux RV64 | P7.0 |
-| 7.3 | Common-Components, Tools, Core | Zba em RV64 | P7.2 |
-| 7.4 | Core | Zbb em RV64 | P7.3 |
-| 7.5 | Core, Tools | Zbs e `B` em RV64 | P7.4 |
-| 7.6 | Core, Tools | Zbc em RV64 | P7.5 |
-| 7.7 | Core, Tools | Zbkb, Zbkc e Zbkx em RV64 | P7.6 |
-| 7.8 | Core, Tools | Zkt | P7.7 |
-| 7.9 | Core, Tools | Zcb em RV64 | P7.5 |
-| 7.10 | Core, Tools | Zcmop em RV64 | F6 |
-| 7.11 | Core, Tools | Zacas | F6 |
-| 7.12 | Core, Memory, Tools | Zabha | F6 |
-| 7.13 | Core, Tools | Zawrs | F6 |
-| 7.14 | Core, Tools | Zalasr | F6 |
-| 7.15 | Core, Memory, Tools | Zama16b e reserva | P7.11 a P7.14 |
-| 7.16 | Core, Tools | Zfhmin e Zfh | F6 |
-| 7.17 | Core, Tools | Zfa | F6 |
-| 7.18 | Tools, Insper-RISC-V | Síntese, placa e perfis RVA20, RVA22 e RVB23 | P7.1, P7.2, P7.8, P7.9, P7.10, P7.15, P7.16 e P7.17 |
-| F7 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P7.18 e os demais cartões da fase |
+| 7.3 | Common-Components, Tools, Core, Certification | Zba em RV64 | P7.2 |
+| 7.4 | Core, Certification | Zbb em RV64 | P7.3 |
+| 7.5 | Core, Tools, Certification | Zbs e `B` em RV64 | P7.4 |
+| 7.6 | Core, Tools, Certification | Zbc em RV64 | P7.5 |
+| 7.7 | Core, Tools, Certification | Zbkb, Zbkc e Zbkx em RV64 | P7.6 |
+| 7.8 | Core, Tools, Certification | Zkt | P7.7 |
+| 7.9 | Core, Tools, Certification | Zcb em RV64 | P7.5 |
+| 7.10 | Core, Tools, Certification | Zcmop em RV64 | F6 |
+| 7.11 | Core, Tools, Certification | Zacas | F6 |
+| 7.12 | Core, Memory, Tools, Certification | Zabha | F6 |
+| 7.13 | Core, Tools, Certification | Zawrs | F6 |
+| 7.14 | Core, Tools, Certification | Zalasr | F6 |
+| 7.15 | Core, Memory, Tools, Certification | Zama16b e reserva | P7.11 a P7.14 |
+| 7.16 | Core, Tools, Certification | Zfhmin e Zfh | F6 |
+| 7.17 | Core, Tools, Certification | Zfa | F6 |
+| 7.18 | Tools, Insper-RISC-V, Certification | Síntese, placa e todos os perfis `RVA20`, `RVA22` e `RVB23` | P7.1, P7.2, P7.8, P7.9, P7.10, P7.15, P7.16 e P7.17 |
+| F7 | Tests, VSCode, Insper-RISC-V, Certification | Fechamento: instruções no hardware, todos os perfis `RVA20`, `RVA22` e `RVB23` no ACT4 e programas em C, C++ e Rust | P7.18 e os demais cartões da fase |
 
-### 4.9. Fase 8, vários harts
+### 4.10. Fase 8, vários harts
 
 Detalhe em [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md).
 
@@ -222,36 +240,37 @@ Detalhe em [08-VARIOS-HARTS.md](08-VARIOS-HARTS.md).
 | 8.0 | Tools | Formato da plataforma | F7 |
 | 8.1 | Core, Insper-RISC-V, Peripherals, Platform | Hardware de vários harts | P8.0 |
 | 8.2 | Tools, Insper-RISC-V, FreeRTOS | Software de vários harts (Linux SMP e `FreeRTOS` SMP) | P8.1 |
-| 8.3 | Memory, Platform, Tools | L2 | P8.2 |
+| 8.3 | Core, Memory, Platform, Tools, Certification | L2, coerência, `RVWMO` e `Ztso` | P8.2 |
 | 8.4 | Core, Peripherals, Platform, Tools | Threads de hardware | P8.2 |
-| F8 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P8.3, P8.4 e os demais cartões da fase |
+| 8.5 | Memory, Platform, Tools | Cache L3 (simulação e ASIC) | P8.3 |
+| F8 | Tests, VSCode, Insper-RISC-V, Certification | Fechamento: vários harts, L2, L3, `RVWMO`/`Ztso` e programas em C, C++ e Rust | P8.3, P8.4, P8.5 e os demais cartões da fase |
 
-### 4.10. Fase 9, CFI, hipervisor e `AIA`
+### 4.11. Fase 9, CFI, hipervisor e `AIA`
 
 Detalhe em [09-SEGURANCA-E-VIRTUALIZACAO.md](09-SEGURANCA-E-VIRTUALIZACAO.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 9.0 | Core, Common-Components, Tools | Demais extensões de máquina (sem `Smrnmi`, já na fase 1) | F8 |
+| 9.0 | Core, Common-Components, Memory, Tools, Certification | Demais extensões de máquina e `Ssqosid` (sem `Smrnmi`, já na fase 1) | F8 |
 | 9.1 | Tools, Insper-RISC-V | Recursos de firmware (`FWFT`) | P9.0 |
 | 9.2 | Tools, Insper-RISC-V | Eventos de software (`SSE`) | P9.0 e P9.1 |
-| 9.3 | Common-Components, Tools, Core | Zicfilp | F8 |
-| 9.4 | Core | Zicfiss | P9.3 |
+| 9.3 | Common-Components, Tools, Core, Certification | Zicfilp | F8 |
+| 9.4 | Core, Certification | Zicfiss | P9.3 |
 | 9.5 | Tools, Insper-RISC-V | Software | P9.1 e P9.4 |
 | 9.6 | Peripherals, Memory, Platform, Tools | IOMMU | F8 |
-| 9.7 | Core, Tools | Contadores do supervisor | P9.0 |
-| 9.8 | Core, Tools | Hipervisor | F8 |
+| 9.7 | Core, Tools, Certification | Contadores do supervisor | P9.0 |
+| 9.8 | Core, Tools, Certification | Hipervisor | F8 |
 | 9.9 | Insper-RISC-V, Tests | Linux convidado | P9.7 e P9.8 |
-| 9.10 | Insper-RISC-V, Tests | SBI para convidados | P9.9 |
-| 9.11 | Core, Common-Components, Tools | Smaia e Ssaia | F8 |
+| 9.10 | Insper-RISC-V, Tests | SBI obrigatória para convidados (`STA` e `NACL`) | P9.9 |
+| 9.11 | Core, Common-Components, Tools, Certification | Smaia e Ssaia | F8 |
 | 9.12 | Peripherals, Platform, Tools | APLIC | P9.11 |
 | 9.13 | Core, Peripherals, Platform, Tools | IMSIC | P9.12 e P9.9 |
 | 9.14 | Peripherals, Platform, Tools | IOMMU para máquinas virtuais | P9.6, P9.8 e P9.13 |
-| 9.15 | Platform, Tools, Insper-RISC-V | Suspensão e energia | F8 |
+| 9.15 | Platform, Tools, Insper-RISC-V | Suspensão e energia obrigatórias (`HSM` e `SUSP`) | F8 |
 | 9.16 | Insper-RISC-V | Síntese e placa | P9.2, P9.5, P9.10, P9.14 e P9.15 |
-| F9 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P9.16 e os demais cartões da fase |
+| F9 | Tests, VSCode, Insper-RISC-V, Certification | Fechamento: instruções no hardware e programas em C, C++ e Rust | P9.16 e os demais cartões da fase |
 
-### 4.11. Fase 10, vetores (`V`)
+### 4.12. Fase 10, vetores (`V`)
 
 Detalhe em [10-VETORIAL.md](10-VETORIAL.md).
 
@@ -262,27 +281,27 @@ Detalhe em [10-VETORIAL.md](10-VETORIAL.md).
 | 10.2 | Core | Aritmética | P10.1 |
 | 10.3 | Core | Demais instruções | P10.2 |
 | 10.4 | Core | 64 bits e float | P10.3 |
-| 10.5 | Core, Tools | Zfbfmin | F9 |
+| 10.5 | Core, Tools, Certification | Zfbfmin | F9 |
 | 10.6 | Tools, Certification, Core, FreeRTOS | V completo | P10.4 e P10.5 |
 | 10.7 | Insper-RISC-V | Síntese e placa | P10.6 |
 | 10.8 | Infra, Tools, Tests | Intrínsecos de vetor em C e C++ | P10.6 |
-| F10 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P10.7, P10.8 e os demais cartões da fase |
+| F10 | Tests, VSCode, Insper-RISC-V, Certification | Fechamento: instruções no hardware e programas em C, C++ e Rust | P10.7, P10.8 e os demais cartões da fase |
 
-### 4.12. Fase 11, criptografia
+### 4.13. Fase 11, criptografia
 
 Detalhe em [11-CRIPTO.md](11-CRIPTO.md).
 
 | Cartão | Repositórios | Entrega | Depende |
 | :--- | :--- | :--- | :--- |
-| 11.0 | Common-Components, Tools, Core | Escalar | F10 |
-| 11.1 | Core, Tools | Entropia e grupos | P11.0 |
-| 11.2 | Core, Tools | Bits e carry-less em vetor | P11.0 |
-| 11.3 | Core, Tools | GCM, AES e SHA em vetor | P11.2 |
-| 11.4 | Core, Tools | SM, grupos e latência fixa | P11.3 |
-| 11.5 | Tools, Insper-RISC-V | Síntese, placa e perfil RVA23 | P11.1 e P11.4 |
-| F11 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P11.5 e os demais cartões da fase |
+| 11.0 | Common-Components, Tools, Core, Certification | Escalar | F10 |
+| 11.1 | Core, Tools, Certification | Entropia e grupos | P11.0 |
+| 11.2 | Core, Tools, Certification | Bits e carry-less em vetor | P11.0 |
+| 11.3 | Core, Tools, Certification | GCM, AES e SHA em vetor | P11.2 |
+| 11.4 | Core, Tools, Certification | SM, grupos e latência fixa | P11.3 |
+| 11.5 | Tools, Insper-RISC-V, Certification | Síntese, placa e perfil `RVA23` | P11.1 e P11.4 |
+| F11 | Tests, VSCode, Insper-RISC-V, Certification | Fechamento: instruções no hardware e programas em C, C++ e Rust | P11.5 e os demais cartões da fase |
 
-### 4.13. Fase 12, TPU
+### 4.14. Fase 12, TPU
 
 Detalhe em [12-TPU.md](12-TPU.md).
 
@@ -296,7 +315,30 @@ Detalhe em [12-TPU.md](12-TPU.md).
 | 12.5 | TPU, Insper-RISC-V | Demonstração | P12.4 |
 | F12 | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | P12.5 e os demais cartões da fase |
 
-### 4.14. Trilha da GPU
+### 4.15. Etapa de plataforma de servidor (linha principal)
+
+Detalhe em [SERVIDOR.md](SERVIDOR.md). Começa depois de `F11` e fecha no portão `FSRV`.
+
+| Cartão | Repositórios | Entrega | Depende |
+| :--- | :--- | :--- | :--- |
+| SRV.0 | Tools, Core | Conferir o processador | F11 |
+| SRV.1 | Core, Peripherals, Platform, Tools | Tempo e interrupções | PSRV.0 |
+| SRV.2 | Peripherals, Platform, Tools | IOMMU de servidor | PSRV.1 |
+| SRV.3 | Peripherals, Platform, Tools | Raiz PCIe | PSRV.2 |
+| SRV.4 | Core, Memory, Peripherals, Platform, Tools | Erros, qualidade de serviço e contadores | PSRV.3 e P9.0 |
+| SRV.5 | Peripherals, Platform, Tools | Periféricos de servidor | PSRV.1 |
+| SRV.6 | Tools, Insper-RISC-V | Firmware padrão | PSRV.3 e PSRV.5 |
+| SRV.7 | Platform, Peripherals, Tools | Segurança | PSRV.6 |
+| SRV.8 | Platform, Tools | Gerência | PSRV.6 |
+| SRV.9 | Insper-RISC-V, Tests | Demonstração | PSRV.4, PSRV.7, PSRV.8, PSRV.10, PSRV.11, PSRV.12, PSRV.13 e PSRV.14 |
+| SRV.10 | Tools, Insper-RISC-V | ACPI e SMBIOS completos | PSRV.6 |
+| SRV.11 | Tools, Insper-RISC-V | Serviços do UEFI, *secure boot* e atualização | PSRV.6 |
+| SRV.12 | Platform, Peripherals, Tools, Insper-RISC-V | Microcontrolador de plataforma, `RPMI`, `CPPC` e `MPXY` | PSRV.6 |
+| SRV.13 | Tools, Insper-RISC-V | Energia pelo `ACPI` (`FFH`) | PSRV.10, P9.15 e PSRV.12 |
+| SRV.14 | Tools, Insper-RISC-V | Qualidade de serviço para o sistema (`RQSC`) | PSRV.4 e PSRV.10 |
+| FSRV | Tests, VSCode, Insper-RISC-V | Fechamento: serviço sobre uma distribuição em C, C++ e Rust | PSRV.9 e os demais cartões da etapa |
+
+### 4.16. Trilha da GPU
 
 Detalhe em [TRILHA-GPU.md](TRILHA-GPU.md).
 
@@ -311,13 +353,13 @@ Detalhe em [TRILHA-GPU.md](TRILHA-GPU.md).
 | G.6 | GPU | Unidade escalar | PG.3 |
 | G.7 | GPU, Peripherals, Insper-RISC-V | Renderização imediata | PG.5 |
 | G.8 | GPU | Renderização por blocos | PG.7 |
-| G.9 | GPU | Blocos com visibilidade adiada | PG.8 |
+| G.9 | GPU | Blocos com visibilidade adiada (`TBDR`) | PG.8 |
 | G.10 | GPU, Core | GPU em modo SIMD | PG.5 e P10.7 |
 | G.11 | GPU, TPU | Tensores dentro da GPU | PG.5 e P12.5 |
 | G.12 | Insper-RISC-V | Aceleradores juntos | PG.5, P8.2 e P12.5 |
 | FG | Tests, VSCode, Insper-RISC-V | Fechamento: instruções no hardware e programas em C, C++ e Rust | PG.5 e PG.6 |
 
-### 4.15. Trilha da NPU
+### 4.17. Trilha da NPU
 
 Detalhe em [NPU.md](NPU.md).
 
@@ -335,21 +377,7 @@ Detalhe em [NPU.md](NPU.md).
 | NPU.9 | NPU, Platform, Tools, Insper-RISC-V | NPU atrás da IOMMU | PNPU.8 e P9.6 |
 | FNPU | Tests, VSCode, Insper-RISC-V | Fechamento: rede de teste na placa, em C, C++ e Rust | PNPU.7, PNPU.8 e os demais cartões da trilha, menos NPU.9 |
 
-### 4.16. Trilha ASIC
-
-Detalhe em [ASIC.md](ASIC.md).
-
-| Cartão | Repositórios | Entrega | Depende |
-| :--- | :--- | :--- | :--- |
-| S.0 | Infra | Imagem com o fluxo | F1, decisão 4 |
-| S.1 | Tools | Síntese com células | PS.0 |
-| S.2 | Memory, Tools | Macros de memória | PS.1 e F4 |
-| S.3 | Tools, Insper-RISC-V | Layout | PS.2 |
-| S.4 | Tools, Insper-RISC-V | Netlist | PS.3 |
-| S.5 | Tools, Platform, PlatformApp | Entrega | PS.4 |
-| FS | Tests, VSCode, Insper-RISC-V | Fechamento: programas em C, C++ e Rust sobre a netlist | PS.5 e os demais cartões da trilha |
-
-### 4.17. Trilha de tolerância a falhas
+### 4.18. Trilha de tolerância a falhas
 
 Detalhe em [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md). O critério de pronto de cada passo está na seção 9 desse documento.
 
@@ -367,43 +395,7 @@ Detalhe em [TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md). O critério de pron
 | H.9 | Common-Components, Peripherals, Platform, Tools | Bancos de registros `RERI` | PH.4 |
 | H.10 | Core, Memory, Peripherals, Common-Components, Tools | Envenenamento e exceção de erro de hardware | PH.1 e PH.9 |
 
-### 4.18. Metas opcionais
-
-Detalhe em [METAS-OPCIONAIS.md](METAS-OPCIONAIS.md). Estes cartões só começam a pedido do usuário.
-
-| Cartão | Repositórios | Entrega | Depende |
-| :--- | :--- | :--- | :--- |
-| O.0 | Core, Memory, Tools | Q | P7.16 |
-| O.1 | Core, Tools | Zfinx e família | P7.16 |
-| O.2 | Core, Memory, Tools | Ztso | P8.3 |
-| O.3 | Core, Tools | Zilsd e Zclsd | P1.5 |
-| O.4 | Memory, Platform, Tools | L3 | P8.3 |
-| O.5 | Core, Memory, Tools | Ssqosid | P8.3 e P9.0 |
-
-### 4.19. Meta opcional, plataforma de servidor
-
-Detalhe em [SERVIDOR.md](SERVIDOR.md). Estes cartões só começam a pedido do usuário.
-
-| Cartão | Repositórios | Entrega | Depende |
-| :--- | :--- | :--- | :--- |
-| SRV.0 | Tools, Core | Conferir o processador | F11 |
-| SRV.1 | Core, Peripherals, Platform, Tools | Tempo e interrupções | PSRV.0 |
-| SRV.2 | Peripherals, Platform, Tools | IOMMU de servidor | PSRV.1 |
-| SRV.3 | Peripherals, Platform, Tools | Raiz PCIe | PSRV.2 |
-| SRV.4 | Core, Memory, Peripherals, Platform, Tools | Erros, qualidade de serviço e contadores | PSRV.3 e PO.5 |
-| SRV.5 | Peripherals, Platform, Tools | Periféricos de servidor | PSRV.1 |
-| SRV.6 | Tools, Insper-RISC-V | Firmware padrão | PSRV.3 e PSRV.5 |
-| SRV.7 | Platform, Peripherals, Tools | Segurança | PSRV.6 |
-| SRV.8 | Platform, Tools | Gerência | PSRV.6 |
-| SRV.9 | Insper-RISC-V, Tests | Demonstração | PSRV.4, PSRV.7, PSRV.8, PSRV.10, PSRV.11 e PSRV.14 |
-| SRV.10 | Tools, Insper-RISC-V | ACPI e SMBIOS completos | PSRV.6 |
-| SRV.11 | Tools, Insper-RISC-V | Serviços do UEFI, *secure boot* e atualização | PSRV.6 |
-| SRV.12 | Platform, Peripherals, Tools, Insper-RISC-V | Microcontrolador de plataforma, `RPMI` e `MPXY` | PSRV.6 |
-| SRV.13 | Tools, Insper-RISC-V | Energia pelo `ACPI` (`FFH`) | PSRV.10, P9.15 e, para `CPPC`, PSRV.12 |
-| SRV.14 | Tools, Insper-RISC-V | Qualidade de serviço para o sistema (`RQSC`) | PSRV.4 e PSRV.10 |
-| FSRV | Tests, VSCode, Insper-RISC-V | Fechamento: serviço sobre uma distribuição em C, C++ e Rust | PSRV.9 e os demais cartões da meta |
-
-### 4.20. Trilha de periféricos
+### 4.19. Trilha de periféricos
 
 Detalhe em [TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md).
 

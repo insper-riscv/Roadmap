@@ -22,7 +22,7 @@ Cada exigência é verificada no pacote de configuração e no Tools.
 
 ## 3. Hardware fora do chip
 
-CAN e LIN precisam de um transceptor, o circuito que converte os níveis lógicos nos sinais do barramento. As placas DE0-CV e DE2-115 não o trazem, então os passos de placa usam um módulo ligado aos pinos de expansão.
+CAN e LIN precisam de um transceptor, o circuito que converte os níveis lógicos nos sinais do barramento. As placas DE0-CV e DE2-115<sup>[3](#nota-3)</sup> não o trazem, então os passos de placa usam um módulo ligado aos pinos de expansão. Todo periférico novo desta trilha deve passar em `riscv-tools asic check` no CI, conforme [ASIC.md](ASIC.md).
 
 ## 4. Passos e portões
 
@@ -95,6 +95,7 @@ O FPER não exige o PER.5, que só existe com Linux. O passo H.4 da tolerância 
 
 1. <a id="nota-1"></a>ISO 11898-1, camada de enlace do CAN e do CAN FD; ISO 11898-2, meio físico.
 2. <a id="nota-2"></a>ISO 17987, rede LIN.
+3. <a id="nota-3"></a>Manuais das placas DE0-CV (`DE0-CV_Manual.pdf`) e DE2-115 (`DE2-115_Manual.pdf`), pinos de expansão GPIO, listados em [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

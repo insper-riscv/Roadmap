@@ -25,7 +25,7 @@ Cada linha tem verificação no pacote de configuração e no Tools.
 | Cálculo | Inteiros, ponto fixo, ponto flutuante, máscaras, reduções e permutações |
 | Traps | Exceção precisa, com retomada pelo `vstart` |
 
-A multiplicação e a divisão vetoriais usam os circuitos das fases 3 e 7, e o ponto flutuante vetorial usa as unidades da fase 6.
+A multiplicação e a divisão vetoriais usam os circuitos parametrizáveis (FPGA e ASIC) das fases 1 e 5, e o ponto flutuante vetorial usa as unidades da fase 6.
 
 ## 3. Valores
 
@@ -59,7 +59,7 @@ A multiplicação e a divisão vetoriais usam os circuitos das fases 3 e 7, e o 
 
 ## 4. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O ACT4 é a suíte oficial de testes de arquitetura validada contra o Sail (`sail_riscv_sim`) no `Certification` (unitário por extensão nova `Zve*`/`V`/`Zvf*` e integrado no perfil completo), todo bloco novo deve manter o fluxo ASIC verde no CI, e o Spike atua na regressão rápida.
 
 ### 4.1. Passo 10.0: Estado vetorial
 
@@ -150,7 +150,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | `vset*`, memória, aritmética, reduções e permutações em cada largura | Testes por instrução, testes de arquitetura, comparação com o Spike, simulação e placa |
+| Hardware | `vset*`, memória, aritmética, reduções e permutações em cada largura | Testes por instrução, ACT4 (Sail, unitário e integrado por extensão), `riscv-vector-tests`, Spike, fluxo ASIC, simulação e placa |
 | C | Soma e produto escalar com intrínsecos RVV e com autovetorização | Simulação e placa, depurado no GDB |
 | C++ | O mesmo programa | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` |
@@ -167,8 +167,8 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 7. Notas
 
-1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 31 (`V`): seções 31.3 (modelo de programação), 31.6 (`vset*`), 31.7 (memória), 31.17 (exceções) e 31.18 (subconjuntos `Zve*`). Exemplos em assembly no apêndice C e a convenção de chamada do estado vetorial no apêndice D, que o próprio manual marca como não normativa.
-2. <a id="nota-2"></a>[*RVV C Intrinsic Specification* 1.0](https://docs.riscv.org/reference/vector-c-intrinsics/_attachments/v-intrinsic-spec.pdf). Nomes no capítulo 6, tipos no 7, cuidados no 9.
+1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 25 (`BF16`) e 31 (`V`): seções 31.3 (modelo de programação), 31.6 (`vset*`), 31.7 (memória), 31.17 (exceções) e 31.18 (subconjuntos `Zve*`). Exemplos em assembly no apêndice C e a convenção de chamada do estado vetorial no apêndice D, que o próprio manual marca como não normativa.
+2. <a id="nota-2"></a>[*RVV C Intrinsic Specification* 1.0](https://docs.riscv.org/reference/vector-c-intrinsics/_attachments/v-intrinsic-spec.pdf). Nomes no capítulo 6, tipos no 7, cuidados no 9. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 
