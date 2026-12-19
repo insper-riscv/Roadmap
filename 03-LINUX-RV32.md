@@ -111,7 +111,7 @@ Os dois programas dão o mesmo resultado e ficam versionados no repositório de 
 2. <a id="nota-2"></a>[*RISC-V Supervisor Binary Interface* 3.0](https://docs.riscv.org/reference/sbi/_attachments/riscv-sbi.pdf). Chamada no capítulo 3, extensões nos capítulos 4 a 20 e faixas reservadas nos 21 a 23.
 3. <a id="nota-3"></a>[*RISC-V Platform-Level Interrupt Controller Specification*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf).
 4. <a id="nota-4"></a>*Devicetree Specification*: <https://www.devicetree.org/specifications/>.
-5. <a id="nota-5"></a>Terasic, *DE0-CV User Manual* (64 MB SDRAM) e *DE2-115 User Manual* (128 MB SDRAM), em `Capstone/Docs/Altera`, e ISSI *IS42S16320F* em `Capstone/Docs/Issi`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+5. <a id="nota-5"></a>Terasic, [*DE0-CV User Manual*](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) (64 MB SDRAM), [*DE2-115 User Manual*](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502) (128 MB SDRAM) e ISSI [*IS42S16320F*](https://www.issi.com/WW/pdf/42-45R-S86400F_16320F_32160F.pdf). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

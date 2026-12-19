@@ -169,7 +169,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 ## 10. Notas
 
 1. <a id="nota-1"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 3.1.5 (`mhartid`) e 3.1.9 (`mip` e `mie`); [volume I](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), capítulos 18 (`RVWMO`) e 19 (`Ztso`).
-2. <a id="nota-2"></a>[*RISC-V PLIC*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf), [NEORV32](https://github.com/stnolting/neorv32) (`DUAL_CORE_EN`) e manuais das placas DE0-CV e DE2-115 em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+2. <a id="nota-2"></a>[*RISC-V PLIC*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf), [NEORV32](https://github.com/stnolting/neorv32) (`DUAL_CORE_EN`) e manuais Terasic [DE0-CV](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) e [DE2-115](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

@@ -70,7 +70,7 @@ O plano implementa as três, na ordem descrita em [12-TPU.md](12-TPU.md). O Gemm
 
 ### 7.1. Especificações RISC-V
 
-Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na edição 20260120. As versões publicadas, que podem ser mais novas, são listadas abaixo.
+Os manuais RISC-V citados nas notas seguem a edição 20260120. As versões publicadas, que podem ser mais novas, são listadas abaixo.
 
 | Documento | Endereço |
 | :--- | :--- |
@@ -106,24 +106,24 @@ Os manuais RISC-V citados nas notas estão em `Capstone/Docs/RISC-V`, na ediçã
 
 ### 7.2. Manuais de placas, memórias e normas
 
-Os manuais das placas suportadas em `Platform/boards`, das memórias externas e das normas técnicas ficam em `Capstone/Docs/` (`Altera/`, `Arduino/MKR Vidor 4000/`, `Issi/` e `Normas/`).
+Referências públicas dos manuais das placas suportadas em `Platform/boards`, das memórias externas e das normas técnicas citadas no plano.
 
-| Documento | Caminho local ou referência | Uso no plano |
+| Documento | Endereço | Uso no plano |
 | :--- | :--- | :--- |
-| Manual da placa DE0-CV (Terasic, Cyclone V `5CEBA4F23C7`) | `Capstone/Docs/Altera/DE0-CV_Manual.pdf` | Fases 1.V, 2, 4, 6 e trilhas (ALMs, M10K, SDRAM 64 MB, VGA, PS/2, microSD, GPIO) |
-| Manual da placa DE2-115 (Terasic, Cyclone IV E `EP4CE115F29C7`) | `Capstone/Docs/Altera/DE2-115_Manual.pdf` | Fases 1.V, 2 a 12 e trilhas (LEs, M9K, SDRAM 128 MB, SRAM 2 MB, Flash NOR 8 MB, HSMC `Mictor-38`, GPIO) |
-| Manual da placa DE0-Nano (Terasic, Cyclone IV E `EP4CE22F17C6`) | `Capstone/Docs/Altera/DE0-Nano_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE0-Nano` (passo 1.24) |
-| Manual da placa DE0-Nano-SoC (Terasic, Cyclone V SoC `5CSEMA4U23C6`) | `Capstone/Docs/Altera/DE0-Nano-SoC_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE0-Nano-SoC` (passo 1.24) |
-| Manual da placa DE10-Lite (Terasic, MAX 10 `10M50DAF484C7G`) | `Capstone/Docs/Altera/DE10-Lite_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE10-Lite` (passo 1.24) |
-| Manual da placa DE10-Nano (Terasic, Cyclone V SoC `5CSEBA6U23I7`) | `Capstone/Docs/Altera/DE10-Nano_Manual.pdf` | Plataformas de exemplo em `Insper-RISC-V/src/example/DE10-Nano` (passo 1.24) |
-| Documentação do Arduino MKR Vidor 4000 (Cyclone 10 LP `10CL016`) | `Capstone/Docs/Arduino/MKR Vidor 4000/` (`ABX00022-datasheet.pdf`, `ABX00022-pinout.pdf`, `ABX00022-schematics.pdf`) | Plataformas de exemplo em `Insper-RISC-V/src/example/MKR-Vidor-4000` (passo 1.24) |
-| Folha de dados da SDRAM ISSI `IS42S16320F` (512 Mb) | `Capstone/Docs/Issi/IS42S16320F.pdf` | Temporização, refresh e largura da SDRAM nas placas DE0-CV, DE10-Lite e DE2-115 (fases 3 e 4) |
-| IEEE Std 1685-2022 (`IP-XACT`) | `Capstone/Docs/Normas/IEE-1685-2022.pdf` | Descrição padrão de componentes e mapas de registradores |
-| ISO/IEC 9899:2024 (C23) | `Capstone/Docs/Normas/ISO_IEC_9899_2024(en).pdf` | Norma da linguagem C, `<threads.h>` e `<stdatomic.h>` ([TOOLCHAIN.md](TOOLCHAIN.md)) |
-| AMBA AXI4 (`ARM IHI 0022`) | Especificação pública Arm | Contrato do barramento AXI4, bursts e exclusividade (fase 4) |
-| IEEE 754-2019 e Berkeley SoftFloat/TestFloat | Especificação IEEE e <https://github.com/ucb-bar/berkeley-testfloat-3> | Arredondamento, flags e validação de `F`, `D`, `Q`, `Zfinx` e `Zfh` (fases 6 e 7) |
-| ISO 11898-1, ISO 11898-2 e ISO 17987 | Normas ISO (CAN, CAN FD e LIN) | Controladores da trilha de periféricos ([TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md)) |
-| DO-254, DO-178C, ECSS-Q-ST-60-02 e ECSS-Q-HB-60-02 | Normas aeronáuticas e espaciais | Referências de confiabilidade e radiação ([TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md)) |
+| Manual da placa DE0-CV (Terasic, Cyclone V `5CEBA4F23C7`) | <https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921> | Fases 1.V, 2, 4, 6 e trilhas (ALMs, M10K, SDRAM 64 MB, VGA, PS/2, microSD, GPIO) |
+| Manual da placa DE2-115 (Terasic, Cyclone IV E `EP4CE115F29C7`) | <https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502> | Fases 1.V, 2 a 12 e trilhas (LEs, M9K, SDRAM 128 MB, SRAM 2 MB, Flash NOR 8 MB, HSMC `Mictor-38`, GPIO) |
+| Manual da placa DE0-Nano (Terasic, Cyclone IV E `EP4CE22F17C6`) | <https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=593> | Plataformas de exemplo em `Insper-RISC-V/src/example/DE0-Nano` (passo 1.24) |
+| Manual da placa DE0-Nano-SoC (Terasic, Cyclone V SoC `5CSEMA4U23C6`) | <https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=167&No=941> | Plataformas de exemplo em `Insper-RISC-V/src/example/DE0-Nano-SoC` (passo 1.24) |
+| Manual da placa DE10-Lite (Terasic, MAX 10 `10M50DAF484C7G`) | <https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=205&No=1021> | Plataformas de exemplo em `Insper-RISC-V/src/example/DE10-Lite` (passo 1.24) |
+| Manual da placa DE10-Nano (Terasic, Cyclone V SoC `5CSEBA6U23I7`) | <https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=205&No=1046> | Plataformas de exemplo em `Insper-RISC-V/src/example/DE10-Nano` (passo 1.24) |
+| Documentação do Arduino MKR Vidor 4000 (`ABX00022`, Cyclone 10 LP `10CL016`) | <https://docs.arduino.cc/hardware/mkr-vidor-4000> | Plataformas de exemplo em `Insper-RISC-V/src/example/MKR-Vidor-4000` (passo 1.24) |
+| Folha de dados da SDRAM ISSI `IS42S16320F` (512 Mb) | <https://www.issi.com/WW/pdf/42-45R-S86400F_16320F_32160F.pdf> | Temporização, refresh e largura da SDRAM nas placas DE0-CV, DE10-Lite e DE2-115 (fases 3 e 4) |
+| IEEE Std 1685-2022 (`IP-XACT`) | <https://standards.ieee.org/ieee/1685/7435/> | Descrição padrão de componentes e mapas de registradores |
+| ISO/IEC 9899:2024 (C23) | <https://www.iso.org/standard/82075.html> | Norma da linguagem C, `<threads.h>` e `<stdatomic.h>` ([TOOLCHAIN.md](TOOLCHAIN.md)) |
+| AMBA AXI4 (`ARM IHI 0022`) | <https://developer.arm.com/documentation/ihi0022/latest> | Contrato do barramento AXI4, bursts e exclusividade (fase 4) |
+| IEEE 754-2019 e Berkeley SoftFloat/TestFloat | <https://standards.ieee.org/standard/754-2019.html> e <https://github.com/ucb-bar/berkeley-testfloat-3> | Arredondamento, flags e validação de `F`, `D`, `Q`, `Zfinx` e `Zfh` (fases 6 e 7) |
+| ISO 11898-1/2 (CAN e CAN FD) e ISO 17987 (LIN) | <https://www.iso.org/standard/85633.html> e <https://www.iso.org/standard/75815.html> | Controladores da trilha de periféricos ([TRILHA-PERIFERICOS.md](TRILHA-PERIFERICOS.md)) |
+| RTCA `DO-254`/`DO-178C` e `ECSS-Q-ST-60-02`/`ECSS-Q-HB-60-02` | <https://www.rtca.org> e <https://ecss.nl> | Referências de confiabilidade e radiação ([TOLERANCIA-A-FALHAS.md](TOLERANCIA-A-FALHAS.md)) |
 
 ## 8. Cobertura do volume I (não privilegiado)
 

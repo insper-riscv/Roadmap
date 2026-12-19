@@ -171,7 +171,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 1. <a id="nota-1"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 13 (`A`, `Zalrsc`, `Zaamo`) e capítulo 18 (`RVWMO`).
 2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 12.1.11 (`satp`) e 12.3 a 12.6 (`Sv32`, `Sv39`, `Sv48`, `Sv57`).
 3. <a id="nota-3"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seções 3.6 e 3.7 (PMA e PMP) e capítulo 6 (`Smepmp`).
-4. <a id="nota-4"></a>[*RISC-V PLIC*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf) e manuais das placas DE0-CV e DE2-115 em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+4. <a id="nota-4"></a>[*RISC-V PLIC*](https://docs.riscv.org/reference/plic/_attachments/riscv-plic.pdf) e manuais Terasic [DE0-CV](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) e [DE2-115](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

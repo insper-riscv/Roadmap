@@ -52,7 +52,7 @@ A [fase 2](02-ATOMICAS-E-PRIVILEGIO.md) começa depois do FV.
 
 ## 4. Notas
 
-1. <a id="nota-1"></a>Terasic, *DE0-CV User Manual* (`Capstone/Docs/Altera/DE0-CV_Manual.pdf`) e *DE2-115 User Manual* (`Capstone/Docs/Altera/DE2-115_Manual.pdf`). Ver [REFERENCIAS.md](REFERENCIAS.md).
+1. <a id="nota-1"></a>Terasic, [*DE0-CV User Manual*](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) e [*DE2-115 User Manual*](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502). Ver [REFERENCIAS.md](REFERENCIAS.md).
 2. <a id="nota-2"></a>[*RISC-V Debug Specification* 1.0](https://docs.riscv.org/reference/debug/_attachments/riscv-debug-specification.pdf) e [*RISC-V Trace Connectors* 1.0](https://docs.riscv.org/reference/trace-connectors/_attachments/RISC-V-Trace-Connectors.pdf).
 
 ---

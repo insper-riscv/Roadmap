@@ -278,7 +278,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 1. <a id="nota-1"></a>Vortex, GPGPU RISC-V (<https://github.com/vortexgpgpu/vortex>, commit `aeb3e32`), documento de microarquitetura (<https://github.com/vortexgpgpu/vortex/blob/master/docs/designs/microarchitecture.md>) e artigo MICRO 2021 (<https://doi.org/10.1145/3466752.3480128>). Ver [REFERENCIAS.md](REFERENCIAS.md).
 2. <a id="nota-2"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 36 (mapa de opcodes, com o espaço `custom`).
-3. <a id="nota-3"></a>Manuais das placas DE0-CV e DE2-115 (saída VGA e SDRAM) em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+3. <a id="nota-3"></a>Manuais Terasic [DE0-CV](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) e [DE2-115](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502) (saída VGA e SDRAM). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

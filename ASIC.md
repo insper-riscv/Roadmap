@@ -186,7 +186,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 ## 13. Notas
 
 1. <a id="nota-1"></a>Vídeo sobre arquiteturas de multiplicador para FPGA e ASIC (a partir de 14:56): <https://youtu.be/vDwLVl_A_Sk?t=896>.
-2. <a id="nota-2"></a>Norma IEEE Std 1685-2022 (*IP-XACT*), com cópia em `Capstone/Docs/Normas/IEE-1685-2022.pdf`.
+2. <a id="nota-2"></a>Norma [IEEE Std 1685-2022 (*IP-XACT*)](https://standards.ieee.org/ieee/1685/7435/). Ver [REFERENCIAS.md](REFERENCIAS.md).
 3. <a id="nota-3"></a>Fluxo aberto de ASIC: Yosys/GHDL, LibreLane, OpenROAD, OpenSTA, `eqy` e PDK SkyWater `sky130`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---

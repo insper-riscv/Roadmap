@@ -207,7 +207,7 @@ A convenção das chamadas de sistema não é desta especificação, e sim do si
 
 1. <a id="nota-1"></a>[*RISC-V ABIs Specification* 1.0](https://docs.riscv.org/reference/abi/_attachments/riscv-abi.pdf).
 2. <a id="nota-2"></a>[*RISC-V Semihosting* 1.0](https://docs.riscv.org/reference/semihosting/_attachments/riscv-semihosting.pdf), capítulo 2.
-3. <a id="nota-3"></a>Norma ISO/IEC 9899:2024 (C23), com cópia em `Capstone/Docs/Normas/ISO_IEC_9899_2024(en).pdf`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+3. <a id="nota-3"></a>Norma [ISO/IEC 9899:2024 (C23)](https://www.iso.org/standard/82075.html). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

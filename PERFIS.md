@@ -80,7 +80,7 @@ A [*RISC-V Server Platform*](https://docs.riscv.org/reference/server-platform/_a
 
 ## 7. Notas
 
-1. <a id="nota-1"></a>Documentos [*RISC-V Profiles* 1.0](https://docs.riscv.org/reference/rva20-rvi20-rva22/_attachments/RISC-V_Profiles.pdf) (`RVI20`, `RVA20`, `RVA22`), [*RVA23 Profile* 1.0](https://docs.riscv.org/reference/rva23/_attachments/rva23-profile.pdf) e [*RVB23 Profile* 1.0](https://docs.riscv.org/reference/rvb23/_attachments/rvb23-profile.pdf), com cópias em `Capstone/Docs/RISC-V`.
+1. <a id="nota-1"></a>Documentos [*RISC-V Profiles* 1.0](https://docs.riscv.org/reference/rva20-rvi20-rva22/_attachments/RISC-V_Profiles.pdf) (`RVI20`, `RVA20`, `RVA22`), [*RVA23 Profile* 1.0](https://docs.riscv.org/reference/rva23/_attachments/rva23-profile.pdf) e [*RVB23 Profile* 1.0](https://docs.riscv.org/reference/rvb23/_attachments/rvb23-profile.pdf). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

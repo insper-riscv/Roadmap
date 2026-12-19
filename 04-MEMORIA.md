@@ -280,7 +280,7 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, seção 3.6 (atributos físicos de memória, inclusive atomicidade, coerência e cache).
 3. <a id="nota-3"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulos 18 (RVWMO) e 19 (`Ztso`). Para estudar, o apêndice A (explicação das regras e testes *litmus*) e o apêndice B (modelos formais em Alloy e Herd, e um operacional).
 4. <a id="nota-4"></a>[Manual RISC-V, volume I (não privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-unprivileged.pdf), edição 20260120, capítulo 20 (`CMO`).
-5. <a id="nota-5"></a>ISSI, *IS42S16320F SDRAM Datasheet*, com cópia em `Capstone/Docs/Issi/IS42S16320F.pdf`, e manuais das placas DE0-CV e DE2-115 em `Capstone/Docs/Altera`. Ver [REFERENCIAS.md](REFERENCIAS.md).
+5. <a id="nota-5"></a>ISSI, [*IS42S16320F SDRAM Datasheet*](https://www.issi.com/WW/pdf/42-45R-S86400F_16320F_32160F.pdf), e manuais Terasic [DE0-CV](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) e [DE2-115](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502). Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 
