@@ -1,14 +1,16 @@
-# Trilha ASIC
+# Fluxo ASIC (linha principal)
 
-## 1. Quando começa
+## 1. Quando entra e regra transversal
 
-O ASIC é uma trilha própria, que corre em paralelo com as fases. Os passos S.0 e S.1 começam depois do portão F1, e o S.2 espera o barramento do portão F6. Nenhuma fase depende dela.
+O fluxo ASIC faz parte da **linha principal** do plano, e não de uma trilha paralela separada. Além dos marcos próprios abaixo, **toda extensão e todo bloco novo de qualquer fase** deve nascer compatível com ASIC (assim como a unidade `M` parametrizável da fase 1): sem primitivas de fabricante fora de `altera/`, com reset em todo registrador de controle, sem latches nem três estados internos, com memórias pelos blocos comuns (`sram_1rw`, `sram_2rw` e `rom_1r`) e com `riscv-tools asic check` verde no CI.
+
+Os passos `S.0` e `S.1` entram logo após o fechamento da fase 1 (`F1`), colocando a imagem com PDK e a síntese com células reais em operação desde RV32. Os passos `S.2` a `S.5` fecham o portão `FS` logo após a fase 4 (`F4`, com o barramento AXI4 e o contrato de memória prontos), liberando a [fase 5](05-RV64.md) com o fluxo completo de macros, layout, equivalência lógica e simulação de netlist ativo no CI para todas as fases seguintes.
 
 ## 2. FPGA e ASIC
 
 | Assunto | FPGA | ASIC |
 | :--- | :--- | :--- |
-| Multiplicador | Blocos DSP prontos | Lógica que a síntese gera ou que o RTL descreve |
+| Multiplicador<sup>[1](#nota-1)</sup> | Blocos DSP prontos | Lógica que a síntese gera ou que o RTL descreve |
 | Memória | Blocos de RAM com conteúdo inicial | Macros de SRAM sem conteúdo inicial; ROM de máscara quando houver |
 | Reset | Registradores partem com valor | Só tem valor o que o reset escreve |
 | Relógio | PLL da placa | Relógio externo ou PLL do processo; economia por *clock gating* |
@@ -19,15 +21,15 @@ O ASIC é uma trilha própria, que corre em paralelo com as fases. Os passos S.0
 
 | Onde | Assunto | Cuidado |
 | :--- | :--- | :--- |
-| Fase 1 | Nomes e divisão do SoC | Blocos separados facilitam sintetizar e posicionar cada um |
-| Fases 3 e 7 | `M` | `FPGA_DSP` é recusado; usar `ASIC_ITER`, `ASIC_TREE` ou `ASIC_SYNTH` |
-| Fases 4, 6 e 9 | MMU e memória | L1 e TLB em macros; o contrato não pode pedir leitura no mesmo ciclo da escrita |
-| Fase 8 | Ponto flutuante | `FPU_IMPL` de ASIC; a divisão e a raiz dominam a área iterativa |
-| Fase 9 | `B` | Contagem de bits e rotação custam área, medida por extensão |
-| Fase 10 | Vários harts | A L2 domina a área e pede planejamento de layout |
-| Fase 12 | Vetores | O banco vetorial é o maior bloco de memória |
-| Fase 13 | Criptografia | A `Zkr` precisa de uma fonte de ruído do processo; a `Zkt` pede latência fixa |
-| Fase 14 e NPU | TPU e NPU | A grade de elementos de processamento (PE) é a parte que mais ganha com ASIC |
+| Fase 1 | Nomes, divisão do SoC e `M` | Blocos separados facilitam sintetizar e posicionar cada um; em `M`, `FPGA_DSP` é recusado no alvo ASIC, usando `ASIC_ITER`, `ASIC_TREE` ou `ASIC_SYNTH` |
+| Fases 2 e 4 | MMU, barramento e memória | L1 e TLB em macros; o contrato não pode pedir leitura no mesmo ciclo da escrita |
+| Fase 5 | RV64 e `M` em 64 bits | Variantes `ASIC_*` e divisor configurável em 64 bits |
+| Fase 6 | Ponto flutuante (`F`, `D`, `Q`, `Zfinx`) | `FPU_IMPL` de ASIC; a divisão, a raiz e a mantissa de 113 bits de `Q` dominam a área iterativa |
+| Fases 1 e 7 | `B` | Contagem de bits e rotação custam área, medida por extensão |
+| Fase 8 | Vários harts, L2 e L3 | L2 e L3 dominam a área e pedem planejamento de layout |
+| Fase 10 | Vetores | O banco vetorial é o maior bloco de memória |
+| Fase 11 | Criptografia | A `Zkr` precisa de uma fonte de ruído do processo; a `Zkt` pede latência fixa |
+| Fase 12 e NPU | TPU e NPU | A grade de elementos de processamento (PE) é a parte que mais ganha com ASIC |
 | Trilha da GPU | GPU | Banco de registradores por lane vira muitas SRAMs ou muitos flip-flops |
 
 ## 4. Regras de RTL desde já
@@ -124,7 +126,7 @@ Ferramentas de layout e PDK na Infra.
 Troca os modelos por macros reais.
 
 - **Parâmetros:** `sram_1rw`, `sram_2rw`, `rom_1r`
-- **Depende de:** PS.1 e F6
+- **Depende de:** PS.1 e F4
 - **Repositórios:** Memory, Tools
 - **Pronto quando (PS.2):** Testes de `block_ram` passam
 
@@ -146,7 +148,7 @@ Simulação e equivalência lógica.
 - **Repositórios:** Tools, Insper-RISC-V
 - **Pronto quando (PS.4):** Programas rodam na netlist
 
-### 10.6. Passo S.5: Entrega
+### 10.6. Passo S.5: Entrega<sup>[2](#nota-2)</sup>
 
 Comandos, CI e docs.
 
@@ -155,20 +157,20 @@ Comandos, CI e docs.
 - **Repositórios:** Tools, Platform, PlatformApp
 - **Pronto quando (PS.5):** O CI reprova o que quebrar o fluxo
 
-Fora desta trilha: estruturas de teste (*scan*), células de entrada e saída de um encapsulamento real e a fabricação.
+Fora desta etapa: estruturas de teste (*scan*), células de entrada e saída de um encapsulamento real e a fabricação.
 
-## 11. Fechamento da trilha (portão FS)
+## 11. Fechamento da etapa ASIC (portão FS)<sup>[3](#nota-3)</sup>
 
-A trilha fecha quando o hardware e o software passam. Não há instrução nova. A netlist não vai para a FPGA, então a prova é só em simulação, sem GDB.
+A etapa fecha na linha principal após a fase 4 e libera a [fase 5](05-RV64.md) quando o hardware e o software passam sobre a netlist. Não há instrução nova. A netlist não vai para a FPGA, então a prova é em simulação, sem GDB.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Os programas de fechamento das fases já fechadas, sobre a netlist | Simulação da netlist |
+| Hardware | Os programas de fechamento das fases 1 a 4 sobre a netlist e equivalência lógica (`eqy`) | Simulação da netlist e fluxo LibreLane |
 | C | Os mesmos programas | Simulação da netlist |
 | C++ | O mesmo programa | Simulação da netlist |
 | Rust | O mesmo programa | Simulação da netlist |
 
-Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
+Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. A partir da fase 5, toda extensão nova deve manter o fluxo ASIC verde no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
 
 ## 12. Infra
 
@@ -180,6 +182,12 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 | Simulação da netlist, que sai em Verilog | Icarus Verilog ou Verilator com cocotb | Icarus Verilog |
 | PDK e memórias | `sky130`, `gf180mcu` ou IHP `sg13g2`; macros do PDK ou OpenRAM | `sky130` |
 | Onde guardar o PDK, que é grande | Dentro da imagem; volume separado nos runners | Imagem própria para ASIC |
+
+## 13. Notas
+
+1. <a id="nota-1"></a>Vídeo sobre arquiteturas de multiplicador para FPGA e ASIC (a partir de 14:56): <https://youtu.be/vDwLVl_A_Sk?t=896>.
+2. <a id="nota-2"></a>Norma [IEEE Std 1685-2022 (*IP-XACT*)](https://standards.ieee.org/ieee/1685/7435/). Ver [REFERENCIAS.md](REFERENCIAS.md).
+3. <a id="nota-3"></a>Fluxo aberto de ASIC: Yosys/GHDL, LibreLane, OpenROAD, OpenSTA, `eqy` e PDK SkyWater `sky130`. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

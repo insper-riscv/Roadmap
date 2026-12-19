@@ -4,7 +4,7 @@
 
 Registrar o caminho que o programa executou sem parar o processador. O codificador guarda só o que o binário não permite deduzir, e um programa no computador, com o binário em mãos, reconstrói a execução.
 
-O trace é obrigatório no plano. O núcleo oferece dois protocolos, a `E-Trace` e a `N-Trace`, e cada plataforma escolhe um. O portão F2 exige a `E-Trace` completa (instruções, dados e todos os modos), a `N-Trace` completa e os conectores de trace em simulação e síntese; a captura física pelos conectores entra no portão FV da [fase 3.V](03V-PLACAS.md).
+O trace é obrigatório no plano. O núcleo oferece dois protocolos, a `E-Trace` e a `N-Trace`, e cada plataforma escolhe um. O portão F1 exige a `E-Trace` completa (instruções, dados e todos os modos), a `N-Trace` completa e os conectores de trace em simulação e síntese; a captura física pelos conectores entra no portão FV da [fase 1.V](01V-PLACAS.md).
 
 ## 2. As especificações
 
@@ -226,7 +226,7 @@ O limite de 7 vem da largura dos campos de tamanho no pacote de apoio. A largura
 
 Cada exigência é verificada no pacote de configuração e no Tools. Os valores de cada modo ficam no `platform.yaml`, e o decodificador usa os mesmos valores para reconstruir o programa.
 
-`DBG_TRACE` também controla o registro `RVFI`, usado nas provas formais. O `RVFI` e a `RHTI` são interfaces diferentes, e o passo 2.4 decide se compartilham o parâmetro.
+`DBG_TRACE` também controla o registro `RVFI`, usado nas provas formais. O `RVFI` e a `RHTI` são interfaces diferentes, e o passo 1.13 decide se compartilham o parâmetro.
 
 ## 8. Placas e segurança
 
@@ -247,23 +247,23 @@ Para aviação e espaço, o trace dá evidência da execução sem alterar o pro
 2. Conferência dos pacotes e das mensagens com os exemplos das especificações.
 3. Decodificação com um segundo decodificador, independente do nosso.
 4. Teste de estouro, em que a perda é sinalizada e o trace ressincroniza.
-5. Programas em C, C++ e Rust reconstruídos até a linha do código-fonte, na simulação e, na fase 3.V, na placa.
-6. Na fase 3.V, captura dos pinos na placa, com o padrão de calibração e depois com um programa.
+5. Programas em C, C++ e Rust reconstruídos até a linha do código-fonte, na simulação e, na fase 1.V, na placa.
+6. Na fase 1.V, captura dos pinos na placa, com o padrão de calibração e depois com um programa.
 
 Para a `E-Trace`, os candidatos a segundo decodificador são o modelo de referência em Python da própria especificação e o `riscv-etrace`, em Rust, do FZI. Para a `N-Trace`, é o código de referência em C que a especificação cita. A licença e a cobertura de cada um são conferidas antes de ele ser adotado.
 
 ## 10. Passos
 
-A implementação é da [fase 2](02-DEPURACAO.md), e o destino na memória do sistema é do passo 6.3. A integração com vários harts é cobrada na fase 10, e o trace de vetor na fase 12.
+A implementação é da [fase 1](01-FASE1-MC200-DEPURACAO.md), e o destino na memória do sistema é do passo 4.3. A integração com vários harts é cobrada na fase 8, e o trace de vetor na fase 10.
 
 | Passo | Entrega |
 | :--- | :--- |
-| 2.4 | Interface de trace do hart |
-| 2.5 a 2.8 | Codificador `E-Trace`, controle, modos opcionais e trace de dados |
-| 2.9 e 2.10 | Funil, pinos, `ATB` e software de trace |
-| 6.3 | Destino na memória do sistema (`SMEM`) |
-| 2.12 a 2.14 | Codificador `N-Trace`, as suas otimizações e o seu software |
-| 2.15 | Conectores de trace nas placas |
+| 1.13 | Interface de trace do hart |
+| 1.14 a 1.17 | Codificador `E-Trace`, controle, modos opcionais e trace de dados |
+| 1.18 e 1.19 | Funil, pinos, `ATB` e software de trace |
+| 4.3 | Destino na memória do sistema (`SMEM`) |
+| 1.20 a 1.22 | Codificador `N-Trace`, as suas otimizações e o seu software |
+| 1.23 | Conectores de trace nas placas (simulação e síntese; placa na fase 1.V) |
 
 ## 11. Notas
 

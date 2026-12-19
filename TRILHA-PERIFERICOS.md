@@ -22,7 +22,7 @@ Cada exigência é verificada no pacote de configuração e no Tools.
 
 ## 3. Hardware fora do chip
 
-CAN e LIN precisam de um transceptor, o circuito que converte os níveis lógicos nos sinais do barramento. As placas DE0-CV e DE2-115 não o trazem, então os passos de placa usam um módulo ligado aos pinos de expansão.
+CAN e LIN precisam de um transceptor, o circuito que converte os níveis lógicos nos sinais do barramento. As placas DE0-CV e DE2-115<sup>[3](#nota-3)</sup> não o trazem, então os passos de placa usam um módulo ligado aos pinos de expansão. Todo periférico novo desta trilha deve passar em `riscv-tools asic check` no CI, conforme [ASIC.md](ASIC.md).
 
 ## 4. Passos e portões
 
@@ -76,7 +76,7 @@ Bibliotecas em C, C++ e Rust para os três periféricos, para programas *bare-me
 Os periféricos aparecem ao Linux pelas interfaces comuns dele, `/dev/watchdog` e SocketCAN, com o nó na árvore de dispositivos.
 
 - **Parâmetros:** nó da árvore de dispositivos gerado do `platform.yaml`
-- **Depende de:** PPER.4 e F5
+- **Depende de:** PPER.4 e F3
 - **Repositórios:** Tools, Insper-RISC-V
 - **Pronto quando (PPER.5):** As ferramentas usuais do Linux reiniciam pelo *watchdog* e trocam mensagens CAN
 
@@ -95,6 +95,7 @@ O FPER não exige o PER.5, que só existe com Linux. O passo H.4 da tolerância 
 
 1. <a id="nota-1"></a>ISO 11898-1, camada de enlace do CAN e do CAN FD; ISO 11898-2, meio físico.
 2. <a id="nota-2"></a>ISO 17987, rede LIN.
+3. <a id="nota-3"></a>Manuais Terasic [DE0-CV](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921) e [DE2-115](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502), pinos de expansão GPIO. Ver [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

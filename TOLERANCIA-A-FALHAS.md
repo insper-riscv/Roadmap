@@ -158,12 +158,12 @@ A tolerância a falhas é uma trilha própria, que corre em paralelo com as fase
 | Passo | Entrega | Depende de | Pronto quando |
 | :--- | :--- | :--- | :--- |
 | H.0 | Injetor de falhas na simulação e medida do núcleo sem proteção | F1 | A taxa de falhas silenciosas de partida está registrada |
-| H.1 | `SECDED` nas memórias, com varredura | PH.0 e P6.0 | Um bit invertido é corrigido e dois são detectados |
-| H.2 | Proteção do banco de registradores e do estado | PH.0, P1.9 e P1.10 | Com `SECDED` ou `TMR` nenhuma inversão isolada muda o resultado, e com `PARITY` toda inversão isolada do banco é detectada e sinalizada |
-| H.3 | `TMR` e `DMR` nas ULAs, no multiplicador e no divisor | PH.0 e P3.0 | Com `TMR` uma falha injetada numa cópia não altera a saída, e com `DMR` ela é detectada e sinalizada |
-| H.4 | Barramento, periféricos, registro de erros e *watchdog* | PH.0, P6.0 e PPER.0 | Todo erro injetado aparece no registro |
-| H.5 | Núcleos em passo travado ou em `TMR` | PH.2, PH.4 e P2.1 | Divergência é detectada e o sistema reage |
-| H.6 | Proteção da GPU, da TPU e da NPU | PH.3, FG, F14 e FNPU | O mesmo critério de H.3 |
+| H.1 | `SECDED` nas memórias, com varredura | PH.0 e P4.0 | Um bit invertido é corrigido e dois são detectados |
+| H.2 | Proteção do banco de registradores e do estado | PH.0 e P1.1 | Com `SECDED` ou `TMR` nenhuma inversão isolada muda o resultado, e com `PARITY` toda inversão isolada do banco é detectada e sinalizada |
+| H.3 | `TMR` e `DMR` nas ULAs, no multiplicador e no divisor | PH.0 e P1.4 | Com `TMR` uma falha injetada numa cópia não altera a saída, e com `DMR` ela é detectada e sinalizada |
+| H.4 | Barramento, periféricos, registro de erros e *watchdog* | PH.0, P4.0 e PPER.0 | Todo erro injetado aparece no registro |
+| H.5 | Núcleos em passo travado ou em `TMR` | PH.2, PH.4 e P1.10 | Divergência é detectada e o sistema reage |
+| H.6 | Proteção da GPU, da TPU e da NPU | PH.3, FG, F12 e FNPU | O mesmo critério de H.3 |
 | H.7 | Fluxo de ASIC que preserva a redundância | PH.3 e PS.4 | A netlist tem as cópias, e a injeção na netlist passa |
 | H.8 | Programas em C, C++ e Rust que tratam os erros | PH.4 | Os três recebem a interrupção e registram a falha |
 | H.9 | Bancos de registros `RERI` | PH.4 | Seção 9.1 |
@@ -192,7 +192,7 @@ A marca de dado corrompido atravessa caches e barramento. Quem a usa recebe a ex
 ## 10. Notas
 
 1. <a id="nota-1"></a>*RISC-V RERI Architecture Specification* 1.0: <https://docs.riscv.org/reference/ras-eri/_attachments/riscv-reri.pdf>. Classes e conceitos no capítulo 1, registradores nas seções 2.1 a 2.4, sobrescrita na 2.5 e códigos na 2.7.
-2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, exceção de erro de hardware no modo máquina.
+2. <a id="nota-2"></a>[Manual RISC-V, volume II (privilegiado)](https://docs.riscv.org/reference/isa/_attachments/riscv-privileged.pdf), edição 20260120, exceção de erro de hardware no modo máquina. Demais especificações de referência listadas em [REFERENCIAS.md](REFERENCIAS.md).
 
 ---
 

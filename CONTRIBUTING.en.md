@@ -8,9 +8,8 @@ This document defines the rules for any contribution to the `Roadmap` repository
 
 | File | Content |
 | :--- | :--- |
-| `NN-SUBJECT.md` | One phase; the file number is the phase number |
-| `TRILHA-GPU.md`, `TRILHA-PERIFERICOS.md`, `NPU.md`, `ASIC.md`, `TOLERANCIA-A-FALHAS.md` | Parallel tracks, with no phase number |
-| `METAS-OPCIONAIS.md`, `SERVIDOR.md` | Goals outside the gates |
+| `NN-SUBJECT.md`, `ASIC.md`, `SERVIDOR.md` | Main-line phases and stages; in numbered documents, the file number is the phase number |
+| `TRILHA-GPU.md`, `TRILHA-PERIFERICOS.md`, `NPU.md`, `TOLERANCIA-A-FALHAS.md` | Parallel tracks, with no phase number |
 | `FASES-E-PORTOES.md` | Order, gate rules, resources, risks and decisions |
 | `IMPLEMENTACAO.md` | Cards and rules for the orchestrator |
 | `ESTADO.md` | Progress of each card |
@@ -25,7 +24,7 @@ This document defines the rules for any contribution to the `Roadmap` repository
 | Steps | Each step states what it does, the parameters, what it depends on, the repositories and the acceptance criterion |
 | Gates | Step `N.M` closes at gate `PN.M`, and phase `N` at gate `FN`, which requires the hardware and the programs in C, C++ and Rust, except for the Rust waiver recorded in `FASES-E-PORTOES.md` |
 | Cards | Every step has a card in `IMPLEMENTACAO.md`, and every cited gate has a card |
-| Order | A phase depends only on earlier phases, never on a track or an optional goal |
+| Order | A phase depends only on earlier main-line phases or stages, never on a parallel track |
 | Renumbering | When a phase is moved or inserted, the file name, steps, gates and references change together |
 | Dependencies | A parameter that depends on another is described with its check |
 | Sources | A value taken from a standard cites the document and section in a note at the end of the file |
