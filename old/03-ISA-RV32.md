@@ -92,7 +92,7 @@ Cada ligação tem verificação no pacote de configuração e no Tools. As part
 
 `Zcmp` e `Zcmt` reaproveitam codificações do `Zcd`. Por isso não convivem com o `C` junto do `D`, e o Tools e a elaboração recusam a combinação. O mesmo vale para `Zclsd` com `Zcf`.
 
-As extensões `Zcb` e `Zcmop` são dos passos 9.9 e 9.10. `Zcmp`, `Zcmt`, `Zce`, `Zilsd` e `Zclsd` são [metas opcionais](METAS-OPCIONAIS.md).
+As extensões `Zcb` e `Zcmop` são dos passos 9.9 e 9.10. `Zcmp`, `Zcmt`, `Zce`, `Zilsd` e `Zclsd` são [metas opcionais](../METAS-OPCIONAIS.md).
 
 ### 3.2. O que muda no núcleo
 
@@ -167,7 +167,7 @@ O opcode é `0101111`, e `funct3` diz a largura: 0 byte, 1 meia palavra, 2 palav
 
 O passo 3.0 vem primeiro e se prova em simulação. Depois dele vem a [fase 3.V](03V-PLACAS.md), a validação nas placas, e só então os passos 3.1 a 3.6.
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](../FASES-E-PORTOES.md). O Spike é o simulador de referência da RISC-V, e o ACT4 é a suíte oficial de testes de arquitetura.
 
 ### 5.1. Passo 3.0: Parâmetro do multiplicador
 
@@ -198,7 +198,7 @@ PC de 2 em 2 e instrução partida entre palavras.
 
 ### 5.4. Passo 3.3: Desvios, traps e trace
 
-Alvos de 2 bytes, contadores, RVFI e trace `E-Trace`.
+Alvos de 2 bytes, contadores, RVFI e traces `E-Trace` e `N-Trace`.
 
 - **Parâmetros:** sem causa 0 de desalinhamento
 - **Depende de:** P3.2
@@ -243,7 +243,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 | C++ | O mesmo programa | Simulação e placa, depurado no GDB |
 | Rust | O mesmo programa | Simulação e placa, depurado no `rust-gdb` |
 
-Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
+Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](../TOOLCHAIN.md).
 
 ## 7. Infra
 
@@ -265,4 +265,4 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../LICENSE).

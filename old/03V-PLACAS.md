@@ -33,13 +33,11 @@ GDB ligado ao núcleo pelo OpenOCD, com o transporte `DBG_JTAG = PINS`, que usa 
 
 ### 2.3. Passo V.3: Trace na placa
 
-O trace `E-Trace` de instruções e de dados, com o destino em RAM e pelos pinos. A captura pelos pinos começa pelo padrão de calibração.
+Os traces `E-Trace` (instruções e dados) e `N-Trace`, com destino em RAM e pelos pinos, incluindo os conectores `MIPI20` e `Mictor-38` do passo 2.15 com placa adaptadora e sonda ou segunda placa. A captura pelos pinos começa pelo padrão de calibração.
 
 - **Depende de:** PV.2
 - **Repositórios:** Platform, Tools, Insper-RISC-V
-- **Pronto quando (PV.3):** Os programas em C, C++ e Rust são reconstruídos da captura da placa até a linha do código, e a frequência útil dos pinos fica registrada
-
-Os conectores de trace do passo 2.15 pedem uma placa adaptadora e uma sonda, e são provados nesta fase quando as duas existirem. Eles não entram no portão FV.
+- **Pronto quando (PV.3):** Os programas em C, C++ e Rust são reconstruídos da captura da placa até a linha do código em `E-Trace` e `N-Trace`, a sonda ou segunda placa recebe o padrão de calibração e o trace pelos conectores do passo 2.15, e a frequência útil dos pinos fica registrada
 
 ## 3. Fechamento da fase (portão FV)
 
@@ -47,11 +45,11 @@ Os passos 3.1 a 3.6 começam depois do FV.
 
 | Metade | O que se testa | Onde |
 | :--- | :--- | :--- |
-| Hardware | Suíte de testes, parada, passo a passo, gatilhos, Debug Module e trace | DE0-CV e DE2-115 |
+| Hardware | Suíte de testes, parada, passo a passo, gatilhos, Debug Module, trace `E-Trace`, `N-Trace` e conectores de trace | DE0-CV e DE2-115 |
 | C | Os programas da fase 1, depurados e reconstruídos pelo trace | Placa, com GDB |
 | C++ | O mesmo programa | Placa, com GDB |
 | Rust | O mesmo programa | Placa, com `rust-gdb` |
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../LICENSE).

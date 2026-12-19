@@ -4,7 +4,7 @@
 
 A NPU é um periférico do SoC, ligado pelo parâmetro `SOC_NPU`, que a CPU programa e deixa trabalhando. Ela não é um quarto tipo de núcleo, não é um *hart* (thread de hardware da RISC-V) e não acrescenta instrução à ISA. A RISC-V não tem especificação de NPU, então os registradores e os comandos são deste projeto. A referência de desenho é o Gemmini<sup>[1](#nota-1)</sup>.
 
-A trilha começa depois do portão F6, que entrega o barramento AXI4 e o mestre de DMA. Ela não depende do vetor nem das extensões de matriz. Nenhuma fase depende dela.
+A trilha começa depois do portão F4, que entrega o barramento AXI4 e o mestre de DMA. Ela não depende do vetor nem das extensões de matriz. Nenhuma fase depende dela.
 
 ## 2. Partes
 
@@ -26,7 +26,7 @@ memória <--(AXI4, DMA, IOMMU)--> memória local <--> grade de MACs --> ativaç�
 
 ## 3. Grade compartilhada
 
-A TPU, os tensores da GPU e a NPU pedem a mesma multiplicação de matrizes em grade sistólica. Ela é um módulo só, em Common-Components, com o lado da grade e a largura dos operandos por generic, e cada usuário traz o seu controle e a sua memória. Quem chegar primeiro ao passo que o pede o constrói (passos NPU.1, 14.1 e G.11).
+A TPU, os tensores da GPU e a NPU pedem a mesma multiplicação de matrizes em grade sistólica. Ela é um módulo só, em Common-Components, com o lado da grade e a largura dos operandos por generic, e cada usuário traz o seu controle e a sua memória. Quem chegar primeiro ao passo que o pede o constrói (passos NPU.1, 12.1 e G.11). Todos os blocos devem manter compatibilidade com [ASIC.md](ASIC.md).
 
 ## 4. Parâmetros
 
@@ -35,7 +35,7 @@ Os nomes dos tamanhos e os seus valores são uma proposta.
 | Parâmetro | Valores | Significado |
 | :--- | :--- | :--- |
 | `SOC_NPU` | `FALSE`, `TRUE` | Liga a NPU. Desligada, o SoC não ganha área |
-| `NPU_DIM` | 4 ou 8 | Lado da grade, com $\text{NPU\_DIM}^2$ multiplicações de `int8` por ciclo, no máximo |
+| `NPU_DIM` | 4 ou 8 | Lado $n$ da grade, com até $n^2$ multiplicações de `int8` por ciclo |
 | `NPU_MEM_KB` | potência de 2 | Memória local |
 | `NPU_QUEUE_DEPTH` | potência de 2 | Comandos na fila |
 
@@ -77,7 +77,7 @@ O portão `PNPU.N` é o critério de pronto do passo NPU.N. Uma decisão citada 
 Fixa o mapa de registradores, o formato dos comandos, as operações e as regras de arredondamento do `int8`, e escreve em Python o modelo que diz o resultado certo de cada comando.
 
 - **Parâmetros:** `SOC_NPU`; formato de modelo da decisão 6
-- **Depende de:** F6, decisões 5 e 6
+- **Depende de:** F4, decisões 5 e 6
 - **Repositórios:** NPU, Tools
 - **Pronto quando (PNPU.0):** Contrato aprovado, e o modelo dá o mesmo resultado, bit a bit, que o interpretador de referência do formato nas redes de teste
 
@@ -86,7 +86,7 @@ Fixa o mapa de registradores, o formato dos comandos, as operações e as regras
 A grade sistólica de `int8` com acumulador de 32 bits, com os pesos parados na grade. É um módulo só, usado pela NPU, pela TPU e pelos tensores da GPU. Se a TPU já o construiu, o passo só o liga e testa aqui.
 
 - **Parâmetros:** `NPU_DIM`, `MUL_IMPL`
-- **Depende de:** PNPU.0 e P3.0
+- **Depende de:** PNPU.0 e P1.4
 - **Repositórios:** Common-Components
 - **Pronto quando (PNPU.1):** Blocos aleatórios iguais aos do modelo, e prova formal do elemento de processamento
 
@@ -101,7 +101,7 @@ Registradores mapeados, memória local, fila de comandos e interrupção.
 
 ### 7.4. Passo NPU.3: DMA e produto de matrizes
 
-Liga o mestre de DMA do passo 6.3 e a grade ao periférico, e a fila passa a executar o produto de matrizes em blocos.
+Liga o mestre de DMA do passo 4.3 e a grade ao periférico, e a fila passa a executar o produto de matrizes em blocos.
 
 - **Parâmetros:** `NPU_DIM`, `NPU_MEM_KB`
 - **Depende de:** PNPU.1 e PNPU.2
@@ -158,7 +158,7 @@ Driver do kernel, com o nó da NPU na árvore de dispositivos, a interrupção e
 Dá à NPU um `device_id` e faz o driver de Linux usar as tabelas da IOMMU.
 
 - **Parâmetros:** `SOC_NPU` com `SOC_IOMMU`
-- **Depende de:** PNPU.8 e P11.6
+- **Depende de:** PNPU.8 e P9.6
 - **Repositórios:** NPU, Platform, Tools, Insper-RISC-V
 - **Pronto quando (PNPU.9):** A NPU só alcança a memória que o driver mapeou, um acesso fora dela chega à fila de falhas, e o programa em Rust roda a rede sobre o Linux de 64 bits
 
@@ -187,8 +187,8 @@ Os três programas dão o mesmo resultado e ficam versionados no repositório de
 
 ## 10. Notas
 
-1. <a id="nota-1"></a>Gemmini, gerador de arranjo sistólico para RISC-V (Berkeley): <https://github.com/ucb-bar/gemmini>, lido no commit `27e74cd`. Ver [REFERENCIAS.md](REFERENCIAS.md).
-2. <a id="nota-2"></a>Terasic, *DE2-115 User Manual*, capítulo 2 (114 480 elementos lógicos, 432 blocos M9K e 128 MB de SDRAM em 32 bits), e *DE0-CV User Manual*, capítulo 1 (64 MB de SDRAM em 16 bits), com cópias em `Capstone/Docs/Altera`.
+1. <a id="nota-1"></a>Gemmini, gerador de arranjo sistólico para RISC-V (<https://github.com/ucb-bar/gemmini>, commit `27e74cd`, artigo DAC 2021 <https://arxiv.org/abs/1911.09925>). Ver [REFERENCIAS.md](REFERENCIAS.md).
+2. <a id="nota-2"></a>Terasic, [*DE2-115 User Manual*](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=502), capítulo 2 (114 480 elementos lógicos, 432 blocos M9K e 128 MB de SDRAM em 32 bits), e [*DE0-CV User Manual*](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=139&No=921), capítulo 1 (64 MB de SDRAM em 16 bits). Ver [REFERENCIAS.md](REFERENCIAS.md).
 3. <a id="nota-3"></a>Formato ONNX, operadores e quantização: <https://onnx.ai/onnx/operators/>. TensorFlow Lite, especificação de quantização em 8 bits: <https://ai.google.dev/edge/litert/models/quantization_spec>.
 
 ---

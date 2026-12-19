@@ -130,7 +130,7 @@ Boa parte está em arquivos gerados, que se regeneram em vez de editar à mão.
 
 ## 8. Passos e portões
 
-O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](FASES-E-PORTOES.md). O trace RVFI é o registro padrão de cada instrução concluída, usado pelas provas formais, e o ACT4 é a suíte oficial de testes de arquitetura da RISC-V.
+O portão `PN.M` é o critério de pronto do passo N.M. Uma decisão citada por número é uma escolha que o usuário aprova antes do passo; a lista está em [FASES-E-PORTOES.md](../FASES-E-PORTOES.md). O trace RVFI é o registro padrão de cada instrução concluída, usado pelas provas formais, e o ACT4 é a suíte oficial de testes de arquitetura da RISC-V.
 
 As imagens do CI usam sempre a versão mais nova das ferramentas. Por isso o Tools precisa aceitar os dois nomes antes de qualquer RTL mudar.
 
@@ -254,7 +254,7 @@ As linhas de interrupção e as condições que citam cada periférico passam a 
 
 ### 8.14. Passo 1.13: Conferência de perfil e FreeRTOS na suíte
 
-O Tools e a elaboração recebem o nome de um perfil RISC-V e recusam a configuração que não liga tudo o que ele obriga, a começar pelo `RVI20U32` de [PERFIS.md](PERFIS.md). O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS), feito para `rv32im_zicsr`, entra na suíte que roda no CI.
+O Tools e a elaboração recebem o nome de um perfil RISC-V e recusam a configuração que não liga tudo o que ele obriga, a começar pelo `RVI20U32` de [PERFIS.md](../PERFIS.md). O porte do [FreeRTOS](https://github.com/insper-riscv/FreeRTOS), feito para `rv32im_zicsr`, entra na suíte que roda no CI.
 
 - **Parâmetros:** nome do perfil
 - **Depende de:** P1.11 e P1.12
@@ -357,7 +357,7 @@ A fase só termina quando o hardware e o software passam. A seguinte começa dep
 | C++ | O mesmo programa | Simulação, depurado no GDB sobre o Spike |
 | Rust | O mesmo programa | Simulação, depurado no `rust-gdb` sobre o Spike |
 
-Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](TOOLCHAIN.md).
+Os três programas dão o mesmo resultado e ficam versionados no repositório de testes, rodando no CI. As regras de cada linguagem estão em [TOOLCHAIN.md](../TOOLCHAIN.md).
 
 ## 13. Infra
 
@@ -418,4 +418,4 @@ Quando o campo falta, `ADDR_BITS` é o `XLEN`: 32 em RV32 e 64 em RV64. Uma plat
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../LICENSE).
